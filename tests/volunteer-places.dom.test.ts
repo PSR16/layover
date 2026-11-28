@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-import { stripSafetyLine } from '../src/lib/safety-line.ts';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { startApp } from '../src/app.ts';
 import { SAMPLE_ROUTES } from '../src/data/routes.ts';
@@ -82,13 +81,11 @@ describe('volunteer view places under a route (R44)', () => {
     );
     stop();
   });
-  it('has no slot controls yet and never mentions handling birds', async () => {
+  it('keeps claim controls out of the place rows (the wording scan is in volunteer-safety)', async () => {
     const stop = await open('#volunteer');
     await showPlaces();
     routeRow().querySelector('.place-row > button').click();
-    const text = stripSafetyLine(root.querySelector('.route-list').textContent);
-    expect(text).not.toMatch(/touch|catch|pick up|handle|transport|edit/i);
-    expect(text).not.toMatch(/claim slot/i);
+    expect(routeRow().querySelector('.place-list .claim-button')).toBeNull();
     stop();
   });
   it('renders hostile building names as text', async () => {
