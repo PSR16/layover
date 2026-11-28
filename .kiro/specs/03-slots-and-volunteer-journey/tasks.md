@@ -50,8 +50,9 @@ Status: DRAFT, not started. Format: `Task N. Title` then requirements, files, te
 
 ### Phase 4: Close-out
 
-- [ ] 12. Review and log. Mutation checks by hand on capacity, check order, overlap, the exact-match strip, the ended check and the route-level maximum. Run `npm run check`. Update `structure.md` (new `src/store/`), `tech.md` if needed, and the log sections. Record what spec 5 and spec 4 must reuse.
+- [x] 12. Review and log. Mutation checks by hand on capacity, check order, overlap, the exact-match strip, the ended check and the route-level maximum. Run `npm run check`. Update `structure.md` (new `src/store/`), `tech.md` if needed, and the log sections. Record what spec 5 and spec 4 must reuse.
   Requirements: all. Tests: full suite.
+  Done on branch `docs/spec3-task-12-closeout`: d87dd7b (structure steering), b1bb14e (design reuse notes), plus the log commit. 26 mutants, all caught, no test added. Reuse notes and open weak spots are in design.md section 13. Follow-ups proposed (not built): name each slot's Details control, and show the night-wide reason once instead of on every route.
 
 ## Requirement coverage check
 
