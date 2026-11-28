@@ -3,18 +3,19 @@
  * when a name is saved. Without one, the same row opens the name step and the claim follows its
  * button. After a claim the row shows "Claimed", focus moves to the new boarding pass and the
  * live region says so. Any other result keeps the list as it is, refreshes the claims and says
- * why. Release and undo come with the release flow.
+ * why. Release and undo are in routes-release.ts.
  */
 import { claimedAnnouncement } from '../lib/patrol-copy.ts';
 import { describeSlot, refusalText } from '../lib/claim-message.ts';
 import type { ClaimResult, Person, Slot } from '../lib/patrol-types.ts';
+import { noteDamage } from './routes-notices.ts';
 import type { Drawing } from './routes-state.ts';
-function findSlot(drawing: Drawing, slotId: string): Slot | null {
+export function findSlot(drawing: Drawing, slotId: string): Slot | null {
   const { slots, night } = drawing.state;
   const slot = slots?.slots.find((entry) => entry.id === slotId);
   return slot && slot.nightOf === night?.nightOf ? slot : null;
 }
-function announce(drawing: Drawing, message: string): void {
+export function announce(drawing: Drawing, message: string): void {
   drawing.state.live.textContent = message;
 }
 /** Re-reads the claims for the chosen night. A failed read keeps what is on screen. */
@@ -24,6 +25,7 @@ export async function refreshClaims(drawing: Drawing): Promise<void> {
   if (!claimStore || !night) return;
   try {
     const claims = await claimStore.list(night.nightOf);
+    noteDamage(drawing.state, drawing.context);
     if (!drawing.state.stopped && drawing.state.night?.nightOf === night.nightOf) {
       drawing.state.claims = claims;
     }
@@ -31,7 +33,7 @@ export async function refreshClaims(drawing: Drawing): Promise<void> {
     // Keep the claims already shown.
   }
 }
-function lookupOf(drawing: Drawing) {
+export function lookupOf(drawing: Drawing) {
   const { state, context } = drawing;
   return {
     slots: state.slots?.slots ?? [],
@@ -39,7 +41,7 @@ function lookupOf(drawing: Drawing) {
     timeZone: context.city.timeZone,
   };
 }
-function showClaimed(drawing: Drawing, slot: Slot): void {
+export function showClaimed(drawing: Drawing, slot: Slot): void {
   const what = describeSlot(lookupOf(drawing), slot.id);
   drawing.state.notice = null;
   drawing.state.focus = [{ kind: 'pass', id: slot.id }];
@@ -73,6 +75,7 @@ export function startClaim(drawing: Drawing, slotId: string): void {
   if (!slot) return;
   const person = drawing.context.personStore?.get() ?? null;
   drawing.state.notice = null;
+  drawing.state.released = null;
   if (person) {
     void runClaim(drawing, slot, person);
     return;

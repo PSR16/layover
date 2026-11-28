@@ -1,11 +1,11 @@
 /**
  * One boarding pass (spec 3 R40, R47): the slot the person claimed, with the route, the night,
  * the window, where the patrol starts, the risk word with reasons, the person's name and the
- * safety line. A "Release slot" button is added by the release flow, not here. All text is set
+ * safety line. The "Release slot" button is added when the view passes `onRelease`. All text is set
  * with textContent. The title takes focus after a claim, so it is focusable by script.
  */
 import type { Pass } from '../lib/passes.ts';
-import { SAMPLE_LABEL, SURGE_LABEL } from '../lib/patrol-copy.ts';
+import { RELEASE_BUTTON, SAMPLE_LABEL, SURGE_LABEL } from '../lib/patrol-copy.ts';
 import { SAFETY_LINE } from '../lib/safety-line.ts';
 import { createBadge, createRiskBadge } from './badge.ts';
 function text(page: Document, tag: string, className: string, content: string): HTMLElement {
@@ -37,7 +37,21 @@ function createFacts(page: Document, pass: Pass, personLabel: string): HTMLEleme
   facts.append(...lines.map((line) => text(page, 'li', '', line)));
   return facts;
 }
-export function createBoardingPass(page: Document, pass: Pass, personLabel: string): HTMLLIElement {
+function createReleaseButton(page: Document, pass: Pass, onRelease: () => void) {
+  const button = page.createElement('button');
+  button.type = 'button';
+  button.className = 'release-button';
+  button.textContent = RELEASE_BUTTON;
+  button.setAttribute('aria-label', `${RELEASE_BUTTON}: ${pass.routeName}, ${pass.windowText}`);
+  button.addEventListener('click', onRelease);
+  return button;
+}
+export function createBoardingPass(
+  page: Document,
+  pass: Pass,
+  personLabel: string,
+  onRelease?: () => void,
+): HTMLLIElement {
   const item = page.createElement('li');
   item.className = 'boarding-pass';
   item.dataset.slotId = pass.slotId;
@@ -45,6 +59,7 @@ export function createBoardingPass(page: Document, pass: Pass, personLabel: stri
     createHead(page, pass),
     createFacts(page, pass, personLabel),
     text(page, 'p', 'safety-line', SAFETY_LINE),
+    ...(onRelease ? [createReleaseButton(page, pass, onRelease)] : []),
   );
   return item;
 }

@@ -22,7 +22,8 @@ import type { PlaceCandidate } from '../lib/place-builder.ts';
 import { rankCandidates } from '../lib/place-ranking.ts';
 import { buildRouteRows, listNotice, type RouteRow } from '../lib/route-rows.ts';
 import type { Person } from '../lib/patrol-types.ts';
-import { applyFocus } from './routes-focus.ts';
+import { applyFocus, currentTarget } from './routes-focus.ts';
+import { createNotices } from './routes-notices.ts';
 import { createPassesSection } from './passes-section.ts';
 import { createSlotRenderer, firstClaimableId } from './routes-slots.ts';
 import { ensureBox, type Drawing, type State } from './routes-state.ts';
@@ -145,7 +146,13 @@ function createPasses(drawing: Drawing, rows: RouteRow[] | null, person: Person 
     names: nameLookup(state, state.candidates),
     timeZone: context.city.timeZone,
   });
-  return createPassesSection(drawing.page, passes, nameLabel(person));
+  return createPassesSection(drawing.page, {
+    passes,
+    personLabel: nameLabel(person),
+    released: state.released,
+    onRelease: drawing.release,
+    onUndo: drawing.undo,
+  });
 }
 function createFooter(drawing: Drawing): HTMLElement[] {
   const { page, state } = drawing;
@@ -168,6 +175,8 @@ function createTop(drawing: Drawing, rows: RouteRow[], line: string | null, fail
 }
 export function draw(drawing: Drawing) {
   const { container, context, state } = drawing;
+  const keep = state.focus.length === 0 ? currentTarget(container) : null;
+  if (keep) state.focus = [keep];
   const person = context.personStore?.get() ?? null;
   const names = nameLookup(state, state.candidates ?? []);
   const rows = rowsOf(state, context, names, person);
@@ -176,6 +185,7 @@ export function draw(drawing: Drawing) {
   const shown = (rows ?? []).map((row) => (failure ? { ...row, statusText: null } : row));
   const passes = createPasses(drawing, rows, person);
   container.replaceChildren(
+    ...createNotices(drawing.page, state, context),
     ...(passes ? [passes] : []),
     ...createTop(drawing, shown, statusLine(state, context, rows), failure),
     createList(drawing, shown),

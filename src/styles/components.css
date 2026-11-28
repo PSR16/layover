@@ -454,3 +454,39 @@ a.control[aria-current='page'] {
   margin: 0;
   max-width: 40rem;
 }
+/* Release, undo and Details */
+.release-button,
+.undo-button {
+  margin-top: var(--space-3);
+}
+.pass-released {
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--color-risk-low);
+}
+.released-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.storage-notice {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--color-risk-elevated);
+}
+.person-details {
+  margin-top: var(--space-5);
+}
+.person-details summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-min-size);
+  cursor: pointer;
+}
+.person-form {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 24rem;
+}
+.device-note,
+.details-status {
+  margin: 0;
+}

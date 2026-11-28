@@ -16,6 +16,7 @@ import {
   resetFlow,
   row,
   unstub,
+  stores,
 } from './helpers/claim-flow.ts';
 /*
  * Spec 3 Task 9: refusals, the one amber button, boarding passes and wording
@@ -53,7 +54,10 @@ describe('refusals', () => {
     section.stop();
   });
   it('closes the name step when a first claim is refused', async () => {
-    const { section, claimStore } = await open();
+    // A store that does not tell the view about changes, so the view is stale on purpose.
+    const base = stores().claimStore;
+    const claimStore = { ...base, subscribe: () => () => {} };
+    const { section } = await open(undefined, { claimStore });
     const loaded = await sampleSlots()(TONIGHT);
     const slot = loaded.slots.find((entry) => entry.id === EVANSTON);
     await claimStore.claim(slot, person('b'), EVENING);

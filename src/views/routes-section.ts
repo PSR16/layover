@@ -13,8 +13,10 @@ import { buildPlaceCandidates } from '../lib/place-builder.ts';
 import { nightOfTonight } from '../lib/tonight.ts';
 import type { MergedBuildings } from '../lib/source-types.ts';
 import { mountPlacesSection } from './places-section.ts';
-import { cancelName, startClaim, submitName } from './routes-claim.ts';
+import { cancelName, refreshClaims, startClaim, submitName } from './routes-claim.ts';
 import { draw } from './routes-draw.ts';
+import { noteDamage } from './routes-notices.ts';
+import { releaseSlot, undoRelease } from './routes-release.ts';
 import { ensureBox, type Drawing, type Night, type State } from './routes-state.ts';
 export interface RoutesSection {
   /** Rank the routes for a night. Call again whenever the night panel redraws. */
@@ -61,6 +63,7 @@ async function loadNight(drawing: Drawing) {
   state.slots = null;
   state.nameStep = null;
   state.notice = null;
+  state.released = null;
   drawing.redraw();
   const [slots, claims] = await Promise.all([
     loadSlots(nightOf).catch(() => null),
@@ -72,6 +75,7 @@ async function loadNight(drawing: Drawing) {
   state.slotsFailed = slots === null;
   state.slots = slots ?? { routes: [], slots: [], loaded: [], failed: [], dropped: 0 };
   state.claims = claims;
+  noteDamage(state, context);
   drawing.redraw();
 }
 function createState(buildingsLoad: Promise<MergedBuildings>, live: HTMLElement): State {
@@ -90,6 +94,8 @@ function createState(buildingsLoad: Promise<MergedBuildings>, live: HTMLElement)
     nameStep: null,
     notice: null,
     focus: [],
+    released: null,
+    damaged: false,
     live,
   };
 }
@@ -103,6 +109,38 @@ function updateNight(drawing: Drawing, scoring: NightScoring) {
   if (changed) void loadNight(drawing);
   else drawing.redraw();
 }
+/** Claims changed in another tab, or the person did: redraw only when something differs (R20). */
+function watchStores(drawing: Drawing): () => void {
+  const { claimStore, personStore } = drawing.context;
+  const { state } = drawing;
+  const onClaims = async () => {
+    const before = JSON.stringify(state.claims);
+    await refreshClaims(drawing);
+    if (!state.stopped && JSON.stringify(state.claims) !== before) drawing.redraw();
+  };
+  const stopClaims = claimStore?.subscribe(() => void onClaims());
+  const stopPerson = personStore?.subscribe(() => {
+    if (!state.stopped) drawing.redraw();
+  });
+  return () => {
+    stopClaims?.();
+    stopPerson?.();
+  };
+}
+function createDrawing(parts: Pick<Drawing, 'page' | 'container' | 'context' | 'state'>) {
+  const drawing: Drawing = {
+    ...parts,
+    redraw: () => draw(drawing),
+    retry: () => void loadNight(drawing),
+    toggle: (routeId, placeIds) => openPlaces(drawing, routeId, placeIds),
+    claim: (slotId) => startClaim(drawing, slotId),
+    submitName: (slotId, name, trained) => submitName(drawing, slotId, name, trained),
+    cancelName: (slotId) => cancelName(drawing, slotId),
+    release: (slotId) => void releaseSlot(drawing, slotId),
+    undo: () => void undoRelease(drawing),
+  };
+  return drawing;
+}
 export function mountRoutesSection(container: HTMLElement, context: AppContext): RoutesSection {
   const buildingsLoad = context
     .loadBuildings()
@@ -115,28 +153,19 @@ export function mountRoutesSection(container: HTMLElement, context: AppContext):
   live.setAttribute('aria-atomic', 'true');
   container.replaceChildren(body, live);
   const state = createState(buildingsLoad, live);
-  const drawing: Drawing = {
-    page,
-    container: body,
-    context,
-    state,
-    redraw: () => draw(drawing),
-    retry: () => void loadNight(drawing),
-    toggle: (routeId, placeIds) => openPlaces(drawing, routeId, placeIds),
-    claim: (slotId) => startClaim(drawing, slotId),
-    submitName: (slotId, name, trained) => submitName(drawing, slotId, name, trained),
-    cancelName: (slotId) => cancelName(drawing, slotId),
-  };
+  const drawing = createDrawing({ page, container: body, context, state });
   void buildingsLoad.then((buildings) => {
     state.buildings = buildings;
     state.candidates = buildPlaceCandidates(buildings.buildings, HOTSPOTS, context.city);
     if (!state.stopped) drawing.redraw();
   });
   draw(drawing);
+  const unsubscribe = watchStores(drawing);
   return {
     update: (scoring) => updateNight(drawing, scoring),
     stop() {
       state.stopped = true;
+      unsubscribe();
       state.request += 1;
       for (const entry of state.boxes.values()) entry.section?.stop();
     },
