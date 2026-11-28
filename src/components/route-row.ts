@@ -22,11 +22,11 @@ function slotItem(page: Document, line: SlotLine): HTMLElement {
   const item = page.createElement('li');
   item.className = 'slot-line';
   item.dataset.slotId = line.id;
-  item.append(text(page, 'span', 'slot-window', line.windowText));
-  item.append(text(page, 'span', 'slot-filled', line.filledText));
   if (line.surge) {
     item.append(text(page, 'span', 'slot-kind', SURGE_LABEL));
   }
+  item.append(text(page, 'span', 'slot-window', line.windowText));
+  item.append(text(page, 'span', 'slot-filled', line.filledText));
   return item;
 }
 function createHead(page: Document, row: RouteRow): HTMLElement {
