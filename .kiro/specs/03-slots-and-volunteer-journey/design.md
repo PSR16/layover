@@ -341,3 +341,19 @@ A failed slot load never clears what is on screen: the previous list stays and t
 7. **Self-declared Trained flag.** It proves nothing and gates nothing (R26). The label must not read as a credential. Copy is only the word "Trained" next to the name.
 8. **Safety line exception.** The exact-match strip is the one exception to the touch-wording scan. It is tested in both directions (line present, line unchanged) so it cannot hide other copy.
 9. **Redraw on every action.** Fine for tens of rows. If the list grows, a keyed update is a later change.
+
+## 13. What later specs must reuse, and open weak spots (added at close-out, Task 12)
+
+Reuse, do not rebuild:
+- **`ClaimStore` and `SlotSource`** (`src/lib/patrol-types.ts`). Spec 5 (shared claims) adds a second `ClaimStore` that talks to a server; views only know the interface. Spec 4 adds slot sources or a write path next to `SLOT_SOURCES` in `src/api/slot-sources.ts`. All capacity and ordering rules stay in `applyClaim` and `applyRelease` (`src/lib/claim-rules.ts`), so a server store must call them or repeat the same check order (ended, already holds, overlap, full) and the half-open overlap rule.
+- **`SAFETY_LINE` and `stripSafetyLine`** (`src/lib/safety-line.ts`). Any new screen that mentions birds uses the exact line. New wording scans call `stripSafetyLine` first, and no other text may use touch wording.
+- **Route risk** (`src/lib/route-risk.ts`). A route is as risky as its riskiest scored place, an unscored route is "Not rated", never `low`. Spec 4's coverage gaps should use `routeLevel` and `rankRoutes`, not a second rule.
+- **Person store** (`src/store/person-store.ts`, `Person`, `validateName`, `nameLabel`). "Trained" is a self-set flag with no meaning for access (R26). Spec 5 must not treat it as a credential.
+- **Sample labelling** (`SAMPLE_LABEL`, the `sample` flag on routes, slots and claims, and the `data-source` rule from spec 1). Any new sample record is labelled; merged sources keep the earlier source's flag.
+- **Context injection** (`AppContext` in `src/context.ts`, defaults in `src/app.ts`): `claimStore`, `personStore`, `loadSlots` and `now` are replaceable in tests.
+
+Open weak spots carried over (honest list, requirements.md not edited):
+1. Requirement coverage gaps found in Task 11: R52 has no test (ESLint rules only; the "lib import test" named in Task 1 to 5 does not exist). R51 is pinned for route names only. R45 is pinned for building credits, not the dataset credit on the volunteer page. R46 is pinned by one org view test. R34 is pinned for passes, routes, Details but not "night panel first". R48 (8 px gaps) and R49 (320 px, no scroll) are measured in a browser run, not in CI; R49 screen reader use is untested.
+2. Not verified: a real screen reader, a real phone, the on-screen keyboard, live weather.gov in the browser run, contrast measured on the rendered page.
+3. Cross-tab races on `localStorage` are reduced, not removed (Risks 2).
+4. Follow-ups (not built): see the Task 12 log entry. (a) The "Details" label appears 5 times on the default tonight screen with sample slots and grows with every slot. (b) The same night-wide reason ("A fair number of migrating birds are expected tonight.") shows on all 3 routes.
