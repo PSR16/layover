@@ -361,6 +361,17 @@ How to use this file:
 - Update: Decisions beyond the task text. A partly failed load gets its own sentence, "Some slots could not be loaded. Retry." (`SLOTS_PARTIAL`), and a full failure hides the "No slots posted" words because they would be false. The volunteer view no longer runs the live OpenStreetMap check or shows its line; routes use the saved extract (the org view still does). The slot "Details" with the second "Sample data" label arrives with Task 9, and the routes section does not yet listen to claim store changes (Task 10).
 - Update: Honest notes. Tonight's screenshot used the real clock and weather.gov, so the date is 2026-11-28 and the weather was live. A first commit attempt hung for two minutes with nothing staged beyond the first group; the retry passed with no change, cause not found.
 
+### 2026-11-28 · Spec 3 · Task 9 / claim flow and boarding passes
+- Surface: IDE. Branch `feat/spec3-task-09-claim-flow`, cut from `main`.
+- What Kiro did: `lib/claim-message.ts` (refusal sentences, slot descriptions), `lib/passes.ts`, held-slot lines in `route-rows.ts`; views `slot-row.ts`, `boarding-pass.ts`, `name-field.ts`, `passes-section.ts`; `routes-claim.ts` wires one-tap claim with a saved name, the name step on a first claim (1 to 40 characters, Trained under Details), redraw as Claimed, focus on the pass, polite live region, one amber button on the first claimable slot, refusals for full, overlap and ended. Safety line and Sample data label in every slot detail and pass.
+- Files: src/components/slot-row.ts, boarding-pass.ts, src/views/name-field.ts, passes-section.ts, routes-claim.ts, routes-state.ts, routes-focus.ts, routes-slots.ts, routes-draw.ts, src/lib/claim-message.ts, passes.ts, tests/claim-flow.dom.test.ts, claim-refusals.dom.test.ts, passes.test.ts, claim-message.test.ts
+- Requirements / evidence: R9 to R14, R24, R34, R36 to R41, R47
+- Tests: `npm run check` passes, 1007 tests in 95 files. DOM tests count taps (1 with a saved name, 2 for a first claim), cover invalid names, three refusals, hostile names, one amber button, pass label and safety line, live region, keyboard use.
+- Mutation checks (10): 8 caught first time (amber on every row, safety line removed, sample label removed, Escape handler, aria-invalid, no focus on the pass, no live message on a refusal, saved name ignored). Two survived: the empty-passes guard (a test now covers it and the mutant fails) and not clearing `nameStep` after a claim result. The latter still survives with the new test: the row is redrawn without the step anyway, so it is equivalent in the tested paths.
+- Update: The first run was cut off by an auth error after 4 commits (288b3af, ec89b61, ff76c39, a3a0052). A second run reviewed them (check was green), found two surviving mutants, added tests (2a13753), then took screenshots (07fbcb4).
+- Screenshot: yes (docs/screenshots/task-09-open-slots-, task-09-name-step-, task-09-claimed-, each at 390px and 1280px). Playwright; no horizontal overflow, no control under 44 px. The amber button is on the first open slot only; after a claim none is amber because the other slots are blocked by the overlap. Known look: the same reasons repeat on every route row, a limit from the route copy, not changed here.
+- Commits: 288b3af, ec89b61, ff76c39, a3a0052, 2a13753, 07fbcb4
+
 ## 1. Surfaces (IDE, CLI, Web, Crew)
 | Task | Surface | Time taken | What worked | What didn't |
 |---|---|---|---|---|
