@@ -12,9 +12,10 @@ layover/
     views/              Volunteer and Organization view rendering
     components/         Reusable UI pieces (departures board row, boarding pass, risk badge)
     map/                Leaflet setup and layers
-    api/                Overpass and other fetch code
+    api/                Overpass, weather and slot sources (fetch and source loaders)
+    store/              Browser storage: claim store and person store (localStorage with memory fallback)
     config/             City and risk overlay config (for example the Chicago lakefront overlay)
-    data/               Labelled sample data
+    data/               Labelled sample data (hotspots, routes.ts, sample-claims.ts, building extracts, replay nights)
     styles/             CSS (navy and amber tokens, 44px control sizes)
   tools/                Scripts run with vite-node (data builds, calibration)
   tests/                Vitest and fast-check tests, mirroring src/lib
@@ -27,4 +28,5 @@ layover/
 ## Rules
 - Dependencies point inward: views and components may import from `lib`; `lib` imports nothing from the rest of `src`.
 - One module per concern in `src/lib`, with a matching file in `tests/`.
+- `src/store/` may touch `localStorage` and `window` events but never the network. It imports types and rules from `lib`; `lib` never imports from `store`.
 - Keep `docs/kiro-log.md` current after each task or significant change.
