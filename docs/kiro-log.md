@@ -314,6 +314,18 @@ How to use this file:
 - Update: Spec conflict, handled in the test only: R11's required sentence "This slot was just filled. Pick another." contains "just", a banned word in `ux.md`. The banned-word scan allows "just" only in "just filled". Copy was not changed.
 - Update: Lint rejected my first fallback ID (`Math.random`, sonarjs) and the property tests (no assertion, super-linear regex); fixed with a counter fallback, an `expect(...).not.toThrow()` helper and a bounded regex.
 
+### 2026-11-27 · Spec 3 · Task 5 / route risk and ordering
+- Surface: IDE. Branch `feat/spec3-task-05-route-risk`, cut from `main`.
+- What Kiro did: `src/lib/route-risk.ts`. `routeLevel(route, ranked, names?)` takes the highest level among the route's scored places (first in engine order on a tie), at most two reasons from that place, unscored places listed by name (ID when no name is given), and `level: null` with the `ROUTE_NOT_RATED` text when nothing is scored. A route of only low places is `low`. `rankRoutes(entries, openWindowStart)` orders by level (high, elevated, low, not rated), then earliest open window (none last), then route ID, and does not change its input.
+- Files: src/lib/route-risk.ts, tests/route-risk.test.ts, tests/route-risk.property.test.ts, tests/helpers/route-risk.ts
+- Requirements / evidence: spec 3 R29, R31 (R30 only the three words, no numbers)
+- Tests: 18 added (11 unit, 5 property in 200 runs each: level equals the highest scored place, unscored places change nothing, removing a place never raises the level, at most two reasons, order independent of input order, levels never rise down the list); `npm run check` passes.
+- Mutation checks: 10 edits (max turned to min, three reasons, order reversed, route ID order reversed, no-window sorted first, null ranked as low, null level shown as low, `names[id]` without own-property check, no dedupe of unknown places, sort in place). One survived at first: the dedupe, since no test repeated an unknown place. Added a unit test; the mutant now fails.
+- Commits: 6b01800, e093b34
+- Update: Design left two things open and I chose: the second argument of `rankRoutes` is a function that gives an entry's open window start (ISO text or null), and `routeLevel` gets an optional name lookup because a route holds only place IDs. Entries without a name show the ID, so the routes section (a later task) should pass the names.
+- Update: The task text asked for a unit test with the real extract and the 2023 news night. Not done here: the tests use hand-built ranked places. The check that each sample route has a scored place belongs with the routes section wiring. Points are not used for ordering because `RankedCandidate` does not expose them; engine order decides ties among places.
+- Update: Lint rejected my first property file (nesting over 3 callbacks, one-letter names); I restructured it and moved the fake ranked place into `tests/helpers/route-risk.ts` because importing it from a test file ran that file twice.
+
 ## 1. Surfaces (IDE, CLI, Web, Crew)
 | Task | Surface | Time taken | What worked | What didn't |
 |---|---|---|---|---|

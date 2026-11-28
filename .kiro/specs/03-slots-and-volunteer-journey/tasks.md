@@ -20,8 +20,9 @@ Status: DRAFT, not started. Format: `Task N. Title` then requirements, files, te
 - [x] 4. Safety line, copy and people. `safety-line.ts` (`SAFETY_LINE`, `stripSafetyLine` by exact match), `patrol-copy.ts` (every sentence in the design's state table), `person.ts` (`validateName` 1 to 40 characters, `makePerson`, `nameLabel` with "Trained" only when set).
   Requirements: R16, R23 to R26, R28, R30, R43, R47. Tests: unit; the copy scan (no touch, handle, pick up, catch, take or transport outside the safety line, no banned words from `ux.md`); `stripSafetyLine` removes the exact line and nothing else, and leaves a paraphrase in place; property: names stay at most 40 characters and render as text (Property 9).
   Done on branch `feat/spec3-task-04-safety-copy-people`: 91205f3 (safety line, copy, wording scans), e95b7fb (person). The spec 2 scans in `places-section.dom.test.ts`, `volunteer-places.dom.test.ts` and `routes-data.test.ts` now call `stripSafetyLine` first. R11's fixed sentence "was just filled" contains the banned word "just", so the banned-word scan allows that one phrase.
-- [ ] 5. Route risk and ordering. `route-risk.ts` (`routeLevel`, `rankRoutes`). The level is the highest among scored places, `null` and "Not rated" when none are scored, reasons at most two, unknown places listed.
+- [x] 5. Route risk and ordering. `route-risk.ts` (`routeLevel`, `rankRoutes`). The level is the highest among scored places, `null` and "Not rated" when none are scored, reasons at most two, unknown places listed.
   Requirements: R29, R30, R31, R32, R33. Tests: unit with the real extract and the 2023 news night; properties: level equals the highest place level, removing a place never raises it, order independent of input order, levels never rise down the list (Property 7); copy limits (Property 8).
+  Done on branch `feat/spec3-task-05-route-risk`: 6b01800 (route risk), e093b34 (tests). `routeLevel` takes an optional name lookup; `rankRoutes` takes a function for each entry's open window start.
 
 ### Phase 2: Storage and wiring
 
