@@ -21,7 +21,7 @@ export function windowsOverlap(first: Slot, second: Slot): boolean {
 }
 
 /** The held slot that overlaps `slot`, if any. Held slots missing from the lookup are ignored. */
-function findOverlappingHold(
+export function findOverlappingHold(
   claims: readonly Claim[],
   slot: Slot,
   personId: string,

@@ -12,7 +12,10 @@ import {
   ROUTE_FULLY_STAFFED,
   ROUTE_NO_SLOTS,
   filledCount,
+  overlapMessage,
 } from './patrol-copy.ts';
+import { describeSlot } from './claim-message.ts';
+import { findOverlappingHold } from './claim-rules.ts';
 import { countClaims, slotState } from './slot-state.ts';
 import { formatWindow } from './slot-windows.ts';
 import { rankRoutes, routeLevel, type RouteRisk } from './route-risk.ts';
@@ -20,6 +23,12 @@ import type { RankedCandidate } from './place-ranking.ts';
 import type { Claim, Route, Slot, SlotState } from './patrol-types.ts';
 export interface SlotLine {
   id: string;
+  routeName: string;
+  /** The person holds this slot (R37). */
+  mine: boolean;
+  /** Why the person cannot claim it, when a held slot overlaps (R36). Null otherwise. */
+  holdText: string | null;
+  isSample: boolean;
   windowText: string;
   filledText: string;
   surge: boolean;
@@ -40,10 +49,27 @@ export interface RouteRowInput {
   names: Record<string, string>;
   now: Date;
   timeZone: string;
+  /** The person on this device, if known. Without one no slot is mine and none is held. */
+  personId?: string;
 }
-function lineOf(slot: Slot, claims: Claim[], now: Date, timeZone: string): SlotLine {
+function holdTextOf(input: RouteRowInput, slot: Slot): string | null {
+  const { personId } = input;
+  if (!personId) return null;
+  const slotsById = new Map(input.slots.map((entry) => [entry.id, entry]));
+  const held = findOverlappingHold(input.claims, slot, personId, slotsById);
+  const lookup = { slots: input.slots, routes: input.routes, timeZone: input.timeZone };
+  const text = held ? describeSlot(lookup, held.id) : null;
+  return text ? overlapMessage(text.routeName, text.windowText) : null;
+}
+function lineOf(slot: Slot, route: Route, input: RouteRowInput): SlotLine {
+  const { claims, now, timeZone, personId } = input;
+  const mine = claims.some((claim) => claim.slotId === slot.id && claim.personId === personId);
   return {
     id: slot.id,
+    routeName: route.name,
+    mine,
+    holdText: mine ? null : holdTextOf(input, slot),
+    isSample: slot.source !== 'map',
     windowText: formatWindow(slot.startsAt, slot.endsAt, timeZone),
     filledText: filledCount(countClaims(claims, slot.id), slot.needed),
     surge: slot.kind === 'surge',
@@ -66,14 +92,15 @@ export function isSampleRoute(route: Route): boolean {
   return route.source !== 'map';
 }
 function rowFor(input: RouteRowInput, route: Route): { row: RouteRow; openStart: string | null } {
-  const { claims, now, timeZone } = input;
   const mine = input.slots.filter((slot) => slot.routeId === route.id);
-  const allLines = mine.map((slot) => lineOf(slot, claims, now, timeZone));
+  const allLines = mine.map((slot) => lineOf(slot, route, input));
   const states = new Map(allLines.map((line) => [line.id, line.state]));
   const row: RouteRow = {
     ...routeLevel(route, input.ranked, input.names),
     route,
-    slotLines: allLines.filter((line) => line.state === 'open'),
+    slotLines: allLines.filter(
+      (line) => line.state === 'open' || (line.mine && line.state !== 'ended'),
+    ),
     statusText: statusOf(allLines),
     isSample: isSampleRoute(route) || mine.some((slot) => slot.source !== 'map'),
   };

@@ -101,3 +101,44 @@ it('marks a sample route as sample data even when its slots come from the map', 
   });
   expect(row.isSample).toBe(true);
 });
+
+describe('buildRouteRows for a person', () => {
+  const routes = [
+    { id: 'r1', name: 'One', placeIds: ['x'], source: 'sample' as const },
+    { id: 'r2', name: 'Two', placeIds: ['y'], source: 'sample' as const },
+  ];
+  const slots = [slot('a', 2), { ...slot('b', 2), routeId: 'r2' }];
+  const build = (claims: ReturnType<typeof claim>[], personId?: string) =>
+    buildRouteRows({
+      routes,
+      slots,
+      claims,
+      ranked: [],
+      names: {},
+      now,
+      timeZone: 'America/Chicago',
+      personId,
+    });
+  const linesOf = (rows: ReturnType<typeof build>, routeId: string) =>
+    rows.find((row) => row.route.id === routeId)?.slotLines ?? [];
+  it('marks the slot the person holds and blocks an overlapping one with the reason', () => {
+    const rows = build([{ ...claim('a'), personId: 'me' }], 'me');
+    expect(linesOf(rows, 'r1')[0].mine).toBe(true);
+    expect(linesOf(rows, 'r1')[0].holdText).toBeNull();
+    expect(linesOf(rows, 'r2')[0].mine).toBe(false);
+    expect(linesOf(rows, 'r2')[0].holdText).toMatch(/^You already have One, /);
+  });
+  it('keeps a held slot on screen when it is full, and says nothing about holds without a person', () => {
+    const full = build(
+      [
+        { ...claim('a'), personId: 'me' },
+        { ...claim('a'), personId: 'you' },
+      ],
+      'me',
+    );
+    expect(linesOf(full, 'r1')[0].mine).toBe(true);
+    const anonymous = build([{ ...claim('a'), personId: 'me' }]);
+    expect(linesOf(anonymous, 'r2')[0].holdText).toBeNull();
+    expect(linesOf(anonymous, 'r1')[0].mine).toBe(false);
+  });
+});

@@ -28,6 +28,10 @@ export const CLAIM_FULL = 'This slot was just filled. Pick another.';
 export const CLAIM_ENDED = 'This slot has ended.';
 export const CLAIM_UNKNOWN = 'This slot is no longer listed. Pick another.';
 export const CLAIM_NOT_SAVED = 'Could not save your claim. Try again.';
+export const CLAIM_OVERLAP_UNKNOWN = 'You already have another slot at this time.';
+export const CLAIMED_LABEL = 'Claimed';
+export const PASS_START_LABEL = 'Start';
+export const TRAINED_CHECKBOX_LABEL = 'Trained';
 export const UNDO_FILLED = 'Someone else took this slot. Pick another.';
 export const RELEASED = 'Released.';
 export const NAME_REQUIRED = 'Enter a name.';
@@ -72,8 +76,7 @@ function sampleSentences(): string[] {
     filledCount(1, 2),
   ];
 }
-/** Everything that is plain text above, for scans. Functions are called with sample values. */
-export function allPatrolCopy(): string[] {
+function labelsAndButtons(): string[] {
   return [
     TRAINED_LABEL,
     SAMPLE_LABEL,
@@ -85,6 +88,16 @@ export function allPatrolCopy(): string[] {
     NAME_FIELD_LABEL,
     BOARDING_PASSES_HEADING,
     DETAILS_LABEL,
+    CLAIMED_LABEL,
+    PASS_START_LABEL,
+    ROUTES_HEADING,
+    SHOW_PLACES,
+    HIDE_PLACES,
+    REPLAY_NIGHT_LABEL,
+  ];
+}
+function statesAndRefusals(): string[] {
+  return [
     LOADING_SLOTS,
     NO_SLOTS_POSTED,
     ALL_SLOTS_FULL,
@@ -96,6 +109,7 @@ export function allPatrolCopy(): string[] {
     CLAIM_ENDED,
     CLAIM_UNKNOWN,
     CLAIM_NOT_SAVED,
+    CLAIM_OVERLAP_UNKNOWN,
     UNDO_FILLED,
     RELEASED,
     CLAIMS_DAMAGED,
@@ -106,10 +120,9 @@ export function allPatrolCopy(): string[] {
     ROUTE_FULLY_STAFFED,
     ROUTE_NO_SLOTS,
     ROUTE_ENDED,
-    ROUTES_HEADING,
-    SHOW_PLACES,
-    HIDE_PLACES,
-    REPLAY_NIGHT_LABEL,
-    ...sampleSentences(),
   ];
+}
+/** Everything that is plain text above, for scans. Functions are called with sample values. */
+export function allPatrolCopy(): string[] {
+  return [...labelsAndButtons(), ...statesAndRefusals(), ...sampleSentences()];
 }
