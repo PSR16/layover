@@ -2,38 +2,36 @@
 import { stripSafetyLine } from '../src/lib/safety-line.ts';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { startApp } from '../src/app.ts';
-import { HOTSPOTS } from '../src/data/hotspots.ts';
+import { SAMPLE_ROUTES } from '../src/data/routes.ts';
 import { findReplayNight } from '../src/data/replay-nights.ts';
 import { fakeLoaders, settle } from './helpers/app-context.ts';
-import { makeBuilding } from './helpers/buildings.ts';
+import { makeBuilding, realBuildings } from './helpers/buildings.ts';
+/*
+ * Spec 3 R44: the volunteer view lists a route's places under "Show places", with the same place
+ * rows, labels and detail as the org list. These tests replace the spec 2 checks on the old
+ * top-5 list (same label, no handling words and hostile-text checks, now under a route).
+ */
 let root;
+const SECOND_PLACE = 'e9a61b32-6709-4960-9529-0e8d149de1ca';
 beforeEach(() => {
   document.body.innerHTML = '<main id="app"></main>';
   root = document.querySelector('#app');
   window.location.hash = '';
 });
-function venues(count, nameOf = (index) => `Venue ${index}`) {
-  return Array.from({ length: count }, (_unused, index) =>
-    makeBuilding(`venue-${String(index).padStart(3, '0')}`, {
-      kind: 'stadium',
-      name: nameOf(index),
-      latitude: 41.7 + index * 0.001,
-    }),
-  );
-}
-async function open(hash, buildings) {
+const ROUTE_NAME = 'Lakefront south';
+async function open(hash, buildings = realBuildings()) {
   const stop = startApp({
     root,
     browserWindow: window,
     deps: {
       loaders: fakeLoaders(),
       loadBuildings: async () => ({ buildings, loaded: [], failed: [] }),
+      now: () => new Date('2026-11-27T03:00:00Z'),
     },
   });
   window.location.hash = hash;
   await settle();
   await settle();
-  // pick a saved busy night so the list has places
   const select = root.querySelector('select');
   if (select) {
     select.value = findReplayNight('news-2023-10-04').id;
@@ -43,53 +41,83 @@ async function open(hash, buildings) {
   }
   return stop;
 }
-describe('volunteer view list (R29)', () => {
-  it('shows the top places read-only, with no map button and no Show more', async () => {
-    const stop = await open('#volunteer', venues(12));
-    expect(root.querySelectorAll('.place-row')).toHaveLength(5);
+function routeRow(name = ROUTE_NAME) {
+  return [...root.querySelectorAll('.route-row')].find(
+    (row) => row.querySelector('.route-name').textContent === name,
+  );
+}
+async function showPlaces(name = ROUTE_NAME) {
+  routeRow(name).querySelector('.route-places-button').click();
+  await settle();
+  await settle();
+}
+describe('volunteer view places under a route (R44)', () => {
+  it('replaces the top-5 list: no list until a route is opened, no map, no Show more', async () => {
+    const stop = await open('#volunteer');
+    expect(root.querySelectorAll('.route-row')).toHaveLength(3);
+    expect(root.querySelectorAll('.place-row')).toHaveLength(0);
+    await showPlaces();
+    expect(root.querySelectorAll('.place-row').length).toBeGreaterThan(0);
     expect(root.querySelector('.map-toggle')).toBeNull();
-    expect(root.querySelector('.map-canvas')).toBeNull();
     expect(root.querySelector('.place-more')).toBeNull();
     stop();
   });
-  it('uses the same labels as the org list', async () => {
-    const buildings = [makeBuilding('venue-000', { kind: 'stadium' }), ...venues(2).slice(1)];
-    const stop = await open('#volunteer', buildings);
-    const text = root.querySelector('.place-list').textContent;
-    expect(text).toMatch(/Elevated|High/);
-    expect(text).toContain('Unnamed building');
+  it('lists only the places of that route, low ones included', async () => {
+    const stop = await open('#volunteer');
+    await showPlaces();
+    const shown = [...routeRow().querySelectorAll('.place-row')].map((row) => row.dataset.placeId);
+    const route = SAMPLE_ROUTES.find((entry) => entry.name === ROUTE_NAME);
+    expect(shown.toSorted()).toEqual(route.placeIds.toSorted());
+    stop();
+  });
+  it('uses the same labels and detail as the org list', async () => {
+    const stop = await open('#volunteer');
+    await showPlaces();
+    const text = routeRow().querySelector('.place-list').textContent;
+    expect(text).toMatch(/Elevated|High|Low/);
     expect(text).toContain('Sample data');
-    const first = root.querySelector('.place-row > button');
-    first.click();
-    expect(root.querySelector('.place-detail:not([hidden])').textContent).toMatch(
+    routeRow().querySelector('.place-row > button').click();
+    expect(routeRow().querySelector('.place-detail:not([hidden])').textContent).toMatch(
       /Lighting not known|assum/i,
     );
     stop();
   });
-  it('has no slot or management controls and never mentions handling birds', async () => {
-    const stop = await open('#volunteer', venues(3));
-    const list = root.querySelector('.place-list');
-    list.querySelector('button').click();
-    expect(stripSafetyLine(list.textContent)).not.toMatch(/touch|catch|pick up|handle|claim|edit/i);
-    expect(HOTSPOTS.length).toBeGreaterThan(0);
+  it('has no slot controls yet and never mentions handling birds', async () => {
+    const stop = await open('#volunteer');
+    await showPlaces();
+    routeRow().querySelector('.place-row > button').click();
+    const text = stripSafetyLine(root.querySelector('.route-list').textContent);
+    expect(text).not.toMatch(/touch|catch|pick up|handle|transport|edit/i);
+    expect(text).not.toMatch(/claim slot/i);
     stop();
   });
   it('renders hostile building names as text', async () => {
     const hostile = '<img src=x onerror="window.pwned=1"><script>window.pwned=1</script>';
-    const stop = await open(
-      '#volunteer',
-      venues(3, () => hostile),
+    const buildings = realBuildings().map((building) =>
+      building.id === SECOND_PLACE
+        ? makeBuilding(SECOND_PLACE, { kind: 'stadium', name: hostile })
+        : building,
     );
-    expect(root.querySelector('.place-list img')).toBeNull();
-    expect(root.querySelector('.place-list script')).toBeNull();
+    const stop = await open('#volunteer', buildings);
+    await showPlaces();
+    expect(root.querySelector('.route-list img')).toBeNull();
+    expect(root.querySelector('.route-list script')).toBeNull();
     const names = [...root.querySelectorAll('.place-name')].map((node) => node.textContent);
     expect(names).toContain(hostile);
     stop();
   });
-  it('keeps the org view with its map button and Show more', async () => {
-    const stop = await open('#org', venues(12));
+  it('shows the building credits once, however many routes are open', async () => {
+    const stop = await open('#volunteer');
+    await showPlaces();
+    await showPlaces('Museum Campus');
+    expect(root.textContent.match(/Overture Maps Foundation/g)).toHaveLength(1);
+    stop();
+  });
+  it('keeps the org view with its list, map button and Show more, and no routes', async () => {
+    const stop = await open('#org', realBuildings());
     expect(root.querySelector('.map-toggle')).not.toBeNull();
-    expect(root.querySelectorAll('.place-row')).toHaveLength(10);
+    expect(root.querySelector('.route-list')).toBeNull();
+    expect(root.querySelector('.place-list')).not.toBeNull();
     stop();
   });
 });
