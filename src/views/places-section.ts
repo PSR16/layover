@@ -33,6 +33,13 @@ export interface PlacesOptions {
   loadLeafletModule?: () => Promise<LeafletModule>;
   /** Read-only top places for the volunteer view: no map, no "Show more" (spec 2 R29). */
   compact?: boolean;
+  /**
+   * Only these places, low ones included: the places of one route (spec 3 R44). The route row
+   * already shows the level, so a low place is not hidden here.
+   */
+  placeIds?: string[];
+  /** False when the caller shows the building credits itself (default true). */
+  showCredits?: boolean;
 }
 export interface PlacesSection {
   /** Score the places for a night. Call again whenever the night changes. */
@@ -42,6 +49,7 @@ export interface PlacesSection {
 const MESSAGES = {
   loading: 'Loading buildings...',
   none: 'No places score above low for this night. Pick another night.',
+  noneOnRoute: "None of this route's places could be rated for this night.",
   partial:
     'Buildings did not load, so only the known sites are listed. Reload the page to try again.',
 };
@@ -61,6 +69,8 @@ interface State {
   shown: number;
   selection: PlaceSelection;
   failed: boolean;
+  /** Set for one route's list: show exactly these places (spec 3 R44). */
+  onlyIds: Set<string> | null;
   stopped: boolean;
   rows: Map<string, PlaceRow>;
 }
@@ -89,7 +99,7 @@ function createParts(container: HTMLElement, options: PlacesOptions, state: Stat
         loadLeafletModule: options.loadLeafletModule,
       });
   const parts = [
-    heading,
+    ...(options.placeIds ? [] : [heading]),
     ...(map ? [map.element] : []),
     status,
     live,
@@ -131,7 +141,10 @@ function statusTexts(state: State): string[] {
     return [MESSAGES.loading];
   }
   const texts = state.failed ? [MESSAGES.partial] : [];
-  return state.ranked.length === 0 ? [...texts, MESSAGES.none] : texts;
+  if (state.ranked.length > 0) {
+    return texts;
+  }
+  return [...texts, state.onlyIds ? MESSAGES.noneOnRoute : MESSAGES.none];
 }
 function draw(parts: Parts, state: State) {
   state.rows.clear();
@@ -148,7 +161,10 @@ function rank(state: State, pageSize: number) {
   }
   const { conditions, overrides } = state.scoring;
   const ranked = rankCandidates(state.candidates, conditions, overrides);
-  state.ranked = ranked.filter((entry) => entry.level !== 'low');
+  const wanted = state.onlyIds;
+  state.ranked = wanted
+    ? ranked.filter((entry) => wanted.has(String(entry.candidate.place.id)))
+    : ranked.filter((entry) => entry.level !== 'low');
   state.shown = pageSize;
   state.selection.select(null);
 }
@@ -173,7 +189,7 @@ function applyBuildings(
 ) {
   state.failed = buildings.length === 0;
   state.candidates = buildPlaceCandidates(buildings, options.hotspots ?? HOTSPOTS, options.city);
-  if (!state.failed) {
+  if (!state.failed && options.showCredits !== false) {
     const credits = createCredits(parts.page, buildCredits({ usesBuildingData: true }));
     parts.credits.replaceChildren(...(credits ? [credits] : []));
   }
@@ -218,6 +234,7 @@ export function mountPlacesSection(container: HTMLElement, options: PlacesOption
     shown: pageSizeOf(options),
     selection: createPlaceSelection(),
     failed: false,
+    onlyIds: options.placeIds ? new Set(options.placeIds) : null,
     stopped: false,
     rows: new Map(),
   };
