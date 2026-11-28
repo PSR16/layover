@@ -1,0 +1,98 @@
+/**
+ * Every sentence of the slot flow (spec 3 design section 8). Kept in one place so a test can
+ * scan all of it: no touch wording outside the safety line, no banned words, no exclamation
+ * marks (ux.md). Functions take already formatted times so this file stays pure.
+ */
+export const TRAINED_LABEL = 'Trained';
+export const SAMPLE_LABEL = 'Sample data';
+export const SURGE_LABEL = 'Extra patrol';
+
+export const CLAIM_BUTTON = 'Claim slot';
+export const RELEASE_BUTTON = 'Release slot';
+export const UNDO_BUTTON = 'Undo';
+export const RETRY_BUTTON = 'Retry';
+
+export const NAME_FIELD_LABEL = 'Your name';
+export const BOARDING_PASSES_HEADING = 'My boarding passes';
+export const DETAILS_LABEL = 'Details';
+
+export const LOADING_SLOTS = 'Loading slots.';
+export const NO_SLOTS_POSTED = 'No slots posted for this night. Check the next night.';
+export const ALL_SLOTS_FULL = 'All slots are filled. Check the next night.';
+export const ALL_SLOTS_ENDED = "Tonight's patrols have ended.";
+export const SLOTS_LOAD_FAILED = 'Could not load slots. Showing none. Retry.';
+export const SLOTS_LOAD_FAILED_KEPT = 'Could not load slots. Showing the last list. Retry.';
+
+export const CLAIM_FULL = 'This slot was just filled. Pick another.';
+export const CLAIM_ENDED = 'This slot has ended.';
+export const CLAIM_UNKNOWN = 'This slot is no longer listed. Pick another.';
+export const CLAIM_NOT_SAVED = 'Could not save your claim. Try again.';
+export const UNDO_FILLED = 'Someone else took this slot. Pick another.';
+export const RELEASED = 'Released.';
+export const NAME_REQUIRED = 'Enter a name.';
+export const NAME_TOO_LONG = 'Use 40 characters or fewer.';
+
+export const CLAIMS_DAMAGED = 'Saved claims could not be read. Starting empty.';
+export const CLAIMS_NOT_PERSISTENT = 'Claims are not saved on this device.';
+export const CLAIMS_DEVICE_ONLY = 'Claims are saved on this device only.';
+
+export const REPLAY_NIGHT_SLOTS = 'Slots are offered for tonight and the next two nights only.';
+export const ROUTE_NOT_RATED = 'Not rated: no building data for this route yet.';
+export const ROUTE_FULLY_STAFFED = 'Fully staffed';
+export const ROUTE_NO_SLOTS = 'No slots posted';
+
+export function overlapMessage(routeName: string, windowText: string): string {
+  return `You already have ${routeName}, ${windowText}.`;
+}
+
+export function claimedAnnouncement(routeName: string, windowText: string): string {
+  return `Claimed ${routeName}, ${windowText}.`;
+}
+
+export function releasedAnnouncement(routeName: string, windowText: string): string {
+  return `Released ${routeName}, ${windowText}.`;
+}
+
+/** A staffing count, not a bird count (R30). */
+export function filledCount(filled: number, needed: number): string {
+  return `${filled} of ${needed} filled`;
+}
+
+/** Everything that is plain text above, for scans. Functions are called with sample values. */
+export function allPatrolCopy(): string[] {
+  return [
+    TRAINED_LABEL,
+    SAMPLE_LABEL,
+    SURGE_LABEL,
+    CLAIM_BUTTON,
+    RELEASE_BUTTON,
+    UNDO_BUTTON,
+    RETRY_BUTTON,
+    NAME_FIELD_LABEL,
+    BOARDING_PASSES_HEADING,
+    DETAILS_LABEL,
+    LOADING_SLOTS,
+    NO_SLOTS_POSTED,
+    ALL_SLOTS_FULL,
+    ALL_SLOTS_ENDED,
+    SLOTS_LOAD_FAILED,
+    SLOTS_LOAD_FAILED_KEPT,
+    CLAIM_FULL,
+    CLAIM_ENDED,
+    CLAIM_UNKNOWN,
+    CLAIM_NOT_SAVED,
+    UNDO_FILLED,
+    RELEASED,
+    CLAIMS_DAMAGED,
+    CLAIMS_NOT_PERSISTENT,
+    CLAIMS_DEVICE_ONLY,
+    REPLAY_NIGHT_SLOTS,
+    ROUTE_NOT_RATED,
+    ROUTE_FULLY_STAFFED,
+    ROUTE_NO_SLOTS,
+    overlapMessage('Lakefront south', '5:45 to 7:15'),
+    claimedAnnouncement('Lakefront south', '5:45 to 7:15'),
+    releasedAnnouncement('Lakefront south', '5:45 to 7:15'),
+    filledCount(1, 2),
+  ];
+}

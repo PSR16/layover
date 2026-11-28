@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { stripSafetyLine } from '../src/lib/safety-line.ts';
 import { CHICAGO } from '../src/config/city.ts';
 import { HOTSPOTS } from '../src/data/hotspots.ts';
 import { SAMPLE_ROUTES } from '../src/data/routes.ts';
@@ -59,7 +60,9 @@ describe('sample routes (spec 3 R1, R33)', () => {
   });
   it('uses no existing group name and no touch wording', () => {
     const text = SAMPLE_ROUTES.map((route) => route.name).join(' ');
-    expect(text).not.toMatch(/monitors|audubon|lights out|touch|catch|handle|pick up|transport/i);
+    expect(stripSafetyLine(text)).not.toMatch(
+      /monitors|audubon|lights out|touch|catch|handle|pick up|transport/i,
+    );
   });
 });
 

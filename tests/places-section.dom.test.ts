@@ -6,6 +6,7 @@ import { findReplayNight } from '../src/data/replay-nights.ts';
 import { mountPlacesSection } from '../src/views/places-section.ts';
 import { startApp } from '../src/app.ts';
 import { fakeLoaders, settle } from './helpers/app-context.ts';
+import { stripSafetyLine } from '../src/lib/safety-line.ts';
 import { makeBuilding } from './helpers/buildings.ts';
 let container;
 beforeEach(() => {
@@ -134,7 +135,7 @@ describe('row and detail (R19, R22)', () => {
     expect(text).toMatch(/Elevated|High/);
     expect(text).toContain('Unnamed building');
     expect(text).not.toMatch(/\bscore\b|\d birds|\d at risk|\bpoints\b/i);
-    expect(text).not.toMatch(/touch|catch|pick up|handle/i);
+    expect(stripSafetyLine(text)).not.toMatch(/touch|catch|pick up|handle/i);
   });
   it('labels hand-set sites as Sample data and adds the credits for building data', async () => {
     await mount(venues(1), busyNight(), HOTSPOTS);

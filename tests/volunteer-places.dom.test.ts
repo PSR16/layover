@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { stripSafetyLine } from '../src/lib/safety-line.ts';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { startApp } from '../src/app.ts';
 import { HOTSPOTS } from '../src/data/hotspots.ts';
@@ -69,7 +70,7 @@ describe('volunteer view list (R29)', () => {
     const stop = await open('#volunteer', venues(3));
     const list = root.querySelector('.place-list');
     list.querySelector('button').click();
-    expect(list.textContent).not.toMatch(/touch|catch|pick up|handle|claim|edit/i);
+    expect(stripSafetyLine(list.textContent)).not.toMatch(/touch|catch|pick up|handle|claim|edit/i);
     expect(HOTSPOTS.length).toBeGreaterThan(0);
     stop();
   });
