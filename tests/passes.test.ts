@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fastCheck from 'fast-check';
-import { buildPasses, formatNightOf } from '../src/lib/passes.ts';
+import { buildPasses, formatNightOf, passPosition } from '../src/lib/passes.ts';
 const routes = [
   { id: 'a', name: 'Alpha', placeIds: ['place-one', 'place-two'], source: 'sample' as const },
   { id: 'b', name: 'Beta', placeIds: ['place-nine'], source: 'map' as const },
@@ -70,5 +70,29 @@ describe('boarding passes', () => {
     ];
     expect(build(slots).map((pass) => pass.slotId)).toEqual(EXPECTED_ORDER);
     expect(() => fastCheck.assert(fastCheck.property(shuffles(slots), holds))).not.toThrow();
+  });
+});
+describe('pass position', () => {
+  const slots = [
+    slot('s1', 'a', '2026-11-27T11:00:00Z'),
+    slot('s2', 'b', '2026-11-27T12:00:00Z'),
+    slot('s3', 'a', '2026-11-27T13:00:00Z'),
+  ];
+  const input = (claims = slots.map((entry) => claim(entry.id))) => ({
+    routes,
+    slots,
+    claims,
+    personId: 'me',
+  });
+  it('counts the held slots that start earlier', () => {
+    expect(passPosition(input(), 's1')).toBe(0);
+    expect(passPosition(input(), 's2')).toBe(1);
+    expect(passPosition(input(), 's3')).toBe(2);
+  });
+  it('ignores slots held by someone else', () => {
+    expect(passPosition(input([claim('s1', 'x'), claim('s2'), claim('s3')]), 's3')).toBe(1);
+  });
+  it('puts a slot that is not held after all held slots', () => {
+    expect(passPosition(input([claim('s1')]), 's3')).toBe(1);
   });
 });

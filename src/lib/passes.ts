@@ -76,3 +76,18 @@ export function buildPasses(input: PassInput): Pass[] {
     .sort((first, second) => compareSlots(first.slot, second.slot))
     .map(({ slot, route }) => passFor(slot, route, input));
 }
+/**
+ * Where a held slot sits in the person's pass list (0 first), counting the other held slots that
+ * start earlier. The release flow uses it to show "Released. Undo" where the pass was (R16).
+ */
+export function passPosition(
+  input: Omit<PassInput, 'rows' | 'names' | 'timeZone'>,
+  slotId: string,
+) {
+  const held = heldSlots({ ...input, rows: [], names: {}, timeZone: '' }).map(
+    (entry) => entry.slot,
+  );
+  const target = held.find((slot) => slot.id === slotId);
+  if (!target) return held.length;
+  return held.filter((slot) => compareSlots(slot, target) < 0).length;
+}

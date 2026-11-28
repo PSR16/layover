@@ -34,6 +34,8 @@ export const PASS_START_LABEL = 'Start';
 export const TRAINED_CHECKBOX_LABEL = 'Trained';
 export const UNDO_FILLED = 'Someone else took this slot. Pick another.';
 export const RELEASED = 'Released.';
+export const SAVE_DETAILS_BUTTON = 'Save details';
+export const DETAILS_SAVED = 'Saved.';
 export const NAME_REQUIRED = 'Enter a name.';
 export const NAME_TOO_LONG = 'Use 40 characters or fewer.';
 
@@ -85,6 +87,7 @@ function labelsAndButtons(): string[] {
     RELEASE_BUTTON,
     UNDO_BUTTON,
     RETRY_BUTTON,
+    SAVE_DETAILS_BUTTON,
     NAME_FIELD_LABEL,
     BOARDING_PASSES_HEADING,
     DETAILS_LABEL,
@@ -112,6 +115,7 @@ function statesAndRefusals(): string[] {
     CLAIM_OVERLAP_UNKNOWN,
     UNDO_FILLED,
     RELEASED,
+    DETAILS_SAVED,
     CLAIMS_DAMAGED,
     CLAIMS_NOT_PERSISTENT,
     CLAIMS_DEVICE_ONLY,
