@@ -52,6 +52,29 @@ describe('refusals', () => {
     expect(mine.some((claim) => claim.slotId === EVANSTON && claim.personId !== 'c')).toBe(false);
     section.stop();
   });
+  it('closes the name step when a first claim is refused', async () => {
+    const { section, claimStore } = await open();
+    const loaded = await sampleSlots()(TONIGHT);
+    const slot = loaded.slots.find((entry) => entry.id === EVANSTON);
+    await claimStore.claim(slot, person('b'), EVENING);
+    await claimStore.claim(slot, person('c'), EVENING);
+    await press(claimButton(EVANSTON));
+    expect(flow.container.querySelector('.name-step')).not.toBeNull();
+    const form = flow.container.querySelector('.name-step');
+    form.querySelector('input[type="text"]').value = 'Ann';
+    await press(form.querySelector('button'));
+    expect(flow.container.querySelector('.name-step')).toBeNull();
+    expect(flow.container.querySelector('.route-refusal').textContent).toBe(
+      'This slot was just filled. Pick another.',
+    );
+    section.stop();
+  });
+  it('shows no passes heading when the person holds nothing', async () => {
+    const { section } = await open('Ann');
+    expect(flow.container.querySelector('.passes')).toBeNull();
+    expect(flow.container.textContent).not.toContain('My boarding passes');
+    section.stop();
+  });
   it('names the slot already held when windows overlap', async () => {
     const { section, claimStore, personStore } = await open('Ann');
     const loaded = await sampleSlots()(TONIGHT);
