@@ -55,3 +55,44 @@ export function makePerson(
 export function nameLabel(person: Pick<Person, 'displayName' | 'trained'>): string {
   return person.trained ? `${person.displayName}, ${TRAINED_LABEL}` : person.displayName;
 }
+
+export const PERSON_FORMAT_VERSION = 1;
+const MAX_PERSON_ID_LENGTH = 200;
+const MAX_SAVED_PERSON_CHARACTERS = 5000;
+
+function parseJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}
+
+function savedPersonFields(raw: unknown): Record<string, unknown> | null {
+  if (typeof raw !== 'string' || raw.length > MAX_SAVED_PERSON_CHARACTERS) return null;
+  const value = parseJson(raw);
+  if (typeof value !== 'object' || value === null) return null;
+  const { version, person } = value as Record<string, unknown>;
+  if (version !== PERSON_FORMAT_VERSION) return null;
+  return typeof person === 'object' && person !== null ? (person as Record<string, unknown>) : null;
+}
+
+function isUsableId(id: unknown): id is string {
+  return typeof id === 'string' && id.length > 0 && id.length <= MAX_PERSON_ID_LENGTH;
+}
+
+/** Rebuilds a person from saved text, or returns null. Never throws; the text is untrusted. */
+export function parsePerson(raw: unknown): Person | null {
+  const fields = savedPersonFields(raw);
+  if (!fields) return null;
+  const { id, displayName, trained } = fields;
+  const check = validateName(displayName);
+  if (!isUsableId(id) || !check.valid || typeof trained !== 'boolean') return null;
+  return { id, displayName: check.name, trained };
+}
+
+/** Only the three known fields are saved (R21). */
+export function serializePerson(person: Person): string {
+  const { id, displayName, trained } = person;
+  return JSON.stringify({ version: PERSON_FORMAT_VERSION, person: { id, displayName, trained } });
+}
