@@ -8,7 +8,13 @@ import { createMemoryClaimStore } from '../src/store/local-claim-store.ts';
 import { createPersonStore } from '../src/store/person-store.ts';
 import { sampleClaimsFor } from '../src/data/sample-claims.ts';
 import { fakeLoaders, settle } from './helpers/app-context.ts';
-import { realBuildings } from './helpers/buildings.ts';
+import {
+  expectHeadingsInOrder,
+  expectLabelledFields,
+  expectSentenceCase,
+  expectVerbButtons,
+} from './helpers/volunteer-a11y.ts';
+import { makeBuilding, realBuildings } from './helpers/buildings.ts';
 import { EVENING, sampleSlots, TONIGHT } from './helpers/routes-section.ts';
 /*
  * Spec 3 Task 11 (R30, R47, R49, R50): one scan across the whole volunteer view in every state.
@@ -19,7 +25,7 @@ const TOUCH_WORDING =
 const BANNED_WORDS =
   /\b(seamless|empower|unlock|elevate|journey|delve|leverage|robust|let's|simply|welcome to)\b|\bjust\b(?! filled)/i;
 const PLACEHOLDER = /coming soon|will appear here|lorem|\bbirds? at risk\b|\bscore\b/i;
-const BUTTON_VERBS = /^(Claim|Release|Undo|Retry|Save|Show|Hide|Details)\b/;
+const SECOND_PLACE = 'e9a61b32-6709-4960-9529-0e8d149de1ca';
 let root: HTMLElement;
 let stop: () => void = () => {};
 beforeEach(() => {
@@ -79,31 +85,6 @@ function everyWord(): string {
     .filter(Boolean);
   return [root.textContent, ...attributes].join('\n');
 }
-const STARTS_LOWERCASE = /^[a-z]/;
-const isShouting = (label: string) =>
-  label.split(' ').filter((word) => word.length > 1 && word === word.toUpperCase()).length >= 2;
-function expectLabelledFields() {
-  for (const input of root.querySelectorAll<HTMLInputElement>('input, select')) {
-    const labelled = input.labels?.length || input.getAttribute('aria-label');
-    expect(labelled, `${input.tagName} ${input.id}`).toBeTruthy();
-  }
-}
-/** Place rows (spec 2) are disclosure rows named by the place, not action buttons. */
-function expectVerbButtons() {
-  for (const button of root.querySelectorAll('button')) {
-    if (button.parentElement?.classList.contains('place-row')) continue;
-    const label = button.getAttribute('aria-label') ?? button.textContent ?? '';
-    expect(BUTTON_VERBS.test(label.trim()), label).toBe(true);
-  }
-}
-function expectHeadingsInOrder() {
-  const levels = [...root.querySelectorAll('h1, h2, h3, h4')].map((node) =>
-    Number(node.tagName[1]),
-  );
-  for (let index = 1; index < levels.length; index += 1) {
-    expect(levels[index] - levels[index - 1]).toBeLessThanOrEqual(1);
-  }
-}
 type Setup = () => Promise<void>;
 const STATES: Record<string, Setup> = {
   loading: () => open({ loadSlots: () => new Promise(() => {}) }),
@@ -143,6 +124,17 @@ const STATES: Record<string, Setup> = {
       }),
     }),
   'replay night': () => open({ replay: true }),
+  'unnamed place': async () => {
+    const unnamed = realBuildings().map((building) =>
+      building.id === SECOND_PLACE ? makeBuilding(SECOND_PLACE, { kind: 'stadium' }) : building,
+    );
+    await open({ name: 'Ann', replay: true, buildings: unnamed });
+    const route = [...root.querySelectorAll('.route-row')].find(
+      (entry) => entry.querySelector('.route-name')?.textContent === 'Lakefront south',
+    );
+    await press(route?.querySelector('.route-places-button') ?? null);
+    for (const row of root.querySelectorAll<HTMLElement>('.place-row > button')) row.click();
+  },
   'places open': async () => {
     await open({ name: 'Ann', replay: true });
     for (const button of root.querySelectorAll<HTMLElement>('.route-places-button')) {
@@ -164,6 +156,7 @@ const PROOF: Record<string, (text: string) => boolean> = {
   'partly failed': (text) => text.includes('Some slots could not be loaded. Retry.'),
   'replay night': (text) => text.includes('Replay night') && claimButtons().length === 0,
   'not rated': (text) => text.includes('Not rated'),
+  'unnamed place': (text) => text.includes('Unnamed building'),
   'places open': () => root.querySelectorAll('.place-detail:not([hidden])').length > 0,
 };
 describe.each(Object.entries(STATES))('volunteer view proof, state: %s', (label, setup) => {
@@ -193,17 +186,13 @@ describe.each(Object.entries(STATES))('volunteer view, state: %s', (_label, setu
     expect(
       root.querySelectorAll('[onclick], div[role="button"], span[role="button"]'),
     ).toHaveLength(0);
-    expectLabelledFields();
-    expectVerbButtons();
+    expectLabelledFields(root);
+    expectVerbButtons(root);
   });
   it('keeps headings in order and starts sentences in sentence case', async () => {
     await setup();
-    expectHeadingsInOrder();
-    for (const node of root.querySelectorAll('button, summary, label, .claim-button')) {
-      const label = (node.textContent ?? '').trim();
-      if (label) expect(label, label).not.toMatch(STARTS_LOWERCASE);
-      expect(isShouting(label), label).toBe(false);
-    }
+    expectHeadingsInOrder(root);
+    expect(() => expectSentenceCase(root)).not.toThrow();
   });
 });
 describe('safety line on passes and slot details (R47)', () => {
