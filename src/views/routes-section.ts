@@ -1,8 +1,9 @@
 /**
  * The routes section of the volunteer view (spec 3 R34, R35, R42 to R45): routes ranked by risk
  * for the chosen night, each with its open slots or a status word, and its places under
- * "Show places". Read-only here; claim buttons come with the claim flow. Slots, claims and
- * buildings load once per night; a redraw only recomputes what is shown.
+ * "Show places". Slot lines carry the claim flow (routes-claim.ts) and boarding passes sit above
+ * the routes. Slots, claims and buildings load once per night; a redraw only recomputes what is
+ * shown.
  */
 import type { AppContext } from '../context.ts';
 import { HOTSPOTS } from '../data/hotspots.ts';
@@ -12,7 +13,9 @@ import { buildPlaceCandidates } from '../lib/place-builder.ts';
 import { nightOfTonight } from '../lib/tonight.ts';
 import type { MergedBuildings } from '../lib/source-types.ts';
 import { mountPlacesSection } from './places-section.ts';
-import { draw, ensureBox, type Drawing, type Night, type State } from './routes-draw.ts';
+import { cancelName, startClaim, submitName } from './routes-claim.ts';
+import { draw } from './routes-draw.ts';
+import { ensureBox, type Drawing, type Night, type State } from './routes-state.ts';
 export interface RoutesSection {
   /** Rank the routes for a night. Call again whenever the night panel redraws. */
   update: (scoring: NightScoring) => void;
@@ -56,6 +59,8 @@ async function loadNight(drawing: Drawing) {
   const { nightOf } = state.night;
   state.slotsFailed = false;
   state.slots = null;
+  state.nameStep = null;
+  state.notice = null;
   drawing.redraw();
   const [slots, claims] = await Promise.all([
     loadSlots(nightOf).catch(() => null),
@@ -69,7 +74,7 @@ async function loadNight(drawing: Drawing) {
   state.claims = claims;
   drawing.redraw();
 }
-function createState(buildingsLoad: Promise<MergedBuildings>): State {
+function createState(buildingsLoad: Promise<MergedBuildings>, live: HTMLElement): State {
   return {
     scoring: null,
     buildings: null,
@@ -82,6 +87,10 @@ function createState(buildingsLoad: Promise<MergedBuildings>): State {
     boxes: new Map(),
     request: 0,
     stopped: false,
+    nameStep: null,
+    notice: null,
+    focus: [],
+    live,
   };
 }
 function updateNight(drawing: Drawing, scoring: NightScoring) {
@@ -98,15 +107,25 @@ export function mountRoutesSection(container: HTMLElement, context: AppContext):
   const buildingsLoad = context
     .loadBuildings()
     .catch((): MergedBuildings => ({ buildings: [], loaded: [], failed: [] }));
-  const state = createState(buildingsLoad);
+  const page = container.ownerDocument;
+  const body = page.createElement('div');
+  const live = page.createElement('div');
+  live.className = 'live-region';
+  live.setAttribute('aria-live', 'polite');
+  live.setAttribute('aria-atomic', 'true');
+  container.replaceChildren(body, live);
+  const state = createState(buildingsLoad, live);
   const drawing: Drawing = {
-    page: container.ownerDocument,
-    container,
+    page,
+    container: body,
     context,
     state,
     redraw: () => draw(drawing),
     retry: () => void loadNight(drawing),
     toggle: (routeId, placeIds) => openPlaces(drawing, routeId, placeIds),
+    claim: (slotId) => startClaim(drawing, slotId),
+    submitName: (slotId, name, trained) => submitName(drawing, slotId, name, trained),
+    cancelName: (slotId) => cancelName(drawing, slotId),
   };
   void buildingsLoad.then((buildings) => {
     state.buildings = buildings;

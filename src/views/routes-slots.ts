@@ -1,0 +1,47 @@
+/**
+ * Slot lines for the routes section: which one gets the amber primary button (spec 3 R39), and
+ * the renderer that gives each line its claim button or its name step (R36, R37).
+ */
+import { createSlotRow } from '../components/slot-row.ts';
+import type { RouteRow, SlotLine } from '../lib/route-rows.ts';
+import { createNameStep } from './name-field.ts';
+import type { Drawing } from './routes-state.ts';
+export function isClaimable(line: SlotLine): boolean {
+  return line.state === 'open' && !line.mine && line.holdText === null;
+}
+/** The first claimable slot in the order the rows are drawn. */
+export function firstClaimableId(rows: readonly RouteRow[]): string | null {
+  for (const row of rows) {
+    const found = row.slotLines.find((line) => isClaimable(line));
+    if (found) return found.id;
+  }
+  return null;
+}
+function nameStepFor(drawing: Drawing, line: SlotLine, primary: boolean): HTMLElement | null {
+  const step = drawing.state.nameStep;
+  if (!step || step.slotId !== line.id) return null;
+  return createNameStep(drawing.page, {
+    slotId: line.id,
+    draft: step.draft,
+    trained: step.trained,
+    error: step.error,
+    primary,
+    onSubmit: (name, trained) => drawing.submitName(line.id, name, trained),
+    onCancel: () => drawing.cancelName(line.id),
+  });
+}
+export function createSlotRenderer(
+  drawing: Drawing,
+  primaryId: string | null,
+  canClaim: boolean,
+): (line: SlotLine) => HTMLElement {
+  return (line) => {
+    const primary = line.id === primaryId;
+    return createSlotRow(drawing.page, line, {
+      canClaim,
+      primary,
+      onClaim: () => drawing.claim(line.id),
+      nameStep: nameStepFor(drawing, line, primary),
+    });
+  };
+}

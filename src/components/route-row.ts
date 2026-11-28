@@ -1,16 +1,20 @@
 /**
  * One route in the routes section (spec 3 R35): name, level word, reasons, what is not known,
- * its open slots (no buttons yet, claiming comes with the claim flow) or a status word, and a
+ * its open slots (built by the caller, with their claim controls) or a status word, and a
  * "Show places" control that opens the route's places. All text is set with textContent.
  */
 import type { RouteRow, SlotLine } from '../lib/route-rows.ts';
-import { HIDE_PLACES, SHOW_PLACES, SURGE_LABEL } from '../lib/patrol-copy.ts';
+import { HIDE_PLACES, SHOW_PLACES } from '../lib/patrol-copy.ts';
 import { createRiskBadge } from './badge.ts';
 export interface RouteRowOptions {
   /** Holds the route's places. It outlives redraws so an open list is not rebuilt. */
   placesBox: HTMLElement;
   open: boolean;
   onToggle: () => void;
+  /** Builds one slot line. The view decides what buttons it has. */
+  renderSlot: (line: SlotLine) => HTMLElement;
+  /** Why the last claim on this route did not happen. Null when there is nothing to say. */
+  notice: string | null;
 }
 function text(page: Document, tag: string, className: string, content: string): HTMLElement {
   const element = page.createElement(tag);
@@ -18,21 +22,12 @@ function text(page: Document, tag: string, className: string, content: string): 
   element.textContent = content;
   return element;
 }
-function slotItem(page: Document, line: SlotLine): HTMLElement {
-  const item = page.createElement('li');
-  item.className = 'slot-line';
-  item.dataset.slotId = line.id;
-  if (line.surge) {
-    item.append(text(page, 'span', 'slot-kind', SURGE_LABEL));
-  }
-  item.append(text(page, 'span', 'slot-window', line.windowText));
-  item.append(text(page, 'span', 'slot-filled', line.filledText));
-  return item;
-}
 function createHead(page: Document, row: RouteRow): HTMLElement {
   const head = page.createElement('div');
   head.className = 'route-head';
-  head.append(text(page, 'h3', 'route-name', row.route.name));
+  const name = text(page, 'h3', 'route-name', row.route.name);
+  name.tabIndex = -1;
+  head.append(name);
   if (row.level) {
     head.append(createRiskBadge(page, row.level));
   }
@@ -56,12 +51,15 @@ function createNotes(page: Document, row: RouteRow): HTMLElement[] {
   }
   return nodes;
 }
-function createSlots(page: Document, row: RouteRow): HTMLElement[] {
+function createNotice(page: Document, { notice }: RouteRowOptions): HTMLElement[] {
+  return notice ? [text(page, 'p', 'route-refusal', notice)] : [];
+}
+function createSlots(page: Document, row: RouteRow, options: RouteRowOptions): HTMLElement[] {
   const nodes: HTMLElement[] = [];
   if (row.slotLines.length > 0) {
     const list = page.createElement('ul');
     list.className = 'slot-lines';
-    list.append(...row.slotLines.map((line) => slotItem(page, line)));
+    list.append(...row.slotLines.map((line) => options.renderSlot(line)));
     nodes.push(list);
   }
   if (row.statusText) {
@@ -90,7 +88,8 @@ export function createRouteRow(
   item.append(
     createHead(page, row),
     ...createNotes(page, row),
-    ...createSlots(page, row),
+    ...createNotice(page, options),
+    ...createSlots(page, row, options),
     createToggle(page, options),
     options.placesBox,
   );

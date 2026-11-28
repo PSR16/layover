@@ -1,5 +1,5 @@
 /**
- * Drawing for the routes section: the state it keeps, the header, the one status line and the
+ * Drawing for the routes section: boarding passes, the header, the one status line and the
  * route list. Everything is set with textContent. Loading and events live in routes-section.ts.
  */
 import { createBadge } from '../components/badge.ts';
@@ -7,7 +7,6 @@ import { createCredits } from '../components/credits.ts';
 import { createRouteRow } from '../components/route-row.ts';
 import type { AppContext } from '../context.ts';
 import { buildCredits } from '../lib/credits.ts';
-import type { NightScoring } from '../lib/night-conditions.ts';
 import {
   LOADING_SLOTS,
   REPLAY_NIGHT_LABEL,
@@ -17,37 +16,16 @@ import {
   SLOTS_LOAD_FAILED,
   SLOTS_PARTIAL,
 } from '../lib/patrol-copy.ts';
+import { buildPasses } from '../lib/passes.ts';
+import { nameLabel } from '../lib/person.ts';
 import type { PlaceCandidate } from '../lib/place-builder.ts';
 import { rankCandidates } from '../lib/place-ranking.ts';
 import { buildRouteRows, listNotice, type RouteRow } from '../lib/route-rows.ts';
-import type { Claim } from '../lib/patrol-types.ts';
-import type { MergedBuildings } from '../lib/source-types.ts';
-import type { LoadedSlots } from '../api/slot-sources.ts';
-import type { PlacesSection } from './places-section.ts';
-export interface Night {
-  nightOf: string;
-  isReplay: boolean;
-}
-export interface PlacesBox {
-  box: HTMLElement;
-  section: PlacesSection | null;
-  open: boolean;
-}
-export interface State {
-  scoring: NightScoring | null;
-  buildings: MergedBuildings | null;
-  /** The one building load, shared with each route's places list. */
-  buildingsLoad: Promise<MergedBuildings>;
-  candidates: PlaceCandidate[] | null;
-  night: Night | null;
-  slots: LoadedSlots | null;
-  /** The slot loader itself threw. */
-  slotsFailed: boolean;
-  claims: Claim[];
-  boxes: Map<string, PlacesBox>;
-  request: number;
-  stopped: boolean;
-}
+import type { Person } from '../lib/patrol-types.ts';
+import { applyFocus } from './routes-focus.ts';
+import { createPassesSection } from './passes-section.ts';
+import { createSlotRenderer, firstClaimableId } from './routes-slots.ts';
+import { ensureBox, type Drawing, type State } from './routes-state.ts';
 function textNode(page: Document, tag: string, className: string, content: string): HTMLElement {
   const node = page.createElement(tag);
   node.className = className;
@@ -65,25 +43,6 @@ function failureText(state: State): string | null {
     return SLOTS_LOAD_FAILED;
   }
   return slots && slots.failed.length > 0 ? SLOTS_PARTIAL : null;
-}
-export function ensureBox(page: Document, state: State, routeId: string): PlacesBox {
-  const known = state.boxes.get(routeId);
-  if (known) {
-    return known;
-  }
-  const entry: PlacesBox = { box: page.createElement('div'), section: null, open: false };
-  entry.box.className = 'route-places';
-  state.boxes.set(routeId, entry);
-  return entry;
-}
-export interface Drawing {
-  page: Document;
-  container: HTMLElement;
-  context: AppContext;
-  state: State;
-  redraw: () => void;
-  retry: () => void;
-  toggle: (routeId: string, placeIds: string[]) => void;
 }
 function createHeader(drawing: Drawing, isSample: boolean): HTMLElement {
   const { page, state } = drawing;
@@ -106,7 +65,7 @@ function createRetry(drawing: Drawing): HTMLButtonElement {
   button.addEventListener('click', drawing.retry);
   return button;
 }
-function nameLookup(state: State, candidates: PlaceCandidate[]): Record<string, string> {
+function nameLookup(state: State, candidates: readonly PlaceCandidate[]): Record<string, string> {
   const pairs: [string, string][] = [];
   for (const entry of state.buildings?.buildings ?? []) {
     if (entry.name) pairs.push([entry.id, entry.name]);
@@ -116,7 +75,12 @@ function nameLookup(state: State, candidates: PlaceCandidate[]): Record<string, 
   }
   return Object.fromEntries(pairs);
 }
-function rowsOf(state: State, context: AppContext): RouteRow[] | null {
+function rowsOf(
+  state: State,
+  context: AppContext,
+  names: Record<string, string>,
+  person: Person | null,
+): RouteRow[] | null {
   const { scoring, candidates, slots, night } = state;
   if (!scoring || !candidates || !slots || !night) {
     return null;
@@ -127,7 +91,8 @@ function rowsOf(state: State, context: AppContext): RouteRow[] | null {
     slots: slots.slots,
     claims: state.claims,
     ranked,
-    names: nameLookup(state, candidates),
+    names,
+    personId: person?.id,
     now: context.now?.() ?? new Date(),
     timeZone: context.city.timeZone,
   });
@@ -145,7 +110,13 @@ function statusLine(state: State, context: AppContext, rows: RouteRow[] | null):
   return listNotice(state.slots.slots, state.claims, now, state.night.isReplay);
 }
 function createList(drawing: Drawing, rows: RouteRow[]): HTMLElement {
-  const { page, state } = drawing;
+  const { page, state, context } = drawing;
+  const canClaim = Boolean(context.claimStore && context.personStore);
+  const renderSlot = createSlotRenderer(
+    drawing,
+    canClaim ? firstClaimableId(rows) : null,
+    canClaim,
+  );
   const list = page.createElement('ul');
   list.className = 'route-list';
   for (const row of rows) {
@@ -155,30 +126,60 @@ function createList(drawing: Drawing, rows: RouteRow[]): HTMLElement {
         placesBox: entry.box,
         open: entry.open,
         onToggle: () => drawing.toggle(row.route.id, row.route.placeIds),
+        renderSlot,
+        notice: state.notice?.routeId === row.route.id ? state.notice.text : null,
       }),
     );
   }
   return list;
 }
-export function draw(drawing: Drawing) {
-  const { page, container, context, state } = drawing;
-  const rows = rowsOf(state, context);
-  const failure = failureText(state);
-  const line = statusLine(state, context, rows);
-  // No slot status word while slots are unknown: "No slots posted" would be false.
-  const shown = (rows ?? []).map((row) => (failure ? { ...row, statusText: null } : row));
+function createPasses(drawing: Drawing, rows: RouteRow[] | null, person: Person | null) {
+  const { state, context } = drawing;
+  if (!rows || !person || !state.slots || !state.candidates) return null;
+  const passes = buildPasses({
+    routes: state.slots.routes,
+    slots: state.slots.slots,
+    claims: state.claims,
+    personId: person.id,
+    rows,
+    names: nameLookup(state, state.candidates),
+    timeZone: context.city.timeZone,
+  });
+  return createPassesSection(drawing.page, passes, nameLabel(person));
+}
+function createFooter(drawing: Drawing): HTMLElement[] {
+  const { page, state } = drawing;
   const credits = createCredits(
     page,
     buildCredits({ usesBuildingData: (state.buildings?.buildings.length ?? 0) > 0 }),
   );
-  container.replaceChildren(
+  return credits ? [credits] : [];
+}
+function createTop(drawing: Drawing, rows: RouteRow[], line: string | null, failure: boolean) {
+  const { page } = drawing;
+  return [
     createHeader(
       drawing,
-      shown.some((row) => row.isSample),
+      rows.some((row) => row.isSample),
     ),
     ...(line ? [statusNode(page, line)] : []),
     ...(failure ? [createRetry(drawing)] : []),
+  ];
+}
+export function draw(drawing: Drawing) {
+  const { container, context, state } = drawing;
+  const person = context.personStore?.get() ?? null;
+  const names = nameLookup(state, state.candidates ?? []);
+  const rows = rowsOf(state, context, names, person);
+  const failure = failureText(state) !== null;
+  // No slot status word while slots are unknown: "No slots posted" would be false.
+  const shown = (rows ?? []).map((row) => (failure ? { ...row, statusText: null } : row));
+  const passes = createPasses(drawing, rows, person);
+  container.replaceChildren(
+    ...(passes ? [passes] : []),
+    ...createTop(drawing, shown, statusLine(state, context, rows), failure),
     createList(drawing, shown),
-    ...(credits ? [credits] : []),
+    ...createFooter(drawing),
   );
+  state.focus = applyFocus(container, state.focus);
 }

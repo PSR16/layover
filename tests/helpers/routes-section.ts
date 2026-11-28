@@ -3,6 +3,7 @@ import { createSampleSlotSource, loadSlots } from '../../src/api/slot-sources.ts
 import { CHICAGO } from '../../src/config/city.ts';
 import { nightScoring } from '../../src/lib/night-conditions.ts';
 import { createMemoryClaimStore } from '../../src/store/local-claim-store.ts';
+import { createPersonStore } from '../../src/store/person-store.ts';
 import { mountRoutesSection } from '../../src/views/routes-section.ts';
 import { fakeContext, ROUGH, settle } from './app-context.ts';
 import { realBuildings } from './buildings.ts';
@@ -30,12 +31,14 @@ export async function mountRoutes(
   container,
   { buildings = realBuildings(), now = EVENING, ...overrides } = {},
 ) {
+  const clock = typeof now === 'function' ? now : () => now;
   const context = {
     ...fakeContext(),
     loadBuildings: async () => ({ buildings, loaded: [], failed: [] }),
-    now: () => now,
-    loadSlots: sampleSlots(() => now),
+    now: clock,
+    loadSlots: sampleSlots(clock),
     claimStore: createMemoryClaimStore(),
+    personStore: createPersonStore({ storage: null, eventTarget: null }),
     ...overrides,
   };
   const section = mountRoutesSection(container, context);

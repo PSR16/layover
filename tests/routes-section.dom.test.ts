@@ -42,15 +42,14 @@ describe('routes section: ranked routes', () => {
     }
     section.stop();
   });
-  it('shows open slots with the window and the staffing count, and no buttons on them', async () => {
+  it('shows open slots with the window, the staffing count and a claim button', async () => {
     const { section } = await mount();
     const lines = container.querySelectorAll('.slot-line');
     expect(lines).toHaveLength(4);
-    expect(container.querySelector('.slot-line button')).toBeNull();
+    expect(container.querySelectorAll('.slot-line .claim-button')).toHaveLength(4);
     expect(container.textContent).toContain('Extra patrol');
     expect(container.textContent).toMatch(/\d{1,2}:\d{2} (AM )?to \d{1,2}:\d{2}/);
     expect(container.textContent).toMatch(/1 of 3 filled|0 of 2 filled/);
-    expect(container.textContent).not.toMatch(/claim slot/i);
     section.stop();
   });
   it('labels the data as sample once', async () => {
