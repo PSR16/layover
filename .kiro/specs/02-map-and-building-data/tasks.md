@@ -28,6 +28,7 @@ Status: DONE (Tasks 1 to 12 done; open items in the Task 12 log entry). Format: 
   Requirements: R5, R21, R22, R25, R26. Tests: fake Leaflet checks markers, attribution and focus. Bundle check. Screenshots.
 - [x] **Task 9. Volunteer view list.** (branch `feat/spec2-task-09-volunteer-list`, commits 43179d1, a2485a1) Top places read-only (`compact` option on `places-section.ts`: 5 places, no map, no Show more), same labels, no map button on load.
   Requirements: R29. Tests: DOM; no copy tells anyone to touch a bird.
+  Update: spec 3 R44 replaces this compact list on the volunteer view (the `compact` option stays for reuse under routes).
 
 ## Phase 4: Live OpenStreetMap source
 

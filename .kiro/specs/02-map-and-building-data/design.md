@@ -109,6 +109,7 @@ A building is scored only when it has a height, a class that maps to a kind, or 
 - Selecting a marker or a row sets one `selectedPlaceId` in the selection store, so both stay in step. The detail shows name, level, reasons, height if known and the "Sample data" badge when `source` is `sample`.
 - Empty and failure messages follow `ux.md`: say why, say what to do.
 - The org view shows list and map under the night panel. The volunteer view shows the top places only, with no map button on first load (R28, R29).
+  Update: spec 3 (R44) replaces the compact list on the volunteer view with places under each route; `places-section.ts` and `place-row.ts` are reused.
 
 ## 7. Requirement coverage
 

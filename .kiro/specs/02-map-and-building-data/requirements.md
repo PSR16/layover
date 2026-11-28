@@ -74,6 +74,7 @@ Decision (2026-11-27): the first version runs on the static extract for three st
 
 - **R28.** The organization view SHALL show the ranked list and the map for the chosen night, under the night panel.
 - **R29.** The volunteer view SHALL show the same list, read-only and limited to the top places, with the same labels. It SHALL NOT tell anyone to touch, catch or move a bird. (Product rule)
+  Update: spec 3 R44 replaces this compact list on the volunteer view. Places appear under each route when the route is opened. The org view (R28) is unchanged.
 
 ## Property-based tests (planned)
 
