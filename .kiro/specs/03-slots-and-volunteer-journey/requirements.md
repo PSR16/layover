@@ -2,7 +2,7 @@
 
 Spec 3: Slots and the volunteer journey.
 
-Status: DRAFT for review. Evidence IDs refer to `docs/research.md`. Requirement numbers start at R1 inside this spec. Requirements marked **[assumption]** have no direct evidence and say so. Spec 1 and spec 2 requirements are cited as "spec 1 R7" and "spec 2 R14".
+Status: DRAFT. All 10 open questions are decided (defaults accepted). Evidence IDs refer to `docs/research.md`. Requirement numbers start at R1 inside this spec. Requirements marked **[assumption]** have no direct evidence and say so. Spec 1 and spec 2 requirements are cited as "spec 1 R7" and "spec 2 R14".
 
 ## Introduction
 
@@ -31,6 +31,7 @@ Room left for later: slots and claims carry the fields spec 4 needs (creator, ki
 - **Trained flag**: a yes or no value on a person that the interface shows as the word "Trained" next to the name. It gates nothing. (Decided in spec 1: no approval flow.)
 - **ClaimStore**: the interface through which claims are read and changed. `LocalClaimStore` is the only implementation in this spec.
 - **SlotSource**: the interface through which slots are loaded for a night. The sample source is the only implementation in this spec.
+- **Safety line**: the one fixed sentence in R47. It is the only copy allowed to contain the word touch, and only in the form "Do not touch birds."
 - **Route level**: the highest risk level among the places on a route for the chosen night, with reasons.
 - **Night panel**: the existing spec 1 panel that shows the chosen night and its risk word.
 - **Replay night**: a past night chosen in the night panel (spec 1 R26).
@@ -74,7 +75,7 @@ Room left for later: slots and claims carry the fields spec 4 needs (creator, ki
 - **R24.** WHEN a person with no display name taps "Claim slot", the App SHALL ask for a name (1 to 40 characters after trimming) in the same place, with a labelled field and a "Claim slot" button. The name SHALL be asked once. **[assumption]**
 - **R25.** WHERE a Person has `trained: true`, THE App SHALL show the word "Trained" next to that person's name wherever a name appears. WHERE the flag is off, THE App SHALL show nothing, not "Untrained".
 - **R26.** The Trained flag SHALL NOT change which slots a person can see or claim, and SHALL NOT need approval or a link to any group. (User decision, spec 1.)
-- **R27.** The person SHALL be able to change their display name and Trained flag under a "Details" control on the volunteer view. **[assumption: the flag is self-declared in this spec; see open question 4]**
+- **R27.** The person SHALL be able to change their display name and Trained flag under a "Details" control on the volunteer view. (Decided: the flag is self-declared in this spec; coordinator tools in spec 4 can set it for others.)
 - **R28.** Every name entered by a person or read from saved data SHALL be set with `textContent` or escaped (spec 1 R5), and SHALL be limited to 40 characters.
 
 ### E. Risk on routes and slots
@@ -97,13 +98,13 @@ Room left for later: slots and claims carry the fields spec 4 needs (creator, ki
 - **R41.** Passes SHALL be ordered by start time, then slot ID.
 - **R42.** WHEN a replay night is chosen, THE App SHALL still rank and describe the routes for that night with the "Replay night" label, SHALL show no slots and no "Claim slot" buttons, and SHALL say "Slots are offered for tonight and the next two nights only." No claim is created for a past night.
 - **R43.** Each state SHALL say why and what to do next (`ux.md`): no slots posted ("No slots posted for this night. Check the next night."); all full ("All slots are filled. Check the next night."); all windows ended ("Tonight's patrols have ended."); claim store problem (R18, R19); slot source failed ("Could not load slots. Showing none. Retry.", with a Retry button).
-- **R44.** The volunteer view SHALL replace the compact places list that spec 2 R29 put on the volunteer view. A route's places SHALL be listed under its row, with the spec 2 place rows and labels, when the person opens the route. **[spec 2 R29 changes; see open question 2]**
+- **R44.** The volunteer view SHALL replace the compact places list that spec 2 R29 put on the volunteer view. A route's places SHALL be listed under its row, with the spec 2 place rows and labels, when the person opens the route. (Decided: this changes spec 2 R29. The compact places list is replaced, and the org view keeps the full list.)
 - **R45.** The credits block SHALL stay on the volunteer view and SHALL keep the spec 1 R36 and spec 2 R5 attributions.
 - **R46.** The organization view SHALL not change in this spec, except that it shares the pure logic from `src/lib`. Coordinator controls for slots are spec 4.
 
 ### G. Safety, accessibility and copy
 
-- **R47.** Every boarding pass and every open slot's details SHALL show one fixed safety line, "Look and report. Do not touch birds. Tell a trained member of your group." No other copy in the slot flow SHALL contain the verbs touch, handle, pick up, catch, take or transport, and no copy SHALL suggest that an untrained person does any of these. (Product rule: untrained people never handle birds.)
+- **R47.** Every boarding pass and every open slot's details SHALL show one fixed safety line, "Look and report. Do not touch birds. Tell a trained member of your group." (the Safety line, held as one constant). Apart from the Safety line, no copy in the slot flow SHALL contain the verbs touch, handle, pick up, catch, take or transport, and no copy SHALL suggest that an untrained person does any of these. The tests that scan for this wording SHALL remove the Safety line by exact string match before scanning, and SHALL fail if the Safety line is changed, shortened or paraphrased anywhere. (Product rule: untrained people never handle birds.)
 - **R48.** Every interactive control (Claim slot, Release slot, Undo, Retry, Details, route open and close, name field and its button) SHALL be at least 44 by 44 px with at least 8 px between targets, at 390 px and at 1280 px.
 - **R49.** The volunteer view SHALL have no horizontal scroll from 320 px and SHALL be usable by keyboard and screen reader: real labels, focus visible, focus moved after claim and release, and no motion over 200 ms (`prefers-reduced-motion` respected).
 - **R50.** Visible text SHALL follow `ux.md`: buttons are verbs, sentence case, no placeholder copy, no banned words, at most two status labels visible by default (the rest under Details).
@@ -138,17 +139,19 @@ Room left for later: slots and claims carry the fields spec 4 needs (creator, ki
 - Coverage gaps and slot management are spec 4. Room is left through `SlotSource`, `kind`, `needed` and `createdBy`.
 - Claims are local first behind `ClaimStore`. Shared claims are a later spec (spec 5).
 
+Answers to the ten open questions of the first draft (user: "defaults are fine right now"):
+
+1. **Local-only claims in a demo.** Accepted. Claims stay on the device, sample claimants show a filled slot, and R21 says so on screen.
+2. **Routes and slots as one list.** Accepted. One list where each route shows its slots (R35), and the places list moves under each route (R44). This changes spec 2 R29; an "Update:" line is added in spec 2.
+3. **Where routes come from.** Accepted. Three sample routes built from the hotspots and nearby places, labelled sample (R1). No real route is requested now. A real group supplies routes later through the same shape.
+4. **Who sets the Trained flag.** Accepted. A person sets their own flag under Details (R27). It gates nothing.
+5. **Name on first claim.** Accepted. The name is asked once at the first claim (R24), still within 3 taps (R38).
+6. **Overlap rule.** Accepted. No double-booking of overlapping windows (R13).
+7. **Slot windows.** Accepted. Windows follow sunrise (R5).
+8. **Safety line wording.** Accepted as written (R47). The scan tests use an exact-match exception for that one line.
+9. **One amber button.** Accepted. Only the first open slot on the screen is amber (R39).
+10. **Replay nights.** Accepted. No slots on replay nights; routes still rank (R42).
+
 ## Open questions
 
-Defaults I will use unless you say otherwise are given with each question.
-
-1. **Local-only claims in a demo.** With claims stored on one device, a second phone cannot see that a slot is full, so "just filled" (R11) only happens across tabs or against the sample claims. Is local-only fine for this spec, with the sample claimants showing how a filled slot looks? Default: yes, and R21 says so on screen.
-2. **Routes and slots as one list, and spec 2 R29.** I merged "tonight's routes" and "open slots" into one list where each route shows its slots (R35), because a separate list of slots with a route name on each repeats the route. That also moves the spec 2 places list under each route (R44). Default: yes, change spec 2 R29. The alternative is to keep the places list and add routes below it.
-3. **Where routes come from.** No group has given us routes. Default: three sample routes built from the hotspots and the highest-ranked places, labelled sample (R1). A real group would later supply route data through the same shape. Should I ask the user for a real route to model?
-4. **Who sets the Trained flag.** You said to show the flag next to the person. Default: a person turns their own flag on under Details (R27), and the coordinator tools in spec 4 can set it for others. A self-set flag proves nothing, and since it gates nothing it does no harm. Is that acceptable?
-5. **Name on first claim.** Default: ask for a name once (R24), which costs one extra tap on the first claim and still fits in 3 taps. The alternative is to claim as "Volunteer" with no name and add the name in Details, so the first claim is also one tap.
-6. **Overlap rule.** Default: a person cannot hold two slots that overlap (R13). The sample windows only overlap on the same night, so it rarely shows. Is the rule wanted, or should a person be allowed to double-book?
-7. **Slot windows.** Default: windows follow sunrise (R5), so they shift through the season. The alternative is fixed clock times, simpler to read but wrong for part of the year.
-8. **Safety line wording.** The product rule says never suggest touching birds, and spec 2 tests scan for touch and catch wording. R47 puts "Do not touch birds" in one fixed line, so the test needs an exact-match exception for that line. Default: use the line as written. Do you want different wording?
-9. **One amber button.** `ux.md` allows one primary action per screen, but many slots each have "Claim slot". Default: only the first open slot is amber (R39). Is that clear enough, or should every claim button be quiet?
-10. **Replay nights.** Default: no slots on replay nights (R42), since a past night cannot be patrolled. Routes still rank for that night so a coordinator can see what the rating would have said.
+None.
