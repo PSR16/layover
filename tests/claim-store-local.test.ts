@@ -190,3 +190,22 @@ describe('LocalClaimStore other tabs (R20)', () => {
     expect(saved.map((claim) => claim.personId).sort()).toEqual(['ann', 'bob']);
   });
 });
+
+describe('LocalClaimStore busy storage', () => {
+  it('stops re-reading after three attempts when another tab keeps writing', async () => {
+    const storage = createFakeStorage();
+    let reads = 0;
+    const original = storage.getItem.bind(storage);
+    storage.getItem = (key: string) => {
+      reads += 1;
+      const value = original(key);
+      const rival = { slotId: 'early', personId: `rival-${reads}`, claimedAt: now.toISOString() };
+      storage.data.set(key, JSON.stringify({ version: 1, claims: [rival] }));
+      return value;
+    };
+    const store = createLocalClaimStore({ storage, eventTarget: null });
+    const result = await store.claim(single, ann, now);
+    expect(result).toMatchObject({ status: 'claimed' });
+    expect(reads).toBeLessThanOrEqual(6);
+  });
+});

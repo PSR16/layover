@@ -104,6 +104,14 @@ describe.each(Object.entries(factories))('ClaimStore shared rules (%s)', (_name,
     expect(listener).toHaveBeenCalledTimes(2);
   });
 
+  it('does not notify when releasing a claim that is not held', async () => {
+    const store = create();
+    const listener = vi.fn();
+    store.subscribe(listener);
+    await store.release('early', 'ann');
+    expect(listener).not.toHaveBeenCalled();
+  });
+
   it('keeps working when a listener throws', async () => {
     const store = create();
     store.subscribe(() => {

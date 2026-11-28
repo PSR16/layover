@@ -60,6 +60,7 @@ describe('claim serialization', () => {
     const long = 'x'.repeat(201);
     const text = JSON.stringify({ version: 1, claims: [{ ...claim, slotId: long }] });
     expect(parseClaims(text)).toEqual({ claims: [], damaged: true });
-    expect(parseClaims(' '.repeat(500_001)).damaged).toBe(true);
+    const padded = `{"version":1,"claims":[]}${' '.repeat(500_001)}`;
+    expect(parseClaims(padded)).toEqual({ claims: [], damaged: true });
   });
 });
