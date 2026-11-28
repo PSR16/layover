@@ -290,6 +290,17 @@ How to use this file:
 - Update: Lint fixes, no hook bypassed: `fc` and `_` were too short for `id-length`, and the first merge property nested too many callbacks; rewrote the tests with `fastCheck` and small helper functions.
 - Update: A script error meant my first log and tasks edit did not apply, and commit df61bdd only holds the "in progress" mark on Task 2 in tasks.md. This entry and the done mark came in the next commit.
 
+### 2026-11-27 · Spec 3 · Task 3 / slot state and claim rules
+- Surface: IDE. Branch `feat/spec3-task-03-claim-rules`, cut from `main` (Tasks 1 and 2 were merged).
+- What Kiro did: `src/lib/slot-state.ts` (`slotState`, `countClaims`, `hasEnded`) and `src/lib/claim-rules.ts` (`applyClaim` with the check order ended, already holds, overlap, full; `applyRelease`; `windowsOverlap` on half-open windows). Pure functions on a claim list; sample claimants are ordinary claims in that list, so they count toward `needed`.
+- Files: src/lib/slot-state.ts, src/lib/claim-rules.ts, tests/slot-state.test.ts, tests/claim-rules.test.ts, tests/claim-rules.property.test.ts
+- Requirements / evidence: spec 3 R7, R10 to R15, R17
+- Tests: 27 added (815 passing, `npm run check` passes). Properties (200 runs each, random overlapping slots, 4 people, up to 40 operations): capacity never exceeded, claim twice equals once, claim then release restores, release then undo restores, no overlapping holds, state ignores claim order and ended or full slots are not claimable.
+- Commits: 9a20f15 (slot state), 2af82d0 (claim rules), f428381 (task marked in progress), plus the log and done mark in the next commit
+- Update: Design change. The design gave `applyClaim` five arguments; the `max-params` lint rule allows four. The last two (`now`, `slotsById`) are now one `ClaimContext` object. Behaviour is as designed.
+- Update: Mutation checks, 13 mutants, all caught (tests failing in brackets): capacity `>=` to `>` (4), capacity check removed (4), overlap off (3), overlap with closed windows (1), ended check removed (3), already-holds after overlap (1), full before already-holds (2), full before overlap (1), overlap ignoring the person (3), release ignoring the person (4), state ended `>` (3), state full off by one (1), state full before ended (1). No survivors.
+- Update: Lint rejected the first test files (names under 3 characters, nesting over 3 callbacks, no assertion in the property tests), so the first commit attempt for the rules failed; I rewrote the tests with helper functions and `expect(() => fastCheck.assert(...)).not.toThrow()`. No hook bypassed. A script error meant my first log and tasks edit did not apply, and f428381 only holds the "in progress" mark.
+
 ---
 
 ## 1. Surfaces (IDE, CLI, Web, Crew)
