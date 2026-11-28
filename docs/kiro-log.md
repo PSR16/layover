@@ -253,6 +253,18 @@ How to use this file:
   - Every other requirement (R1 to R9, R13 to R20, R22, R24, R27 to R33) is named by a task and has at least one test that fails when it is broken, from the task entries above.
 - Update: Steering: `.kiro/steering/structure.md` and `tech.md` already name `map/`, Leaflet, `api/` and `config/`, so no change was made. New files `config/areas.ts`, `config/map.ts`, `lib/live-status.ts` and `lib/place-selection.ts` fit the existing folders.
 
+### 2026-11-27 · Spec 3 requirements draft (slots and volunteer journey)
+- Surface: IDE. Branch `docs/spec3-requirements`, cut from `main`.
+- What Kiro did: Read specs 1, 2 and 6, the volunteer view, the ranking code and `ux.md`, then drafted 52 requirements in 8 groups (routes and slots, claims, storage and the shared-claims seam, people and trained status, risk on routes, the volunteer view, safety and accessibility, structure), 13 planned property tests, a Decided list and 10 open questions.
+- Files: .kiro/specs/03-slots-and-volunteer-journey/requirements.md, .config.kiro
+- Requirements / evidence: spec 3 R1 to R52; E5 (surge label only, surge creation stays with spec 4); spec 1 R7, R25, R36; spec 2 R4, R14, R18, R29, R31
+- Tests: none yet (requirements only). `validate_spec_format` passes; the pre-commit run of `npm test` passed (721 tests).
+- Commits: 82e581e (requirements)
+- Update: Applied earlier decisions: trained is a flag shown next to a person with no approval flow and no gating (R25, R26); no per-night lit status; coordinator tools, slot creation and shared claims left to specs 4 and 5 through `SlotSource`, `ClaimStore` and the `kind`, `needed` and `createdBy` fields.
+- Update: One change to an earlier spec is proposed, not applied: R44 moves the volunteer places list from spec 2 R29 under each route. It waits for the user's answer (open question 2).
+- Update: The first `validate_spec_format` call reported a missing title and section on a file that had them; a second call after restructuring headings (title "Requirements Document", a "Requirements" section) passed. This spec uses that heading shape, which differs from specs 1 and 2.
+
+
 ---
 
 ## 1. Surfaces (IDE, CLI, Web, Crew)
