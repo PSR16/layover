@@ -1,10 +1,13 @@
 /**
  * volunteer view (#volunteer): the night's risk now, then the routes ranked for that night with
- * their open slots, and each route's places on request (spec 3 R34, R44). Claiming and boarding
- * passes are added with the claim flow. Credits sit in the night panel and under the routes.
+ * their open slots, and each route's places on request (spec 3 R34, R44). Boarding passes sit above
+ * the routes. Details (name, Trained, where claims are kept) closes the view. Credits sit in the
+ * night panel and under the routes.
  */
 import type { AppContext } from '../context.ts';
+import { DETAILS_LABEL } from '../lib/patrol-copy.ts';
 import { mountNightSection } from './night-section.ts';
+import { mountPersonDetails } from './person-details.ts';
 import { mountRoutesSection } from './routes-section.ts';
 function makeSection(page: Document, label: string): HTMLElement {
   const section = page.createElement('section');
@@ -16,8 +19,10 @@ export function renderVolunteerView(container: HTMLElement, context: AppContext)
   const page = container.ownerDocument;
   const night = makeSection(page, 'Tonight');
   const routes = makeSection(page, 'Routes');
-  container.replaceChildren(night, routes);
+  const details = makeSection(page, DETAILS_LABEL);
+  container.replaceChildren(night, routes, ...(context.personStore ? [details] : []));
   const section = mountRoutesSection(routes, context);
+  const person = context.personStore ? mountPersonDetails(details, context.personStore) : null;
   const stopNight = mountNightSection(night, {
     ...context,
     idPrefix: 'volunteer',
@@ -26,5 +31,6 @@ export function renderVolunteerView(container: HTMLElement, context: AppContext)
   return () => {
     stopNight();
     section.stop();
+    person?.stop();
   };
 }
