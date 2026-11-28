@@ -1,6 +1,10 @@
 /** The one object the views receive: city, saved nights, selection store and weather loaders. */
 import type { City, Location, ReplayNight, WeatherResult } from './lib/types.ts';
 import type { MergedBuildings } from './lib/source-types.ts';
+import type { LoadedSlots } from './api/slot-sources.ts';
+import type { ClaimStore } from './lib/patrol-types.ts';
+import type { PersonStore } from './store/person-store.ts';
+import type { ClaimStoreCore } from './store/claim-store-core.ts';
 import type { SelectionStore } from './selection.ts';
 
 export interface WeatherLoaders {
@@ -18,4 +22,12 @@ export interface AppContext {
   /** Loads every source, the live OpenStreetMap one included, and merges them (spec 2 R12, R31). */
   loadLiveBuildings?: () => Promise<MergedBuildings>;
   datasetAttribution?: string;
+  /** Claims for the volunteer view. Optional so views without slots still start (spec 3 R22). */
+  claimStore?: ClaimStore & Partial<Pick<ClaimStoreCore, 'isPersistent' | 'consumeDamageNotice'>>;
+  /** The one person on this device (spec 3 R23). */
+  personStore?: PersonStore;
+  /** Slots and routes for a night (spec 3 R3). */
+  loadSlots?: (nightOf: string) => Promise<LoadedSlots>;
+  /** The clock, so tests control "tonight". */
+  now?: () => Date;
 }
