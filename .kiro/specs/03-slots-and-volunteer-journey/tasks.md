@@ -44,8 +44,9 @@ Status: DRAFT, not started. Format: `Task N. Title` then requirements, files, te
 - [x] 10. Release, undo and Details. "Release slot" with "Released. Undo" in place, undo that fails when the slot filled, `views/person-details.ts` (name, Trained flag, "Claims are saved on this device only."), storage notices (damaged data, not saved), view updates on another tab's change.
   Requirements: R15, R16, R19, R20, R21, R25, R27. Tests: DOM: release returns the slot to open in the same view, undo restores, undo refused after a fill, "Trained" shown only when set, notices appear, a `storage` event redraws the view, no `fetch` during any claim flow. Screenshots at 390 and 1280 px.
   Done on branch `feat/spec3-task-10-release-undo-details`: 384cc84, 3ef225d, 48a798f, c3cb0d1.
-- [ ] 11. Safety, accessibility and copy pass. Scan tests across the whole volunteer view with `stripSafetyLine` (exact-match exception) plus a test that every pass and slot detail holds `SAFETY_LINE` unchanged. Replace the old scan in `volunteer-places.dom.test.ts`. Check 44 px targets with 8 px gaps, no horizontal scroll at 320 px, keyboard order, focus after claim and release, reduced motion, copy against `ux.md`.
+- [x] 11. Safety, accessibility and copy pass. Scan tests across the whole volunteer view with `stripSafetyLine` (exact-match exception) plus a test that every pass and slot detail holds `SAFETY_LINE` unchanged. Replace the old scan in `volunteer-places.dom.test.ts`. Check 44 px targets with 8 px gaps, no horizontal scroll at 320 px, keyboard order, focus after claim and release, reduced motion, copy against `ux.md`.
   Requirements: R30, R47 to R51. Tests: DOM and style tests; copy scan; number scan (Property 8). Screenshots at 390 and 1280 px, a one-handed run through the flow, and the machine-made list checked.
+  Done on branch `feat/spec3-task-11-safety-a11y-pass`: ba85a7f, fba6c02, 444b74d, 100ffc0 (plus the log commit). Screenshots at 320, 390 and 1280 px; screen reader and real phone not run (see log).
 
 ### Phase 4: Close-out
 
