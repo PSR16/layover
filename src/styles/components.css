@@ -406,7 +406,20 @@ a.control[aria-current='page'] {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  min-width: var(--control-min-size);
   min-height: var(--control-min-size);
+  cursor: pointer;
+}
+/* The whole label is the 44 px tap target; the box itself is a normal 24 px checkbox. */
+.trained-box input[type='checkbox'] {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--color-accent);
 }
 .live-region {
   position: absolute;

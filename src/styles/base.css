@@ -55,3 +55,14 @@ button.primary:hover {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+/* R49: no motion for people who ask for less. The app has no animation over 200 ms. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
