@@ -26,8 +26,9 @@ Status: DRAFT, not started. Format: `Task N. Title` then requirements, files, te
 
 ### Phase 2: Storage and wiring
 
-- [ ] 6. Claim storage. `claim-serialize.ts`, `store/local-claim-store.ts` (versioned key, validation on read, memory fallback, `isPersistent`, `subscribe`, `storage` event, re-read before write), `createMemoryClaimStore`.
+- [x] 6. Claim storage. `claim-serialize.ts`, `store/local-claim-store.ts` (versioned key, validation on read, memory fallback, `isPersistent`, `subscribe`, `storage` event, re-read before write), `createMemoryClaimStore`.
   Requirements: R9, R17 to R22. Tests: one shared suite run against both stores; round trip and damaged data never throw (Property 6); blocked and full storage keep working in memory; a `storage` event from another tab notifies subscribers; no `fetch` call anywhere in the store.
+  Done on branch `feat/spec3-task-06-claim-store`: 34a3667 (serialize), 8683e81 (stores), 89e6c08 (tests). The store takes `sampleClaims` and `knownSlots` options; Task 7 should pass `knownSlots` (see log).
 - [ ] 7. Person store and app context. `store/person-store.ts`, `AppContext` gains optional `claimStore`, `personStore`, `loadSlots` and `now`, with local defaults set in `app.ts`. Existing view tests keep working with no change.
   Requirements: R22, R23, R27. Tests: person kept across reloads, damaged data replaced, no network; context defaults; all 721 earlier tests still pass.
 
