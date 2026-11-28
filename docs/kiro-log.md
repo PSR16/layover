@@ -303,6 +303,17 @@ How to use this file:
 
 ---
 
+### 2026-11-27 · Spec 3 · Task 4 / safety line, copy and people
+- Surface: IDE. Branch `feat/spec3-task-04-safety-copy-people`, cut from `main`.
+- What Kiro did: `src/lib/safety-line.ts` (`SAFETY_LINE`, `stripSafetyLine` removes every exact copy and nothing else), `patrol-copy.ts` (every sentence of the design's state table, button labels and announcements as constants and small functions, plus `allPatrolCopy()` for scans), `person.ts` (`validateName` trims, 1 to 40 characters counted as code points, no control characters; `makePerson` with an injectable ID and the flag off; `nameLabel` gives "Name, Trained" only when set). The three spec 2 wording scans now strip the line first.
+- Files: src/lib/safety-line.ts, patrol-copy.ts, person.ts, tests/safety-line.test.ts, person.test.ts, places-section.dom.test.ts, volunteer-places.dom.test.ts, routes-data.test.ts
+- Requirements / evidence: spec 3 R16, R23 to R26, R28, R30, R43, R47, R50
+- Tests: 31 added; 840 passing, `npm run check` passes. Properties: names trimmed and at most 40 characters, `nameLabel` shows Trained only when set, `stripSafetyLine` removes only the constant, hostile names stay text (Property 9).
+- Mutation checks: 14 edits (strip partial, first copy only, case-insensitive; line shortened; no trim; limit 41; UTF-16 count; flag inverted or starting on; no validation in `makePerson`; touch wording, exclamation, banned word and digits in copy). All 14 were caught, no survivors.
+- Commits: 91205f3, e95b7fb
+- Update: Spec conflict, handled in the test only: R11's required sentence "This slot was just filled. Pick another." contains "just", a banned word in `ux.md`. The banned-word scan allows "just" only in "just filled". Copy was not changed.
+- Update: Lint rejected my first fallback ID (`Math.random`, sonarjs) and the property tests (no assertion, super-linear regex); fixed with a counter fallback, an `expect(...).not.toThrow()` helper and a bounded regex.
+
 ## 1. Surfaces (IDE, CLI, Web, Crew)
 | Task | Surface | Time taken | What worked | What didn't |
 |---|---|---|---|---|
