@@ -263,7 +263,19 @@ How to use this file:
 - Update: Applied earlier decisions: trained is a flag shown next to a person with no approval flow and no gating (R25, R26); no per-night lit status; coordinator tools, slot creation and shared claims left to specs 4 and 5 through `SlotSource`, `ClaimStore` and the `kind`, `needed` and `createdBy` fields.
 - Update: One change to an earlier spec is proposed, not applied: R44 moves the volunteer places list from spec 2 R29 under each route. It waits for the user's answer (open question 2).
 - Update: The first `validate_spec_format` call reported a missing title and section on a file that had them; a second call after restructuring headings (title "Requirements Document", a "Requirements" section) passed. This spec uses that heading shape, which differs from specs 1 and 2.
-
+### 2026-11-27 · Spec 3 decisions, design and tasks
+- Surface: IDE. Branch `docs/spec3-requirements` (same branch as the requirements draft).
+- What Kiro did: Moved the 10 open questions into Decided with the default answers, then wrote `design.md` (module layout, `ClaimStore` and `SlotSource` interfaces, sample routes from the hotspots, windows from sunrise through `getNightTimes`, claim rules, storage, route risk, volunteer view wiring, state table, 10 properties, risks) and `tasks.md` (12 tasks in 4 phases with a requirement coverage table and a dependency graph).
+- Files: .kiro/specs/03-slots-and-volunteer-journey/requirements.md, design.md, tasks.md; .kiro/specs/02-map-and-building-data/requirements.md, design.md, tasks.md (one "Update:" line each)
+- Requirements / evidence: spec 3 R1 to R52; spec 2 R29 (changed by spec 3 R44)
+- Tests: none (documents only). `validate_spec_format` passes on all three spec 3 files; the pre-commit `npm test` passed (721 tests).
+- Commits: b5d506e (decisions), 7d040f5 (spec 2 update lines), 83556cc (design), 6feaa92 (tasks)
+- Update: The user answered the ten questions with: "defaults are fine right now". All defaults were applied: local-only claims, routes and slots as one list, sample routes, self-set Trained flag, name asked once, no overlapping holds, sunrise windows, safety line as written, one amber button, no slots on replay nights.
+- Update: R47 now defines the Safety line as one fixed constant. The touch-wording scans remove it by exact string match and must fail if the line is changed anywhere. This is the only exception to the scan.
+- Update: Design differences from the requirements text, to confirm at review: `claim` takes the whole slot and `now`, not only a slot ID, and `subscribe` is added to `ClaimStore`. A route with no scored place shows "Not rated" instead of a level (R29 does not cover it). Storage code goes in a new `src/store/` folder, so `structure.md` changes in Task 12.
+- Update: Open design point: R43 says "Check the next night" but the night panel has no next-night control. Task 8 builds the smallest one and logs the choice.
+- Update: Spec 2 text changed only at R29 (volunteer list), as an "Update:" line in its requirements, design and tasks. Nothing else in spec 2 was rewritten.
+- Update: The validator rejected the first versions of `design.md` and `tasks.md` (spec 2's style has numbered headings and no plan title). Headings were renamed to the required ones and a dependency graph was added.
 
 ---
 
