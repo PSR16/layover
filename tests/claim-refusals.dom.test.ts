@@ -22,6 +22,16 @@ import {
  * (R11, R13, R14, R39, R40, R41, R47).
  */
 const TOUCH_WORDING = /\b(touch|handle|handling|pick up|catch|take|transport)\b/i;
+const make = (id, routeId, start, end) => ({
+  id,
+  routeId,
+  nightOf: TONIGHT,
+  startsAt: start,
+  endsAt: end,
+  needed: 2,
+  kind: 'regular',
+  source: 'sample',
+});
 beforeEach(resetFlow);
 afterEach(unstub);
 describe('refusals', () => {
@@ -96,6 +106,48 @@ describe('one amber button', () => {
   });
 });
 
+describe('one amber button with blocked rows', () => {
+  it('skips a row that is blocked by a held slot and marks the next claimable one', async () => {
+    const [first, second, third] = SAMPLE_ROUTES;
+    const slots = [
+      make('held', first.id, '2026-11-27T08:00:00Z', '2026-11-27T09:00:00Z'),
+      make('blocked', second.id, '2026-11-27T08:30:00Z', '2026-11-27T09:30:00Z'),
+      make('free', third.id, '2026-11-27T11:00:00Z', '2026-11-27T12:00:00Z'),
+    ];
+    const loadSlots = async () => ({
+      routes: SAMPLE_ROUTES,
+      slots,
+      loaded: [{ id: 's', savedOn: TONIGHT }],
+      failed: [],
+      dropped: 0,
+    });
+    const { section } = await open('Ann', { loadSlots });
+    await press(claimButton('held'));
+    expect(row('blocked').querySelector('.claim-button')).toBeNull();
+    const amber = flow.container.querySelectorAll('button.primary');
+    expect(amber).toHaveLength(1);
+    expect(row('free').contains(amber[0])).toBe(true);
+    section.stop();
+  });
+});
+
+describe('hostile route names', () => {
+  it('stay text in the hold reason, the refusal and the live region', async () => {
+    const hostile = '<img src=x onerror="window.pwned=1">';
+    const routes = SAMPLE_ROUTES.map((route, index) =>
+      index === 0 ? { ...route, name: hostile } : route,
+    );
+    const base = await sampleSlots()(TONIGHT);
+    const loadSlots = async () => ({ ...base, routes });
+    const { section } = await open('Ann', { loadSlots });
+    await press(claimButton(`${routes[0].id}:${TONIGHT}`));
+    expect(flow.container.querySelector('img')).toBeNull();
+    expect(live()).toContain(hostile);
+    expect(flow.container.querySelector('.slot-hold').textContent).toContain(hostile);
+    section.stop();
+  });
+});
+
 describe('boarding passes', () => {
   it('shows the sample label, the safety line, the start, the level and the name', async () => {
     const { section } = await open('Ann');
@@ -124,16 +176,6 @@ describe('boarding passes', () => {
   });
   it('orders passes by start time, then slot ID', async () => {
     const routes = SAMPLE_ROUTES;
-    const make = (id, routeId, start, end) => ({
-      id,
-      routeId,
-      nightOf: TONIGHT,
-      startsAt: start,
-      endsAt: end,
-      needed: 2,
-      kind: 'regular',
-      source: 'sample',
-    });
     const slots = [
       make('late', routes[0].id, '2026-11-27T11:00:00Z', '2026-11-27T12:00:00Z'),
       make('early', routes[1].id, '2026-11-27T08:00:00Z', '2026-11-27T09:00:00Z'),
