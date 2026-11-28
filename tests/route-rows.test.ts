@@ -1,0 +1,103 @@
+import { describe, it, expect } from 'vitest';
+import { listNotice, buildRouteRows } from '../src/lib/route-rows.ts';
+import { fakeRanked } from './helpers/route-risk.ts';
+const slot = (id, needed = 1, endsAt = '2026-11-27T13:00:00Z') => ({
+  id,
+  routeId: 'r1',
+  nightOf: '2026-11-26',
+  startsAt: '2026-11-27T11:00:00Z',
+  endsAt,
+  needed,
+  kind: 'regular',
+  source: 'sample',
+});
+const claim = (slotId) => ({ slotId, personId: 'p', claimedAt: '2026-11-27T00:00:00Z' });
+const now = new Date('2026-11-27T03:00:00Z');
+describe('listNotice', () => {
+  it('names the replay rule on a replay night, before anything else', () => {
+    expect(listNotice([slot('a')], [], now, true)).toMatch(/tonight and the next two nights/);
+  });
+  it('says nothing while a slot is open', () => {
+    expect(listNotice([slot('a'), slot('b')], [claim('a')], now, false)).toBeNull();
+  });
+  it('tells apart no slots, all full and all ended', () => {
+    expect(listNotice([], [], now, false)).toMatch(/No slots posted/);
+    expect(listNotice([slot('a')], [claim('a')], now, false)).toMatch(/All slots are filled/);
+    const later = new Date('2026-11-27T14:00:00Z');
+    expect(listNotice([slot('a')], [], later, false)).toMatch(/patrols have ended/);
+  });
+});
+describe('buildRouteRows', () => {
+  const route = { id: 'r1', name: 'One', placeIds: ['x'], source: 'sample' };
+  const build = (slots, claims = []) =>
+    buildRouteRows({
+      routes: [route],
+      slots,
+      claims,
+      ranked: [],
+      names: {},
+      now,
+      timeZone: 'America/Chicago',
+    })[0];
+  it('gives a status word only when no slot is open', () => {
+    expect(build([slot('a', 2)], [claim('a')]).statusText).toBeNull();
+    expect(build([slot('a')], [claim('a')]).statusText).toBe('Fully staffed');
+    expect(build([]).statusText).toBe('No slots posted');
+  });
+  it('counts staffing, not birds', () => {
+    expect(build([slot('a', 2)], [claim('a')]).slotLines[0].filledText).toBe('1 of 2 filled');
+  });
+});
+describe('buildRouteRows order and labels', () => {
+  const routes = ['a', 'b', 'c'].map((id) => ({ id, name: id, placeIds: [id], source: 'sample' }));
+  const input = (ranked, slots = []) => ({
+    routes,
+    slots,
+    claims: [],
+    ranked,
+    names: {},
+    now,
+    timeZone: 'America/Chicago',
+  });
+  it('puts the highest level first and a route with no rated place last', () => {
+    const ranked = [fakeRanked('a', 'low'), fakeRanked('c', 'high')];
+    expect(buildRouteRows(input(ranked)).map((row) => row.route.id)).toEqual(['c', 'a', 'b']);
+  });
+  it('breaks a tie by the earliest open window, then by route ID', () => {
+    const ranked = ['a', 'b', 'c'].map((id) => fakeRanked(id, 'elevated'));
+    const later = { ...slot('s-b'), routeId: 'b', startsAt: '2026-11-27T10:00:00Z' };
+    const earlier = { ...slot('s-c'), routeId: 'c', startsAt: '2026-11-27T09:00:00Z' };
+    expect(buildRouteRows(input(ranked, [later, earlier])).map((row) => row.route.id)).toEqual([
+      'c',
+      'b',
+      'a',
+    ]);
+  });
+  it('marks only sample routes and sample slots as sample data', () => {
+    const mapRoute = { id: 'm', name: 'M', placeIds: ['m'], source: 'map' };
+    const mapSlot = { ...slot('s-m'), routeId: 'm', source: 'map' };
+    const rows = buildRouteRows({ ...input([]), routes: [mapRoute], slots: [mapSlot] });
+    expect(rows[0].isSample).toBe(false);
+    expect(
+      buildRouteRows({
+        ...input([]),
+        routes: [mapRoute],
+        slots: [slot('s-x')].map((entry) => ({ ...entry, routeId: 'm' })),
+      })[0].isSample,
+    ).toBe(true);
+  });
+});
+it('marks a sample route as sample data even when its slots come from the map', () => {
+  const route = { id: 'r1', name: 'One', placeIds: ['x'], source: 'sample' };
+  const mapSlot = { ...slot('s-1'), source: 'map' };
+  const [row] = buildRouteRows({
+    routes: [route],
+    slots: [mapSlot],
+    claims: [],
+    ranked: [],
+    names: {},
+    now,
+    timeZone: 'America/Chicago',
+  });
+  expect(row.isSample).toBe(true);
+});

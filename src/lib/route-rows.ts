@@ -1,0 +1,103 @@
+/**
+ * What the routes section shows, as plain data (spec 3 R29 to R35, R42, R43): each route with its
+ * level, reasons, open slot lines and a status word, ranked by `rankRoutes`, plus the one notice
+ * for the whole list. Pure logic, no DOM, network or storage.
+ */
+import {
+  ALL_SLOTS_ENDED,
+  ALL_SLOTS_FULL,
+  NO_SLOTS_POSTED,
+  REPLAY_NIGHT_SLOTS,
+  ROUTE_ENDED,
+  ROUTE_FULLY_STAFFED,
+  ROUTE_NO_SLOTS,
+  filledCount,
+} from './patrol-copy.ts';
+import { countClaims, slotState } from './slot-state.ts';
+import { formatWindow } from './slot-windows.ts';
+import { rankRoutes, routeLevel, type RouteRisk } from './route-risk.ts';
+import type { RankedCandidate } from './place-ranking.ts';
+import type { Claim, Route, Slot, SlotState } from './patrol-types.ts';
+export interface SlotLine {
+  id: string;
+  windowText: string;
+  filledText: string;
+  surge: boolean;
+  state: SlotState;
+}
+export interface RouteRow extends RouteRisk {
+  route: Route;
+  slotLines: SlotLine[];
+  /** "Fully staffed", "Patrol ended" or "No slots posted" when no slot is open. */
+  statusText: string | null;
+  isSample: boolean;
+}
+export interface RouteRowInput {
+  routes: Route[];
+  slots: Slot[];
+  claims: Claim[];
+  ranked: RankedCandidate[];
+  names: Record<string, string>;
+  now: Date;
+  timeZone: string;
+}
+function lineOf(slot: Slot, claims: Claim[], now: Date, timeZone: string): SlotLine {
+  return {
+    id: slot.id,
+    windowText: formatWindow(slot.startsAt, slot.endsAt, timeZone),
+    filledText: filledCount(countClaims(claims, slot.id), slot.needed),
+    surge: slot.kind === 'surge',
+    state: slotState(slot, claims, now),
+  };
+}
+function statusOf(lines: SlotLine[]): string | null {
+  if (lines.some((line) => line.state === 'open')) return null;
+  if (lines.length === 0) return ROUTE_NO_SLOTS;
+  return lines.some((line) => line.state === 'full') ? ROUTE_FULLY_STAFFED : ROUTE_ENDED;
+}
+function earliestOpenStart(slots: Slot[], states: Map<string, SlotState>): string | null {
+  const starts = slots
+    .filter((slot) => states.get(slot.id) === 'open')
+    .map((slot) => slot.startsAt);
+  return starts.length === 0 ? null : starts.sort()[0];
+}
+/** A route is sample data when its source is not the map (R33). */
+export function isSampleRoute(route: Route): boolean {
+  return route.source !== 'map';
+}
+function rowFor(input: RouteRowInput, route: Route): { row: RouteRow; openStart: string | null } {
+  const { claims, now, timeZone } = input;
+  const mine = input.slots.filter((slot) => slot.routeId === route.id);
+  const allLines = mine.map((slot) => lineOf(slot, claims, now, timeZone));
+  const states = new Map(allLines.map((line) => [line.id, line.state]));
+  const row: RouteRow = {
+    ...routeLevel(route, input.ranked, input.names),
+    route,
+    slotLines: allLines.filter((line) => line.state === 'open'),
+    statusText: statusOf(allLines),
+    isSample: isSampleRoute(route) || mine.some((slot) => slot.source !== 'map'),
+  };
+  return { row, openStart: earliestOpenStart(mine, states) };
+}
+/** Routes ranked by level, then earliest open window, then ID (R31). */
+export function buildRouteRows(input: RouteRowInput): RouteRow[] {
+  const built = input.routes.map((route) => rowFor(input, route));
+  const starts = new Map(built.map((entry) => [entry.row.route.id, entry.openStart]));
+  return rankRoutes(
+    built.map((entry) => entry.row),
+    (row) => starts.get(row.route.id) ?? null,
+  );
+}
+/** The one line above the list: why there is nothing to claim, if there is nothing (R42, R43). */
+export function listNotice(
+  slots: Slot[],
+  claims: Claim[],
+  now: Date,
+  isReplay: boolean,
+): string | null {
+  if (isReplay) return REPLAY_NIGHT_SLOTS;
+  if (slots.length === 0) return NO_SLOTS_POSTED;
+  const states = slots.map((slot) => slotState(slot, claims, now));
+  if (states.includes('open')) return null;
+  return states.every((state) => state === 'ended') ? ALL_SLOTS_ENDED : ALL_SLOTS_FULL;
+}
