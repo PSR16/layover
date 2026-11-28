@@ -98,8 +98,8 @@ describe('patrol copy scan (spec 3 R43, R47, R50)', () => {
   });
   it('keeps the required sentences word for word', () => {
     expect(copy).toContain('This slot was just filled. Pick another.');
-    expect(copy).toContain('No slots posted for this night. Check the next night.');
-    expect(copy).toContain('All slots are filled. Check the next night.');
+    expect(copy).toContain('No slots posted for this night. Check back later.');
+    expect(copy).toContain('All slots are filled. Check back later.');
     expect(copy).toContain("Tonight's patrols have ended.");
     expect(copy).toContain('Could not load slots. Showing none. Retry.');
     expect(copy).toContain('Someone else took this slot. Pick another.');

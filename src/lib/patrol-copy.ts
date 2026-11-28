@@ -17,12 +17,13 @@ export const BOARDING_PASSES_HEADING = 'My boarding passes';
 export const DETAILS_LABEL = 'Details';
 
 export const LOADING_SLOTS = 'Loading slots.';
-export const NO_SLOTS_POSTED = 'No slots posted for this night. Check the next night.';
-export const ALL_SLOTS_FULL = 'All slots are filled. Check the next night.';
+export const NO_SLOTS_POSTED = 'No slots posted for this night. Check back later.';
+export const ALL_SLOTS_FULL = 'All slots are filled. Check back later.';
 export const ALL_SLOTS_ENDED = "Tonight's patrols have ended.";
 export const SLOTS_LOAD_FAILED = 'Could not load slots. Showing none. Retry.';
 export const SLOTS_LOAD_FAILED_KEPT = 'Could not load slots. Showing the last list. Retry.';
 
+export const SLOTS_PARTIAL = 'Some slots could not be loaded. Retry.';
 export const CLAIM_FULL = 'This slot was just filled. Pick another.';
 export const CLAIM_ENDED = 'This slot has ended.';
 export const CLAIM_UNKNOWN = 'This slot is no longer listed. Pick another.';
@@ -40,6 +41,11 @@ export const REPLAY_NIGHT_SLOTS = 'Slots are offered for tonight and the next tw
 export const ROUTE_NOT_RATED = 'Not rated: no building data for this route yet.';
 export const ROUTE_FULLY_STAFFED = 'Fully staffed';
 export const ROUTE_NO_SLOTS = 'No slots posted';
+export const ROUTE_ENDED = 'Patrol ended';
+export const REPLAY_NIGHT_LABEL = 'Replay night';
+export const ROUTES_HEADING = 'Routes';
+export const SHOW_PLACES = 'Show places';
+export const HIDE_PLACES = 'Hide places';
 
 export function overlapMessage(routeName: string, windowText: string): string {
   return `You already have ${routeName}, ${windowText}.`;
@@ -58,6 +64,14 @@ export function filledCount(filled: number, needed: number): string {
   return `${filled} of ${needed} filled`;
 }
 
+function sampleSentences(): string[] {
+  return [
+    overlapMessage('Lakefront south', '5:45 to 7:15'),
+    claimedAnnouncement('Lakefront south', '5:45 to 7:15'),
+    releasedAnnouncement('Lakefront south', '5:45 to 7:15'),
+    filledCount(1, 2),
+  ];
+}
 /** Everything that is plain text above, for scans. Functions are called with sample values. */
 export function allPatrolCopy(): string[] {
   return [
@@ -77,6 +91,7 @@ export function allPatrolCopy(): string[] {
     ALL_SLOTS_ENDED,
     SLOTS_LOAD_FAILED,
     SLOTS_LOAD_FAILED_KEPT,
+    SLOTS_PARTIAL,
     CLAIM_FULL,
     CLAIM_ENDED,
     CLAIM_UNKNOWN,
@@ -90,9 +105,11 @@ export function allPatrolCopy(): string[] {
     ROUTE_NOT_RATED,
     ROUTE_FULLY_STAFFED,
     ROUTE_NO_SLOTS,
-    overlapMessage('Lakefront south', '5:45 to 7:15'),
-    claimedAnnouncement('Lakefront south', '5:45 to 7:15'),
-    releasedAnnouncement('Lakefront south', '5:45 to 7:15'),
-    filledCount(1, 2),
+    ROUTE_ENDED,
+    ROUTES_HEADING,
+    SHOW_PLACES,
+    HIDE_PLACES,
+    REPLAY_NIGHT_LABEL,
+    ...sampleSentences(),
   ];
 }

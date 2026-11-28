@@ -214,7 +214,7 @@ A single `refresh()` re-reads slots, claims and ranking and redraws. A claim, a 
 
 **Replay nights (R42).** The section gets `slots: []` for a replay night, shows the route ranking and the line "Slots are offered for tonight and the next two nights only.", and renders no claim buttons because there are no slot rows.
 
-**Night selection.** The night panel today picks tonight or a replay night. Slots exist for tonight and two more nights, but the night panel has no control for "tomorrow". The design adds no control for it. The requirements say tonight's routes (R34) and "No slots posted for this night. Check the next night." (R43), which implies a next-night choice. See Risks, point 1.
+**Night selection.** The night panel today picks tonight or a replay night. Slots exist for tonight and two more nights, but the night panel has no control for "tomorrow". The design adds no control for it. The requirements say tonight's routes (R34) and "No slots posted for this night. Check back later." (R43), which implies a next-night choice. See Risks, point 1.
 
 ## 8. Copy and the safety line (R30, R43, R47, R50)
 
@@ -285,8 +285,8 @@ For any list of routes and slots, removing the invalid ones leaves the valid one
 | Situation | What the person sees | Source |
 |---|---|---|
 | Slots loading | Layout with "Loading slots." where the routes go | `ux.md` |
-| No slots posted | "No slots posted for this night. Check the next night." | R43 |
-| All full | "All slots are filled. Check the next night." | R43 |
+| No slots posted | "No slots posted for this night. Check back later." | R43 |
+| All full | "All slots are filled. Check back later." | R43 |
 | All ended | "Tonight's patrols have ended." | R43 |
 | Slot source failed | "Could not load slots. Showing none. Retry." with Retry (47 px) | R43 |
 | Claim on a full slot | "This slot was just filled. Pick another." and the list refreshes | R11 |
@@ -332,7 +332,7 @@ A failed slot load never clears what is on screen: the previous list stays and t
 
 ## 12. Risks and open points
 
-1. **Choosing the next night.** R43 tells a person to check the next night, but the night panel has no control for it. A next-night control belongs to the night panel (spec 1 UI). Task 8 adds the smallest version: the night selector gets tomorrow and the day after as sample-weather-free choices, or the routes section gets its own small "Tonight / Tomorrow / Day after" control. The task decides which by looking at the screenshot, and the choice is logged. If neither fits, R43's next-night wording is dropped from the copy and noted as a spec change.
+1. **Choosing the next night (decided in Task 8: dropped).** Slots exist for three nights, but the risk on a route comes from the night panel's weather, and the app has no forecast for tomorrow. A "Tomorrow" choice on the routes section would show tomorrow's slots under tonight's risk, which is wrong. A "Tomorrow" choice in the night selector would need a forecast loader, which is outside this spec. So R43 no longer says "Check the next night"; the sentences say "Check back later." The sample source still offers two later nights, ready for a night control when a forecast exists.
 2. **Cross-tab races.** `localStorage` has no lock. The compare step before write shrinks the window but does not remove it. Fine for one device, and the shared store in spec 5 removes it.
 3. **Sample claims can mislead.** A volunteer might read the sample claimants as real people. The "Sample data" label (R33) is required on the section and the slot details, and a DOM test checks it.
 4. **Routes with no scored place.** Many ordinary buildings are not scored (spec 2 limit). A route of only unscored places would have no level. The design shows "Not rated" instead of a false `low`. Task 2 checks that each sample route has at least one scored place.
