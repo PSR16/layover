@@ -85,6 +85,15 @@ describe('spacing between controls (R48)', () => {
     );
   });
 });
+describe('credit links and the name step Details (R48)', () => {
+  it('gives credit links a 44 px height and 8 px between them', () => {
+    expect(rule(components, '.credits a')).toContain('min-height: var(--control-min-size)');
+    expect(declared(rule(components, '.credits ul'), 'gap')).toBe('var(--space-2)');
+  });
+  it('puts 8 px between the Details summary and the Trained box', () => {
+    expect(declared(rule(components, '.name-details'), 'gap')).toBe('var(--space-2)');
+  });
+});
 describe('motion (R49)', () => {
   it('has no transition or animation over 200 ms anywhere', () => {
     for (const css of [base, components]) {
