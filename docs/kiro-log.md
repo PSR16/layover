@@ -410,6 +410,16 @@ How to use this file:
 - Update: What spec 4 and spec 5 must reuse is in design.md section 13: `ClaimStore` and `SlotSource`, `applyClaim` order, `SAFETY_LINE` and `stripSafetyLine`, `routeLevel` and `rankRoutes`, the person store ("Trained" is a flag with no access meaning), sample labelling, and the `AppContext` injection points.
 - Commits: d87dd7b (structure steering), b1bb14e (design reuse notes), plus the log commit below.
 
+### 2026-11-28 · Spec 4 requirements draft (coordinator tools)
+- Surface: IDE. Branch `docs/spec4-requirements`, cut from `main`.
+- What Kiro did: Read specs 1 and 3 (requirements and design section 13), `patrol-types.ts`, `route-risk.ts`, `slot-sources.ts`, `org-view.ts`, the spec 3 log entries and `research.md` rule 8, then drafted 68 requirements in 11 groups (org view layout, ranked routes, coverage gaps, slot management, extra patrols, slot packs, claims seen by the coordinator, people and Trained flag, CSV export, safety and accessibility, structure), 20 planned property tests, a Decided list and 10 open questions with defaults.
+- Files: .kiro/specs/04-coordinator-tools/requirements.md, .config.kiro
+- Requirements / evidence: spec 4 R1 to R68; E4 (carry-over note, R37), E5 (extra patrols on few nights, R32, R38); research rules 8 and 9; spec 3 follow-ups A (R24) and B (R8), R52 lib import test (R67)
+- Tests: none (requirements only). `validate_spec_format` passes.
+- Update: Constraints found while reading, written into the draft. Claims and slots are per device, so a coordinator's phone cannot see volunteers' claims and volunteers cannot see coordinator slots. The draft proposes two file or text exchanges (slot pack, claims pack) behind a new `SlotStore` interface and no server (open questions 1 and 2). Capacity is enforced per device only, so two phones can claim the last place; R53 shows "More people than places" and removes nothing. The night panel has no forecast for later nights (spec 3 design risk 1), so slots for tomorrow would never be seen unless volunteers get a night choice (open question 4). Extra-patrol suggestions use the night level `high` only, not spec 1's `elevated` floor, and are labelled sample while the night uses a sample migration level (R33, R35).
+- Update: Carried over from spec 3 Task 12: repeated "Details" controls (R24, only the selected slot shows controls) and the same night-wide reason on every route (R8). Out of scope and listed under Decided: volunteer-only Trained checkbox look, the volunteer dataset credit pin, CI checks for 8 px gaps and 320 px scroll, screen reader and real phone runs, cross-tab write races.
+- Update: This replaces spec 3 R46 (org view unchanged) and one spec 3 test that pins it (R68). No code was changed.
+
 ## 1. Surfaces (IDE, CLI, Web, Crew)
 | Task | Surface | Time taken | What worked | What didn't |
 |---|---|---|---|---|
