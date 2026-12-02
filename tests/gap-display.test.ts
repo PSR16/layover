@@ -32,11 +32,11 @@ describe('gapClockTimes', () => {
       endClock: '07:15',
     });
   });
-  it('rounds the start up and the end down so the slot stays inside the gap', () => {
+  it('rounds the start down and the end up so the slot covers the whole gap', () => {
     const odd = gap({ startsAt: '2026-11-27T11:45:20.000Z', endsAt: '2026-11-27T13:14:50.000Z' });
     expect(gapClockTimes(odd, 'America/Chicago')).toEqual({
-      startClock: '05:46',
-      endClock: '07:14',
+      startClock: '05:45',
+      endClock: '07:15',
     });
   });
 });

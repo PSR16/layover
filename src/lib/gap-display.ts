@@ -26,15 +26,15 @@ export function gapKey(gap: Gap): string {
 }
 
 /**
- * The clock times to post for a gap, in whole minutes: the start rounded up and the end rounded
- * down, so the new slot lies inside the gap and never over a claimed part of the route.
+ * The clock times to post for a gap, in whole minutes: the start rounded down and the end rounded
+ * up, so the new slot covers the whole gap and leaves no sliver of a few seconds uncovered.
  */
 export function gapClockTimes(
   gap: Gap,
   timeZone: string,
 ): { startClock: string; endClock: string } {
-  const start = Math.ceil(Date.parse(gap.startsAt) / MILLISECONDS_PER_MINUTE);
-  const end = Math.floor(Date.parse(gap.endsAt) / MILLISECONDS_PER_MINUTE);
+  const start = Math.floor(Date.parse(gap.startsAt) / MILLISECONDS_PER_MINUTE);
+  const end = Math.ceil(Date.parse(gap.endsAt) / MILLISECONDS_PER_MINUTE);
   const clock = (minutes: number) =>
     instantToClock(new Date(minutes * MILLISECONDS_PER_MINUTE).toISOString(), timeZone);
   return { startClock: clock(start), endClock: clock(end) };

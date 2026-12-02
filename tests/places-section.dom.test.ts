@@ -169,6 +169,7 @@ describe('org view', () => {
     const sections = [...root.querySelectorAll('section')];
     expect(sections.map((section) => section.getAttribute('aria-label'))).toEqual([
       'Tonight',
+      'Coverage gaps',
       'Places',
     ]);
     expect(root.querySelector('.map-toggle')).not.toBeNull();

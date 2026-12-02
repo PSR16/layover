@@ -56,4 +56,10 @@ describe('buildGapRows', () => {
     const later = new Date(minuteAt(200));
     expect(buildGapRows({ ...base, now: later, slots: [], claims: [] })).toEqual([]);
   });
+  it('drops a leftover of under a minute between a slot and the window edge', () => {
+    const edge = new Date(Date.parse(minuteAt(120)) - 20_000).toISOString();
+    const slots = [{ ...gapSlot('s1', 'a', [0, 120]), endsAt: edge }];
+    const rows = buildGapRows({ ...base, routes: [routes[0]], slots, claims: [] });
+    expect(rows.map((row) => row.sentence)).toEqual(['No volunteer']);
+  });
 });

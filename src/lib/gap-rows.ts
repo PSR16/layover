@@ -32,6 +32,17 @@ export interface GapRowsInput {
   timeZone: string;
 }
 
+/**
+ * A gap shorter than this is a leftover of seconds between a slot on a whole minute and a
+ * sunrise window that is not. It is not worth a row (assumption).
+ */
+const MIN_GAP_MS = 60_000;
+
+function isWorthShowing(gap: Gap): boolean {
+  if (gap.kind === 'short') return true;
+  return Date.parse(gap.endsAt) - Date.parse(gap.startsAt) >= MIN_GAP_MS;
+}
+
 export function routeEntries(routes: readonly Route[], ranked: RankedCandidate[]): RouteEntry[] {
   return routes.map((route) => ({ route, level: routeLevel(route, ranked).level }));
 }
@@ -40,7 +51,7 @@ export function buildGapRows(input: GapRowsInput): GapRowModel[] {
   const { routes, timeZone } = input;
   const entries = routeEntries(routes, input.ranked);
   const byId = new Map(entries.map((entry) => [entry.route.id, entry]));
-  const gaps = computeGaps({ ...input, routes });
+  const gaps = computeGaps({ ...input, routes }).filter(isWorthShowing);
   return orderGaps(gaps, entries).map((gap) => ({
     key: gapKey(gap),
     gap,

@@ -5,6 +5,7 @@ import type { LoadedSlots } from './api/slot-sources.ts';
 import type { ClaimStore, SlotStore } from './lib/patrol-types.ts';
 import type { PersonStore } from './store/person-store.ts';
 import type { ClaimStoreCore } from './store/claim-store-core.ts';
+import type { SlotStoreCore } from './store/slot-store-core.ts';
 import type { SelectionStore } from './selection.ts';
 
 export interface WeatherLoaders {
@@ -27,7 +28,7 @@ export interface AppContext {
   /** The one person on this device (spec 3 R23). */
   personStore?: PersonStore;
   /** Coordinator slots on this device (spec 4 R5). Both views get the same instance (R8). */
-  slotStore?: SlotStore;
+  slotStore?: SlotStore & Partial<Pick<SlotStoreCore, 'isPersistent' | 'consumeDamageNotice'>>;
   /** Unique IDs for new slots (spec 4 R21). Injected so tests are deterministic. */
   newId?: () => string;
   /** Slots and routes for a night (spec 3 R3). */
