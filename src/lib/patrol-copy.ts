@@ -45,6 +45,7 @@ export const CLAIMS_DEVICE_ONLY = 'Claims are saved on this device only.';
 
 export const REPLAY_NIGHT_SLOTS = 'Slots are offered for tonight and the next two nights only.';
 export const ROUTE_NOT_RATED = 'Not rated: no building data for this route yet.';
+export const ROUTE_FROM_TONIGHT = "Rated from tonight's conditions.";
 export const ROUTE_FULLY_STAFFED = 'Fully staffed';
 export const ROUTE_NO_SLOTS = 'No slots posted';
 export const ROUTE_ENDED = 'Patrol ended';
@@ -163,6 +164,7 @@ function statesAndRefusals(): string[] {
     CLAIMS_DEVICE_ONLY,
     REPLAY_NIGHT_SLOTS,
     ROUTE_NOT_RATED,
+    ROUTE_FROM_TONIGHT,
     ROUTE_FULLY_STAFFED,
     ROUTE_NO_SLOTS,
     ROUTE_ENDED,
