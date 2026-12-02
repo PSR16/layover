@@ -167,7 +167,7 @@ describe('routes section: states', () => {
     await settle();
     const labels = [...container.querySelectorAll('.badge')].map((badge) => badge.textContent);
     expect(labels).toContain('Replay night');
-    expect(status()).toBe('Slots are offered for tonight and the next two nights only.');
+    expect(status()).toBe('Slots are offered for tonight only.');
     expect(names()).toHaveLength(3);
     expect(container.querySelector('.slot-line')).toBeNull();
     expect(container.querySelector('button.primary')).toBeNull();

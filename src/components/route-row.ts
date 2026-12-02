@@ -43,6 +43,9 @@ function createNotes(page: Document, row: RouteRow): HTMLElement[] {
     }
     nodes.push(reasons);
   }
+  if (row.fromTonightText) {
+    nodes.push(text(page, 'p', 'route-note', row.fromTonightText));
+  }
   if (row.notRatedText) {
     nodes.push(text(page, 'p', 'route-note', row.notRatedText));
   }

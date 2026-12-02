@@ -17,6 +17,7 @@ import {
   SLOTS_PARTIAL,
 } from '../lib/patrol-copy.ts';
 import { buildPasses } from '../lib/passes.ts';
+import { nightReasonsOf } from '../lib/night-conditions.ts';
 import { nameLabel } from '../lib/person.ts';
 import type { PlaceCandidate } from '../lib/place-builder.ts';
 import { rankCandidates } from '../lib/place-ranking.ts';
@@ -94,6 +95,7 @@ function rowsOf(
     ranked,
     names,
     personId: person?.id,
+    nightReasons: nightReasonsOf(scoring),
     now: context.now?.() ?? new Date(),
     timeZone: context.city.timeZone,
   });
