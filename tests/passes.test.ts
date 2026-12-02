@@ -96,3 +96,14 @@ describe('pass position', () => {
     expect(passPosition(input([claim('s1')]), 's3')).toBe(1);
   });
 });
+describe('cancelled slots (spec 4 R9)', () => {
+  it('keep the pass and mark it cancelled; a live slot is not marked', () => {
+    const live = slot('a', 'a', '2026-11-27T10:00:00Z');
+    const dead = { ...slot('b', 'a', '2026-11-27T11:00:00Z'), cancelledAt: '2026-11-27T01:00:00Z' };
+    const passes = build([live, dead]);
+    expect(passes.map((pass) => [pass.slotId, pass.cancelled])).toEqual([
+      ['a', false],
+      ['b', true],
+    ]);
+  });
+});

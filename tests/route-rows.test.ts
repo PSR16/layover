@@ -151,6 +151,19 @@ describe('cancelled slots', () => {
     expect(listNotice([cancelled], [], now, false)).toMatch(/No slots posted/);
     expect(listNotice([cancelled, slot('b')], [], now, false)).toBeNull();
   });
+  it('leave a cancelled slot the person holds out of the slot lines', () => {
+    const rows = buildRouteRows({
+      routes: [{ id: 'r1', name: 'One', placeIds: ['x'], source: 'map' }],
+      slots: [cancelled, slot('b', 1)],
+      claims: [{ ...claim('a'), personId: 'me' }],
+      personId: 'me',
+      ranked: [],
+      names: {},
+      now,
+      timeZone: 'America/Chicago',
+    } as never);
+    expect(rows[0].slotLines.map((line) => line.id)).toEqual(['b']);
+  });
   it('coordinator slots are not labelled sample data', () => {
     const posted = { ...slot('c'), source: 'coordinator' };
     const rows = buildRouteRows({

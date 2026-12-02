@@ -19,6 +19,16 @@ const ann = { id: 'ann', displayName: 'Ann', trained: false };
 const claimOf = (personId, slotId) => ({ slotId, personId, claimedAt: '2026-10-20T12:00:00.000Z' });
 const now = new Date('2026-10-21T08:00:00Z');
 
+describe('a cancelled hold (spec 4 R9)', () => {
+  it('does not block a slot that overlaps it', () => {
+    const cancelled = { ...early, cancelledAt: '2026-10-21T01:00:00.000Z' };
+    const outcome = applyClaim([claimOf('ann', 'early')], middle, ann, {
+      now,
+      slotsById: lookup(cancelled, middle),
+    });
+    expect(outcome.result.status).toBe('claimed');
+  });
+});
 describe('applyClaim', () => {
   it('adds exactly one claim with the time of now', () => {
     const { claims, result } = applyClaim([], early, ann, { now, slotsById: lookup(early) });

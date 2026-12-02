@@ -123,7 +123,7 @@ function rowFor(input: RouteRowInput, route: Route): { row: RouteRow; openStart:
     ...withSplitReasons(routeLevel(route, input.ranked, input.names), input.nightReasons),
     route,
     slotLines: allLines.filter(
-      (line) => line.state === 'open' || (line.mine && line.state !== 'ended'),
+      (line) => line.state === 'open' || (line.mine && line.state === 'full'),
     ),
     statusText: statusOf(allLines),
     isSample: isSampleRoute(route) || mine.some(isSampleSlot),

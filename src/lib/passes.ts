@@ -20,6 +20,8 @@ export interface Pass {
   reasons: string[];
   surge: boolean;
   isSample: boolean;
+  /** The coordinator cancelled the slot (spec 4 R9). The pass stays, with no Release. */
+  cancelled: boolean;
 }
 export interface PassInput {
   routes: readonly Route[];
@@ -52,6 +54,7 @@ function passFor(slot: Slot, route: Route, input: PassInput): Pass {
     reasons: row?.reasons ?? [],
     surge: slot.kind === 'surge',
     isSample: isSampleRoute(route) || slot.source !== 'map',
+    cancelled: Boolean(slot.cancelledAt),
   };
 }
 function heldSlots(input: PassInput): { slot: Slot; route: Route }[] {
