@@ -431,6 +431,15 @@ How to use this file:
 - Update: Added a labelled, reversible "Load demo claims" action, a polish task with hero screenshots and `docs/demo-script.md`. Kept coverage gaps first in the org view, slot create/edit/cancel/restore, extra-patrol suggestions only tonight on `high` (max 3), people list with Trained, the night-wide reason split and the Details naming fix (spec 3 follow-ups A and B).
 - Update: Open risk noted in design: tonight is often rated low, so Task 7 first checks that the sample migration level can set tonight to `high` for the demo. No code was changed.
 
+### 2026-11-28 · Spec 7 requirements and design (map-first volunteer view, route sources)
+- Surface: IDE. Branch `docs/spec7-map-first-volunteer`, cut from `main` in a worktree (`.worktrees/spec7`) because the main checkout had uncommitted spec 4 work.
+- What Kiro did: I asked whether the volunteer side should be a map with routes and a pull-up list like Flashfood or Airbnb, and then how to keep it decoupled from route setup so it is "data API driven". Kiro said yes and proposed a `RouteSource` interface (same seam as `BuildingSource` and `SlotSource`). After "sure", it wrote requirements R1 to R30 and a design with pins, a card, a three-height sheet and the fallback states.
+- Files: .kiro/specs/07-map-first-volunteer-view/requirements.md, design.md
+- Requirements / evidence: spec 7 R1 to R30; builds on spec 3 R29 to R38, R42, R47 and spec 2 R26
+- Tests: none (docs only)
+- Update: Kiro first checked the repo and found spec 3 already holds sample routes and a `SlotSource`, and that spec 3 listed "routes drawn on the map" as out of scope, so this is a new spec 7 (spec 5 is shared claims, spec 6 building history), not a rewrite of spec 3. Routes today are `placeIds` only, so the draft adds an optional `path` and derives one from place centres when missing.
+- Update: Open questions: "Near me" sort, clustering above 15 routes, whether spec 4 reuses the map, and a hosted tile style. No tasks.md yet.
+
 ## 1. Surfaces (IDE, CLI, Web, Crew)
 | Task | Surface | Time taken | What worked | What didn't |
 |---|---|---|---|---|
