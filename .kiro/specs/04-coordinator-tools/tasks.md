@@ -18,7 +18,7 @@ Status: DRAFT, not started. Format: `Task N. Title`, then requirements, files, t
 ### Phase 2: Gaps, suggestions and demo plan (pure logic)
 
 - [x] 3. Coverage gaps and reason split. `coverage-gaps.ts` (`computeGaps`, `orderGaps` using `rankRoutes`) and `reason-split.ts`.
-  - Done on branch `feat/spec4-task-03-coverage-gaps` (commits c7d348e, f630887, plus the test split and log commit).
+  - Done on branch `feat/spec4-task-03-coverage-gaps` (commits c7d348e, f630887, 0d4ed45, 25a0609).
   - Requirements: R10 to R13, R26. Tests: unit with the real sample slots and routes, with and without claims; the patrol window ended; slots straddling `now`; properties 1, 2, 3 in `coverage-gaps.property.test.ts` and property 12 in `reason-split.property.test.ts`.
 - [ ] 4. Extra-patrol suggestions, people list and demo plan. `surge-suggestions.ts` (`suggestSurge`, `suggestionText`), `people-list.ts`, `demo-seed.ts` (`DEMO_PEOPLE`, `planDemoClaims`, `planDemoClear`), `store/roster-store.ts`.
   - Requirements: R22 to R25. Tests: unit (not tonight, `elevated` night, `high` night with 1, 3 and 5 routes with gaps, existing surge slot skipped); properties 4, 5, 10, 11; roster round trip and damaged data; plan never exceeds capacity or overlap.
