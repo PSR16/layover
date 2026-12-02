@@ -21,12 +21,12 @@ async function mount(options?: Options) {
 }
 const { rows } = queries(document.body);
 describe('org view layout (R1, R3)', () => {
-  it('shows the night panel, the demo line once, coverage gaps, then the places', async () => {
+  it('shows the night panel, the demo line once, coverage gaps, routes, people, then the places', async () => {
     await mount();
     const labels = [...container.querySelectorAll('section')].map((node) =>
       node.getAttribute('aria-label'),
     );
-    expect(labels).toEqual(['Tonight', 'Coverage gaps', 'Routes', 'Places']);
+    expect(labels).toEqual(['Tonight', 'Coverage gaps', 'Routes', 'People', 'Places']);
     const lines = [...container.querySelectorAll('.demo-line')];
     expect(lines).toHaveLength(1);
     expect(lines[0].textContent).toBe(

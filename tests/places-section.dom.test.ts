@@ -171,6 +171,7 @@ describe('org view', () => {
       'Tonight',
       'Coverage gaps',
       'Routes',
+      'People',
       'Places',
     ]);
     expect(root.querySelector('.map-toggle')).not.toBeNull();

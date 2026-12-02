@@ -9,6 +9,7 @@ import { CHICAGO } from '../../src/config/city.ts';
 import { createMemoryClaimStore } from '../../src/store/local-claim-store.ts';
 import { createMemorySlotStore } from '../../src/store/local-slot-store.ts';
 import { createPersonStore } from '../../src/store/person-store.ts';
+import { createRosterStore } from '../../src/store/roster-store.ts';
 import { renderOrgView } from '../../src/views/org-view.ts';
 import { fakeLoaders, settle } from './app-context.ts';
 import { realBuildings } from './buildings.ts';
@@ -56,6 +57,7 @@ export async function mountOrg(
     loadBuildings: async () => ({ buildings: realBuildings(), loaded: [], failed: [] }),
     claimStore,
     personStore: createPersonStore({ storage: null, eventTarget: null }),
+    rosterStore: createRosterStore({ storage: null, eventTarget: null }),
     slotStore,
     loadSlots: (options.loadSlots ?? ((nightOf: string) => loadSlots(nightOf, sources))) as never,
   });
