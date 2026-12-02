@@ -30,6 +30,9 @@ import type { PlaceCandidate } from '../lib/place-builder.ts';
 import { rankCandidates } from '../lib/place-ranking.ts';
 import { isSampleRoute } from '../lib/route-rows.ts';
 import { slotWindow } from '../lib/slot-windows.ts';
+import type { OrgUi } from './org-ui.ts';
+import type { EditorHost } from './slot-editor-actions.ts';
+import { editorFor } from './slot-editor-view.ts';
 
 export interface GapsState {
   scoring: NightScoring | null;
@@ -39,8 +42,6 @@ export interface GapsState {
   /** The last slot load threw or every source failed. */
   failed: boolean;
   claims: Claim[];
-  /** Why the last "Add slot" on a row did not save, by row key. */
-  notices: Map<string, string>;
   /** Saved slots were damaged and discarded. Said once, kept for the session (R6). */
   damaged: boolean;
   stopped: boolean;
@@ -52,6 +53,8 @@ export interface GapsDrawing {
   container: HTMLElement;
   context: AppContext;
   state: GapsState;
+  orgUi: OrgUi;
+  host: EditorHost;
   retry: () => void;
   add: (row: GapRowModel) => void;
 }
@@ -134,15 +137,13 @@ function createRetry(drawing: GapsDrawing): HTMLButtonElement {
 }
 
 function createList(drawing: GapsDrawing, rows: GapRowModel[]): HTMLElement {
-  const { page, state } = drawing;
+  const { page, host } = drawing;
   const list = page.createElement('ul');
   list.className = 'gap-list';
-  const firstAdd = rows.find((row) => row.canAdd)?.key;
   for (const row of rows) {
     list.append(
       createGapRow(page, row, {
-        primary: row.key === firstAdd,
-        notice: state.notices.get(row.key) ?? null,
+        editor: editorFor(page, host, `gap:${row.key}`),
         onAdd: () => drawing.add(row),
       }),
     );
@@ -186,4 +187,6 @@ export function draw(drawing: GapsDrawing): void {
     ...storageLines(drawing),
     ...createBody(drawing, rows),
   );
+  drawing.orgUi.applyFocus(container);
+  drawing.orgUi.afterDraw();
 }

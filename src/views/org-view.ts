@@ -1,10 +1,12 @@
 /**
- * org view (#org), top to bottom: the night's risk, the demo line, coverage gaps, then the ranked
- * places for that night (spec 4 R1). Routes with slots and People follow in later tasks.
+ * org view (#org), top to bottom: the night's risk, the demo line, coverage gaps, the routes with
+ * their slots, then the ranked places for that night (spec 4 R1). People follows in Task 7.
  */
 import type { AppContext } from '../context.ts';
 import { DEMO_DEVICE_LINE } from '../lib/patrol-copy.ts';
 import { mountGapsSection } from './gaps-section.ts';
+import { createOrgUi } from './org-ui.ts';
+import { mountOrgRoutesSection } from './org-routes-section.ts';
 import { mountNightSection } from './night-section.ts';
 import { mountPlacesSection } from './places-section.ts';
 function makeSection(page: Document, label: string): HTMLElement {
@@ -23,21 +25,26 @@ export function renderOrgView(container: HTMLElement, context: AppContext): () =
   const page = container.ownerDocument;
   const night = makeSection(page, 'Tonight');
   const gaps = makeSection(page, 'Coverage gaps');
+  const routes = makeSection(page, 'Routes');
   const places = makeSection(page, 'Places');
-  container.replaceChildren(night, makeDemoLine(page), gaps, places);
+  container.replaceChildren(night, makeDemoLine(page), gaps, routes, places);
+  const orgUi = createOrgUi(container);
   const list = mountPlacesSection(places, context);
-  const gapList = mountGapsSection(gaps, context);
+  const gapList = mountGapsSection(gaps, context, orgUi);
+  const routeList = mountOrgRoutesSection(routes, context, orgUi);
   const stopNight = mountNightSection(night, {
     ...context,
     idPrefix: 'org',
     onScoring(scoring) {
       list.update(scoring);
       gapList.update(scoring);
+      routeList.update(scoring);
     },
   });
   return () => {
     stopNight();
     gapList.stop();
+    routeList.stop();
     list.stop();
   };
 }

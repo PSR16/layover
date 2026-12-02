@@ -11,12 +11,12 @@ import { locationOf } from '../lib/city-config.ts';
 import { gapClockTimes } from '../lib/gap-display.ts';
 import type { GapRowModel } from '../lib/gap-rows.ts';
 import type { NightScoring } from '../lib/night-conditions.ts';
-import { slotPostedAnnouncement, slotRefusalText } from '../lib/patrol-copy.ts';
 import { buildPlaceCandidates, type PlaceCandidate } from '../lib/place-builder.ts';
 import { nightOfTonight } from '../lib/tonight.ts';
 import type { LoadedSlots } from '../api/slot-sources.ts';
 import type { Claim } from '../lib/patrol-types.ts';
 import { draw, type GapsDrawing, type GapsState } from './gaps-draw.ts';
+import type { OrgUi } from './org-ui.ts';
 
 export interface GapsSection {
   /** Score the routes for a night. Call again whenever the night panel redraws. */
@@ -39,7 +39,6 @@ function createState(): GapsState {
     slots: null,
     failed: false,
     claims: [],
-    notices: new Map(),
     damaged: false,
     stopped: false,
   };
@@ -76,37 +75,37 @@ function createLoader(drawing: GapsDrawing) {
 }
 
 /**
- * Posts a slot for the gap with the default number of people. Until the slot form exists
- * (Task 6) this is the whole "Add slot" action; a refusal is said on the row.
+ * "Add slot" on a gap opens the form in the row, with the route and the gap's times filled in
+ * (R16). The slot itself is posted by the form (slot-editor-actions.ts).
  */
-async function addSlot(drawing: GapsDrawing, live: HTMLElement, row: GapRowModel) {
-  const { context, state } = drawing;
-  if (!context.slotStore) return;
-  const times = gapClockTimes(row.gap, context.city.timeZone);
-  const result = await context.slotStore.create(
-    {
-      routeId: row.gap.routeId,
-      ...times,
-      needed: COORDINATOR_LIMITS.defaultNeeded,
-      kind: 'regular',
-    },
-    context.now?.() ?? new Date(),
-  );
-  if (state.stopped) return;
-  if (result.status === 'saved') {
-    state.notices.delete(row.key);
-    live.textContent = slotPostedAnnouncement(row.routeName, row.windowText);
-  } else {
-    state.notices.set(
-      row.key,
-      result.status === 'invalid' ? result.reason : slotRefusalText(result.status),
-    );
-  }
-  draw(drawing);
+function openAdd(drawing: GapsDrawing, row: GapRowModel) {
+  const { context, orgUi } = drawing;
+  const { startClock, endClock } = gapClockTimes(row.gap, context.city.timeZone);
+  const values = {
+    start: startClock,
+    end: endClock,
+    needed: String(COORDINATOR_LIMITS.defaultNeeded),
+  };
+  orgUi.open({
+    mode: 'add',
+    origin: `gap:${row.key}`,
+    routeId: row.gap.routeId,
+    routeName: row.routeName,
+    initial: values,
+    values,
+    errors: {},
+  });
 }
 
-function watchStores(context: AppContext, reload: () => void): () => void {
-  const stops = [context.slotStore?.subscribe(reload), context.claimStore?.subscribe(reload)];
+function watchStores(drawing: GapsDrawing, reload: () => void): () => void {
+  const { context, orgUi, state } = drawing;
+  const stops = [
+    context.slotStore?.subscribe(reload),
+    context.claimStore?.subscribe(reload),
+    orgUi.subscribe(() => {
+      if (!state.stopped) draw(drawing);
+    }),
+  ];
   return () => {
     for (const stop of stops) stop?.();
   };
@@ -143,7 +142,11 @@ function updateNight(drawing: GapsDrawing, reload: () => Promise<void>, scoring:
   draw(drawing);
 }
 
-export function mountGapsSection(container: HTMLElement, context: AppContext): GapsSection {
+export function mountGapsSection(
+  container: HTMLElement,
+  context: AppContext,
+  orgUi: OrgUi,
+): GapsSection {
   const page = container.ownerDocument;
   const body = page.createElement('div');
   const live = createLiveRegion(page);
@@ -154,18 +157,22 @@ export function mountGapsSection(container: HTMLElement, context: AppContext): G
     container: body,
     context,
     state,
-    retry: () => void reload(),
-    add: (row) => void addSlot(drawing, live, row),
+    orgUi,
+    host: { context, orgUi, announce: (text) => (live.textContent = text) },
+    retry: () => orgUi.retryAll(),
+    add: (row) => openAdd(drawing, row),
   };
   const reload = createLoader(drawing);
   loadCandidates(drawing);
-  const unwatch = watchStores(context, () => void reload());
+  const stopRetry = orgUi.onRetry(() => void reload());
+  const unwatch = watchStores(drawing, () => void reload());
   draw(drawing);
   return {
     update: (scoring) => updateNight(drawing, reload, scoring),
     stop() {
       state.stopped = true;
       unwatch();
+      stopRetry();
     },
   };
 }

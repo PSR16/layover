@@ -110,10 +110,11 @@ describe('volunteer view places under a route (R44)', () => {
     expect(root.textContent.match(/Overture Maps Foundation/g)).toHaveLength(1);
     stop();
   });
-  it('keeps the org view with its list, map button and Show more, and no routes', async () => {
+  it('keeps the org view with its list and map button, and its own slot-managing routes', async () => {
     const stop = await open('#org', realBuildings());
     expect(root.querySelector('.map-toggle')).not.toBeNull();
-    expect(root.querySelector('.route-list')).toBeNull();
+    // Spec 4 Task 6: the org view now lists the routes with their slots (it used to have none).
+    expect(root.querySelector('.route-list.org-routes')).not.toBeNull();
     expect(root.querySelector('.place-list')).not.toBeNull();
     stop();
   });

@@ -30,8 +30,14 @@ export async function mountOrg(
   { now = EVENING, ...options }: Options = {},
 ) {
   const clock = { now };
-  const slotStore = createMemorySlotStore({ location, newId: () => `slot-${Math.random()}` });
   const claimStore = createMemoryClaimStore();
+  const slotStore = createMemorySlotStore({
+    location,
+    newId: () => `slot-${Math.random()}`,
+    // The same count the app gives the store, so edits are checked against real claims (R18).
+    countClaims: async (slotId) =>
+      (await claimStore.list(TONIGHT)).filter((claim) => claim.slotId === slotId).length,
+  });
   const sample = createSampleSlotSource(() => clock.now, CHICAGO);
   const only = options.sampleRoutes;
   const limited = {

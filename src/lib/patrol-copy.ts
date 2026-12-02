@@ -3,6 +3,8 @@
  * scan all of it: no touch wording outside the safety line, no banned words, no exclamation
  * marks (ux.md). Functions take already formatted times so this file stays pure.
  */
+import { slotEditorCopy } from './slot-editor-copy.ts';
+
 export const TRAINED_LABEL = 'Trained';
 export const SAMPLE_LABEL = 'Sample data';
 export const SURGE_LABEL = 'Extra patrol';
@@ -248,5 +250,6 @@ export function allPatrolCopy(): string[] {
     ...sampleSentences(),
     ...coordinatorSentences(),
     ...gapSentences(),
+    ...slotEditorCopy(),
   ];
 }

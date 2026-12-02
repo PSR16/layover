@@ -87,6 +87,7 @@ describe('states (R2, R4)', () => {
     await settle();
     expect(rows()).toHaveLength(3);
     expect(container.querySelector('.routes-retry')).toBeNull();
+    expect(container.querySelectorAll('.org-route')).toHaveLength(3);
   });
   it('keeps the rows on screen when a later reload fails', async () => {
     let fail = false;

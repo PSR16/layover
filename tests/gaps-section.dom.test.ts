@@ -2,8 +2,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { stripSafetyLine } from '../src/lib/safety-line.ts';
 import { mountOrg, queries, type Options } from './helpers/org-gaps.ts';
-import { settle } from './helpers/app-context.ts';
-import { TONIGHT } from './helpers/routes-section.ts';
 
 let container: HTMLElement;
 let stops: Array<() => void> = [];
@@ -28,7 +26,7 @@ describe('org view layout (R1, R3)', () => {
     const labels = [...container.querySelectorAll('section')].map((node) =>
       node.getAttribute('aria-label'),
     );
-    expect(labels).toEqual(['Tonight', 'Coverage gaps', 'Places']);
+    expect(labels).toEqual(['Tonight', 'Coverage gaps', 'Routes', 'Places']);
     const lines = [...container.querySelectorAll('.demo-line')];
     expect(lines).toHaveLength(1);
     expect(lines[0].textContent).toBe(
@@ -88,33 +86,5 @@ describe('gap rows (R13, R14)', () => {
     const text = section.textContent ?? '';
     expect(stripSafetyLine(text)).not.toMatch(/touch|handle|pick up|catch|transport|\d birds/i);
     expect(text).not.toMatch(/death|casualt/i);
-  });
-});
-
-describe('add slot (R14, R15)', () => {
-  it('posts a slot in the gap and the row disappears without a reload', async () => {
-    const { slotStore } = await mount({ sampleRoutes: ['museum-campus'] });
-    const before = rows().length;
-    (container.querySelector('.gap-add') as HTMLButtonElement).click();
-    await settle();
-    await settle();
-    expect(await slotStore.list(TONIGHT)).toHaveLength(1);
-    const posted = (await slotStore.list(TONIGHT))[0];
-    expect(posted.source).toBe('coordinator');
-    expect(posted.needed).toBe(2);
-    expect(rows()).toHaveLength(before);
-    expect(container.querySelector('.live-region')?.textContent).toMatch(/^Posted slot for .+, \d/);
-    const kinds = rows().map((row) => row.dataset.gapKind);
-    expect(kinds.filter((kind) => kind === 'no-slot')).toHaveLength(1);
-  });
-  it('says why a slot was refused, on the row, and keeps the row', async () => {
-    const { slotStore } = await mount({ sampleRoutes: ['museum-campus'] });
-    slotStore.create = async () => ({ status: 'duplicate' });
-    (container.querySelector('.gap-add') as HTMLButtonElement).click();
-    await settle();
-    expect(container.querySelector('.gap-notice')?.textContent).toBe(
-      'This slot is already posted.',
-    );
-    expect(container.querySelectorAll('.gap-add')).toHaveLength(2);
   });
 });
