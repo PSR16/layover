@@ -196,6 +196,24 @@ describe('the volunteer view follows the coordinator (R7)', () => {
     expect(volunteer.querySelector('.name-step')).not.toBeNull();
   });
 });
+describe('a name step on a slot that gets cancelled', () => {
+  it('is gone for good, so a Restore does not bring the form back', async () => {
+    const mounted = await both('');
+    const slot = await post(mounted.slotStore, 'lakefront-south', EVENING);
+    (slotLine(slot.id)?.querySelector('.claim-button') as HTMLButtonElement).click();
+    await settle();
+    expect(volunteer.querySelector('.name-step')).not.toBeNull();
+    await mounted.slotStore.cancel(slot.id, EVENING);
+    await settle();
+    await settle();
+    expect(volunteer.querySelector('.name-step')).toBeNull();
+    await mounted.slotStore.restore(slot.id, EVENING);
+    await settle();
+    await settle();
+    expect(volunteer.querySelector('.name-step')).toBeNull();
+    expect(slotLine(slot.id)?.querySelector('.claim-button')).not.toBeNull();
+  });
+});
 describe('hostile text stays inert', () => {
   it('shows a hostile person name on the pass as text', async () => {
     const mounted = await both('<img src=x onerror=pwned()>');
