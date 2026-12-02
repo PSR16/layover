@@ -26,7 +26,7 @@ import type { Person } from '../lib/patrol-types.ts';
 import { applyFocus, currentTarget } from './routes-focus.ts';
 import { createNotices } from './routes-notices.ts';
 import { createPassesSection } from './passes-section.ts';
-import { createSlotRenderer, firstClaimableId } from './routes-slots.ts';
+import { createSlotRenderer, firstClaimableId, firstDetailsId } from './routes-slots.ts';
 import { ensureBox, type Drawing, type State } from './routes-state.ts';
 function textNode(page: Document, tag: string, className: string, content: string): HTMLElement {
   const node = page.createElement(tag);
@@ -119,6 +119,7 @@ function createList(drawing: Drawing, rows: RouteRow[]): HTMLElement {
     drawing,
     canClaim ? firstClaimableId(rows) : null,
     canClaim,
+    firstDetailsId(rows),
   );
   const list = page.createElement('ul');
   list.className = 'route-list';

@@ -17,6 +17,11 @@ export function firstClaimableId(rows: readonly RouteRow[]): string | null {
   }
   return null;
 }
+/** The first open slot in the order the rows are drawn, else the first line. */
+export function firstDetailsId(rows: readonly RouteRow[]): string | null {
+  const lines = rows.flatMap((row) => row.slotLines);
+  return (lines.find((line) => line.state === 'open') ?? lines[0])?.id ?? null;
+}
 function nameStepFor(drawing: Drawing, line: SlotLine, primary: boolean): HTMLElement | null {
   const step = drawing.state.nameStep;
   if (!step || step.slotId !== line.id) return null;
@@ -34,12 +39,14 @@ export function createSlotRenderer(
   drawing: Drawing,
   primaryId: string | null,
   canClaim: boolean,
+  detailsId: string | null,
 ): (line: SlotLine) => HTMLElement {
   return (line) => {
     const primary = line.id === primaryId;
     return createSlotRow(drawing.page, line, {
       canClaim,
       primary,
+      showDetailsWord: line.id === detailsId,
       onClaim: () => drawing.claim(line.id),
       nameStep: nameStepFor(drawing, line, primary),
     });

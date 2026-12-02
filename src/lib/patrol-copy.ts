@@ -17,6 +17,11 @@ export const RETRY_BUTTON = 'Retry';
 export const NAME_FIELD_LABEL = 'Your name';
 export const BOARDING_PASSES_HEADING = 'My boarding passes';
 export const DETAILS_LABEL = 'Details';
+/** The name of a slot's Details control: what it opens, so no two share a name (spec 4 R20). */
+export function slotDetailsName(routeName: string, windowText: string, surge: boolean): string {
+  const route = surge ? `${routeName}, extra patrol` : routeName;
+  return `Slot details, ${route}, ${windowText}`;
+}
 
 export const LOADING_SLOTS = 'Loading slots.';
 export const NO_SLOTS_POSTED = 'No slots posted for this night. Check back later.';

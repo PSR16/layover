@@ -382,6 +382,21 @@ a.control[aria-current='page'] {
   align-items: center;
   cursor: pointer;
 }
+/* Later slots show a disclosure mark, not repeated text. Their name comes from aria-label. */
+.slot-details-mark summary {
+  justify-content: center;
+  min-width: 44px;
+  list-style: none;
+}
+.slot-details-mark summary::-webkit-details-marker {
+  display: none;
+}
+.slot-details-mark summary::before {
+  content: '\25B8';
+}
+.slot-details-mark[open] summary::before {
+  content: '\25BE';
+}
 .slot-details p {
   margin: 0 0 var(--space-2);
   max-width: 40rem;

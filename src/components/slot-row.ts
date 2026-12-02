@@ -9,6 +9,7 @@ import {
   DETAILS_LABEL,
   SAMPLE_LABEL,
   SURGE_LABEL,
+  slotDetailsName,
 } from '../lib/patrol-copy.ts';
 import { SAFETY_LINE } from '../lib/safety-line.ts';
 import type { SlotLine } from '../lib/route-rows.ts';
@@ -18,6 +19,11 @@ export interface SlotRowOptions {
   /** The one amber button on the screen (R39). */
   primary: boolean;
   onClaim: () => void;
+  /**
+   * True on the first slot line only: its Details control shows the word. The others show a
+   * disclosure mark and are named by their route and window (spec 4 R20).
+   */
+  showDetailsWord: boolean;
   /** The name step for this row, built by the view, or null. */
   nameStep: HTMLElement | null;
 }
@@ -27,11 +33,13 @@ function text(page: Document, tag: string, className: string, content: string): 
   element.textContent = content;
   return element;
 }
-function createDetails(page: Document, line: SlotLine): HTMLElement {
+function createDetails(page: Document, line: SlotLine, showWord: boolean): HTMLElement {
   const details = page.createElement('details');
   details.className = 'slot-details';
   const summary = page.createElement('summary');
-  summary.textContent = DETAILS_LABEL;
+  summary.setAttribute('aria-label', slotDetailsName(line.routeName, line.windowText, line.surge));
+  if (showWord) summary.textContent = DETAILS_LABEL;
+  else details.classList.add('slot-details-mark');
   details.append(summary);
   if (line.isSample) details.append(text(page, 'p', 'slot-sample', SAMPLE_LABEL));
   details.append(text(page, 'p', 'safety-line', SAFETY_LINE));
@@ -65,6 +73,6 @@ export function createSlotRow(page: Document, line: SlotLine, options: SlotRowOp
     action.classList.add('slot-action');
     item.append(action);
   }
-  item.append(createDetails(page, line));
+  item.append(createDetails(page, line, options.showDetailsWord));
   return item;
 }
