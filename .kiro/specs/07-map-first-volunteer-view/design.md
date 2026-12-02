@@ -1,6 +1,6 @@
 # Spec 7: Map-first volunteer view and route sources (design)
 
-Status: DRAFT. Requirement IDs (R1 to R30) refer to `requirements.md` in this folder. Other specs are cited as "spec 3 R31".
+Status: DRAFT. Requirement IDs (R1 to R33) refer to `requirements.md` in this folder. Other specs are cited as "spec 3 R31".
 
 ## Overview
 
@@ -17,6 +17,7 @@ src/
     route-merge.ts                mergeRouteLists, earlier source wins (R3)
     route-pins.ts                 pinSpecs(entries, slotsByRoute, selectedId), pinLabel (R9, R10, R26)
     route-selection.ts            select, default selection, reselect when a route disappears (R12, R20)
+    route-distance.ts             haversine distance, sortByDistance (R31)
   data/
     routes.ts                     changed: sample routes gain hand-set paths (R4)
   api/
@@ -26,6 +27,8 @@ src/
   components/
     route-card.ts                 the selected route's card (R17, R18, R22)
     sheet.ts                      three-height pull-up sheet, touch, tap and keyboard (R19)
+  store/
+    (none: location is never saved, R31)
   views/
     volunteer-view.ts             changed: compact night bar, map, sheet, passes, credits (R8, R14, R23)
     routes-section.ts             reused as the sheet list, no behavior change (R20)
@@ -66,6 +69,10 @@ Example of what a future source looks like (not built): a generated source that 
 
 The card reuses the slot row and claim button from spec 3 and adds no new claim logic. The sheet is a container with three heights (card, half, full) set by CSS classes. Drag uses pointer events, tap on the handle cycles heights, and the handle is a button with `aria-expanded` and arrow-key handling. The sheet list is the existing `routes-section` content. Only the card's button is amber. The slot count text in the card is a staffing count (spec 3 R30).
 
+## 3a. Near me and reuse (R31 to R33)
+
+`sortByDistance(entries, point)` is pure (haversine, ties by the spec 3 order). The button calls `navigator.geolocation.getCurrentPosition` once with a 10 second timeout, keeps the point in memory for the session of that tap, and never stores or sends it. Denial and timeout show the R32 line. `route-card.ts`, `sheet.ts` and `route-map.ts` take a `renderAction(route)` argument so spec 4 can pass management controls. The volunteer view passes the claim action.
+
 ## 4. States and fallbacks (R15, R24 to R27)
 
 | State | What shows |
@@ -100,6 +107,7 @@ A bad route is dropped and counted. A source error becomes a short reason string
 | R17 to R23 | 3 |
 | R24 to R27 | 4 |
 | R28 to R30 | Architecture, correctness properties |
+| R31 to R33 | 3a |
 
 ## Testing strategy
 
@@ -110,5 +118,5 @@ Unit tests per lib module. Property tests for properties 1 to 6 with fast-check.
 1. Three routes make a sparse map. Hand-set paths and a zoom that fits the pins keep it from looking empty, but a real group's data is what makes the screen useful.
 2. Bottom sheet drag on touch is easy to get wrong (scroll conflicts, iOS Safari bars). Plan one task to test it in a real browser at 390 px.
 3. A straight line between place centres is not a walking route. The card should not call it "directions". Say "Route".
-4. Public OpenStreetMap tiles are for demo use only. A hosted tile style is needed before real use (open question 4).
+4. Public OpenStreetMap tiles are for demo use only (decided: fine for now). A hosted tile style is needed before real use.
 5. Spec 3 R44 and R46 and spec 4 org view layout change meaning once the volunteer view is map-first. Spec 4 needs a note if it reuses the map.

@@ -74,6 +74,12 @@ Out (later work): the organization view (spec 4), a coordinator screen to draw o
 - **R29.** Every pin, the handle, the card button and each list row SHALL be at least 44 by 44 px, reachable by keyboard, and named for a screen reader with the route name, level word and open count. The page SHALL have no horizontal scroll from 320 px, and the map SHALL have a keyboard-reachable list alternative (the sheet).
 - **R30.** Every route name, path-derived text and source error SHALL be set with `textContent` or escaped (spec 1 R5).
 
+### F. Near me and the organization view
+
+- **R31.** The sheet SHALL have a "Near me" button. WHEN the person taps it, THE App SHALL ask for the device location once, and on success SHALL sort the routes by distance from the start point to the person (ties by spec 3 R31 order) and show the distance on each card ("1.2 km"). The App SHALL NOT ask for location before the tap, SHALL NOT send the location anywhere, and SHALL NOT save it. **(User decision.)**
+- **R32.** IF the person denies location or it is unavailable, THEN THE App SHALL keep the current order and say "Location is off. Routes stay in risk order." and the button SHALL stay usable for another try. **[assumption]**
+- **R33.** The map, pins, card and sheet components SHALL take their action area as an argument, so the organization view (spec 4) can reuse them with management controls in place of "Claim slot". This spec SHALL NOT change the organization view. **(User decision.)**
+
 ## Property-based tests (planned)
 
 | Property | Requirement |
@@ -83,6 +89,7 @@ Out (later work): the organization view (spec 4), a coordinator screen to draw o
 | Merge is deterministic, and a failing source never changes the result of the others | R2 |
 | Derived path has one point per found place, in order | R6 |
 | The pin label always contains exactly one of the three level words, or none when not rated, and never a number other than the open count | R9, R17 |
+| Sorting by distance returns the same routes, nearest first, and never needs a stored location | R31 |
 | Selecting a route then reading the selection gives that route, and removing the selected route from the list selects the first remaining one | R12, R20 |
 
 ## Decided
@@ -90,10 +97,10 @@ Out (later work): the organization view (spec 4), a coordinator screen to draw o
 - Routes come only through `RouteSource`. A coordinator editor and generated routes are later modules, not views.
 - A route's path is optional data. The derived path is straight lines between place centres, not street routing. **[assumption]**
 - The map is the default view. The list is both the sheet and the fallback.
+- "Near me" is in this spec, off until tapped (R31, R32). User decision.
+- The organization view will reuse the map and sheet through an action-area argument (R33). User decision.
+- Public OpenStreetMap tiles with a dark filter are fine for now. User decision.
 
 ## Open questions
 
-1. **Near me.** Should a "Near me" button (permission asked only on tap) re-sort the list by distance to the start point? Proposed: yes, as a later task, off by default.
-2. **Pins for many routes.** Three routes need no clustering. A real group may have dozens. Proposed: no clustering until a source gives more than 15 routes. **[assumption]**
-3. **Org view.** Should spec 4 reuse this map and sheet with management controls? Proposed: yes, with the card's action swapped.
-4. **Tiles.** The public OpenStreetMap tile server is for demo use only (spec 2). Is a dark filter on those tiles enough for now, or should a hosted dark style be chosen before launch?
+1. **Pins for many routes.** Three routes need no clustering. A real group may have dozens. Proposed: no clustering until a source gives more than 15 routes. **[assumption]**
