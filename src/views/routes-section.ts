@@ -16,6 +16,7 @@ import { mountPlacesSection } from './places-section.ts';
 import { cancelName, refreshClaims, startClaim, submitName } from './routes-claim.ts';
 import { draw } from './routes-draw.ts';
 import { noteDamage } from './routes-notices.ts';
+import { refreshSlots } from './routes-refresh.ts';
 import { releaseSlot, undoRelease } from './routes-release.ts';
 import { ensureBox, type Drawing, type Night, type State } from './routes-state.ts';
 export interface RoutesSection {
@@ -120,7 +121,7 @@ function watchStores(drawing: Drawing): () => void {
   };
   const stopClaims = claimStore?.subscribe(() => void onClaims());
   const stopSlots = slotStore?.subscribe(() => {
-    if (!state.stopped) void loadNight(drawing);
+    if (!state.stopped) void refreshSlots(drawing);
   });
   const stopPerson = personStore?.subscribe(() => {
     if (!state.stopped) drawing.redraw();
