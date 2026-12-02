@@ -23,6 +23,7 @@ import { createSelectionStore } from './selection.ts';
 import { createLocalClaimStore } from './store/local-claim-store.ts';
 import { createLocalSlotStore } from './store/local-slot-store.ts';
 import { createPersonStore } from './store/person-store.ts';
+import { createRosterStore } from './store/roster-store.ts';
 import type { Slot } from './lib/patrol-types.ts';
 import { createShell } from './views/app-shell.ts';
 import { renderOrgView } from './views/org-view.ts';
@@ -48,6 +49,7 @@ export interface AppOptions {
     loadLiveBuildings?: AppContext['loadLiveBuildings'];
     claimStore?: AppContext['claimStore'];
     personStore?: AppContext['personStore'];
+    rosterStore?: AppContext['rosterStore'];
     slotStore?: AppContext['slotStore'];
     newId?: AppContext['newId'];
     loadSlots?: AppContext['loadSlots'];
@@ -92,7 +94,8 @@ function localSlotDefaults(deps: NonNullable<AppOptions['deps']>, city: City, no
     for (const slot of loaded.slots) known.set(slot.id, slot);
     return loaded;
   };
-  return { loadSlots, claimStore, personStore, slotStore, newId };
+  const rosterStore = deps.rosterStore ?? createRosterStore();
+  return { loadSlots, claimStore, personStore, rosterStore, slotStore, newId };
 }
 /** Builds the context: the given dependencies, then local defaults for everything else. */
 export function createAppContext(deps: NonNullable<AppOptions['deps']> = {}): AppContext {

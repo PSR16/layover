@@ -4,6 +4,7 @@ import type { MergedBuildings } from './lib/source-types.ts';
 import type { LoadedSlots } from './api/slot-sources.ts';
 import type { ClaimStore, SlotStore } from './lib/patrol-types.ts';
 import type { PersonStore } from './store/person-store.ts';
+import type { RosterStore } from './store/roster-store.ts';
 import type { ClaimStoreCore } from './store/claim-store-core.ts';
 import type { SlotStoreCore } from './store/slot-store-core.ts';
 import type { SelectionStore } from './selection.ts';
@@ -27,6 +28,8 @@ export interface AppContext {
   claimStore?: ClaimStore & Partial<Pick<ClaimStoreCore, 'isPersistent' | 'consumeDamageNotice'>>;
   /** The one person on this device (spec 3 R23). */
   personStore?: PersonStore;
+  /** Demo people and their Trained flags (spec 4 R24, R25). Optional so views without it still start. */
+  rosterStore?: RosterStore;
   /** Coordinator slots on this device (spec 4 R5). Both views get the same instance (R8). */
   slotStore?: SlotStore &
     Partial<Pick<SlotStoreCore, 'isPersistent' | 'consumeDamageNotice' | 'adopt'>>;
