@@ -531,6 +531,11 @@ a.control[aria-current='page'] {
 .gap-row {
   display: grid;
   grid-template-columns: max-content 1fr;
+  grid-template-areas:
+    'window level'
+    'route route'
+    'sentence sentence'
+    'action action';
   align-items: center;
   gap: var(--space-1) var(--space-4);
   padding: var(--space-3) 0;
@@ -540,27 +545,28 @@ a.control[aria-current='page'] {
   border-bottom: 1px solid var(--color-control-edge);
 }
 .gap-window {
-  grid-column: 1;
+  grid-area: window;
   font-family: var(--font-board);
   color: var(--color-accent);
+  white-space: nowrap;
 }
 .gap-row .risk-badge {
-  grid-column: 2;
+  grid-area: level;
   justify-self: start;
   padding: 0;
   border: 0;
 }
 .gap-route {
-  grid-column: 1 / -1;
+  grid-area: route;
   font-size: var(--font-size-large);
   overflow-wrap: anywhere;
 }
 .gap-sentence {
-  grid-column: 1 / -1;
+  grid-area: sentence;
   color: var(--color-text-muted);
 }
 .gap-add {
-  grid-column: 1 / -1;
+  grid-area: action;
   justify-self: start;
   margin-top: var(--space-2);
 }
@@ -571,14 +577,10 @@ a.control[aria-current='page'] {
 /* From 48rem the row reads as one board line: time, route, level, sentence, action. */
 @media (min-width: 48rem) {
   .gap-row {
-    grid-template-columns: 9rem 1fr 7rem 10rem max-content;
+    grid-template-columns: 10rem 1fr 6.5rem 9rem 7rem;
+    grid-template-areas: 'window route level sentence action';
   }
-  .gap-window,
-  .gap-route,
-  .gap-row .risk-badge,
-  .gap-sentence,
   .gap-add {
-    grid-column: auto;
     margin-top: 0;
   }
   .gap-route {
