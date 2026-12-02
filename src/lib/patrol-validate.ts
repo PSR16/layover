@@ -75,8 +75,17 @@ function countProblems(slot: Loose): string[] {
   if (slot.kind !== 'regular' && slot.kind !== 'surge') {
     problems.push('kind must be regular or surge');
   }
-  if (!isKnownSource(slot.source)) {
-    problems.push('source must be sample or map');
+  if (!isKnownSource(slot.source) && slot.source !== 'coordinator') {
+    problems.push('source must be sample, map or coordinator');
+  }
+  return problems;
+}
+
+function optionalInstantProblems(slot: Loose): string[] {
+  const problems: string[] = [];
+  for (const key of ['cancelledAt', 'updatedAt']) {
+    if (slot[key] !== undefined && !isInstant(slot[key]))
+      problems.push(`${key} must be an ISO instant`);
   }
   return problems;
 }
@@ -90,6 +99,7 @@ export function validateSlot(input: unknown, knownRouteIds: ReadonlySet<string>)
     ...identityProblems(input, knownRouteIds),
     ...windowProblems(input),
     ...countProblems(input),
+    ...optionalInstantProblems(input),
   ];
 }
 

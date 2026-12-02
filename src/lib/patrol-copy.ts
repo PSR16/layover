@@ -53,6 +53,48 @@ export const ROUTES_HEADING = 'Routes';
 export const SHOW_PLACES = 'Show places';
 export const HIDE_PLACES = 'Hide places';
 
+export const CLAIM_CANCELLED = 'This slot was cancelled.';
+export const PASS_CANCELLED = 'This patrol was cancelled.';
+export const CANCELLED_LABEL = 'Cancelled';
+export const ENDED_LABEL = 'Ended';
+export const POST_SLOT_BUTTON = 'Post slot';
+export const CANCEL_SLOT_BUTTON = 'Cancel slot';
+export const RESTORE_SLOT_BUTTON = 'Restore slot';
+export const SLOT_DUPLICATE = 'This slot is already posted.';
+export const SLOT_ENDED = 'This slot has ended.';
+export const SLOT_NOT_FOUND = 'This slot is no longer listed.';
+export const SLOT_NOT_SAVED = 'Could not save the slot. Try again.';
+export const SLOT_TIME_HELD =
+  'People hold this slot. Cancel it and post a new one, or change the number needed.';
+export const SLOT_START_INVALID = 'Start time: enter a time like 05:45.';
+export const SLOT_END_INVALID = 'End time: enter a time like 07:15.';
+export const SLOT_END_BEFORE_START = 'End time: choose a time after the start.';
+export const SLOT_TOO_SHORT = 'Window: use at least 15 minutes.';
+export const SLOT_TOO_LONG = 'Window: use 4 hours or less.';
+export const SLOT_NEEDED_INVALID = 'People needed: enter a whole number from 1 to 20.';
+export const SLOT_WINDOW_PASSED = 'Window: this time has already passed.';
+export const SLOTS_TONIGHT_ONLY = 'Slots are offered for tonight only.';
+export const SLOTS_DAMAGED = 'Saved slots could not be read. Starting empty.';
+export const SLOTS_NOT_PERSISTENT = 'Slots are not saved on this device.';
+export function neededBelowClaims(count: number): string {
+  const holders = count === 1 ? '1 person holds' : `${count} people hold`;
+  return `${holders} this slot. Choose ${count} or more.`;
+}
+export function cancelledHeld(count: number): string {
+  const holders = count === 1 ? '1 person holds' : `${count} people hold`;
+  return `${holders} this slot. They see it as cancelled.`;
+}
+/** The sentence for a slot change that did not save and has no reason of its own. */
+export function slotRefusalText(status: string): string {
+  const texts: Record<string, string> = {
+    duplicate: SLOT_DUPLICATE,
+    ended: SLOT_ENDED,
+    'has-claims': SLOT_TIME_HELD,
+    'not-found': SLOT_NOT_FOUND,
+    'storage-failed': SLOT_NOT_SAVED,
+  };
+  return texts[status] ?? SLOT_NOT_SAVED;
+}
 export function overlapMessage(routeName: string, windowText: string): string {
   return `You already have ${routeName}, ${windowText}.`;
 }
@@ -126,7 +168,43 @@ function statesAndRefusals(): string[] {
     ROUTE_ENDED,
   ];
 }
+function coordinatorSentences(): string[] {
+  return [
+    CLAIM_CANCELLED,
+    PASS_CANCELLED,
+    CANCELLED_LABEL,
+    ENDED_LABEL,
+    POST_SLOT_BUTTON,
+    CANCEL_SLOT_BUTTON,
+    RESTORE_SLOT_BUTTON,
+    SLOT_DUPLICATE,
+    SLOT_ENDED,
+    SLOT_NOT_FOUND,
+    SLOT_NOT_SAVED,
+    SLOT_TIME_HELD,
+    SLOT_START_INVALID,
+    SLOT_END_INVALID,
+    SLOT_END_BEFORE_START,
+    SLOT_TOO_SHORT,
+    SLOT_TOO_LONG,
+    SLOT_NEEDED_INVALID,
+    SLOT_WINDOW_PASSED,
+    SLOTS_TONIGHT_ONLY,
+    SLOTS_DAMAGED,
+    SLOTS_NOT_PERSISTENT,
+    neededBelowClaims(1),
+    neededBelowClaims(2),
+    cancelledHeld(1),
+    cancelledHeld(2),
+  ];
+}
+
 /** Everything that is plain text above, for scans. Functions are called with sample values. */
 export function allPatrolCopy(): string[] {
-  return [...labelsAndButtons(), ...statesAndRefusals(), ...sampleSentences()];
+  return [
+    ...labelsAndButtons(),
+    ...statesAndRefusals(),
+    ...sampleSentences(),
+    ...coordinatorSentences(),
+  ];
 }

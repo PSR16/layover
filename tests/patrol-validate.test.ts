@@ -47,6 +47,13 @@ describe('validateSlot (spec 3 R2)', () => {
   it('accepts a good slot and one with createdBy', () => {
     expect(validateSlot(slot, known)).toEqual([]);
     expect(validateSlot({ ...slot, createdBy: 'coordinator' }, known)).toEqual([]);
+    const posted = {
+      ...slot,
+      source: 'coordinator',
+      cancelledAt: slot.startsAt,
+      updatedAt: slot.startsAt,
+    };
+    expect(validateSlot(posted, known)).toEqual([]);
   });
 
   it.each([
@@ -65,6 +72,8 @@ describe('validateSlot (spec 3 R2)', () => {
     ['needed not finite', { ...slot, needed: Infinity }],
     ['unknown kind', { ...slot, kind: 'extra' }],
     ['unknown source', { ...slot, source: 'live' }],
+    ['cancelledAt not a date', { ...slot, cancelledAt: 'later' }],
+    ['updatedAt not a date', { ...slot, updatedAt: 7 }],
   ])('rejects %s', (_label, input) => {
     expect(validateSlot(input, known).length).toBeGreaterThan(0);
   });

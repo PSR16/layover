@@ -3,6 +3,7 @@
  * slots and routes it already holds, and the time zone for clock text.
  */
 import {
+  CLAIM_CANCELLED,
   CLAIM_ENDED,
   CLAIM_FULL,
   CLAIM_NOT_SAVED,
@@ -38,6 +39,7 @@ function overlapText(lookup: SlotLookup, heldSlotId: string): string {
 const REFUSALS: Partial<Record<ClaimResult['status'], string>> = {
   full: CLAIM_FULL,
   ended: CLAIM_ENDED,
+  cancelled: CLAIM_CANCELLED,
   'unknown-slot': CLAIM_UNKNOWN,
   'storage-failed': CLAIM_NOT_SAVED,
 };

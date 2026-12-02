@@ -61,6 +61,11 @@ function holdTextOf(input: RouteRowInput, slot: Slot): string | null {
   const text = held ? describeSlot(lookup, held.id) : null;
   return text ? overlapMessage(text.routeName, text.windowText) : null;
 }
+/** Coordinator slots are real posts, not sample data (spec 4 R9). */
+function isSampleSlot(slot: Slot): boolean {
+  return slot.source !== 'map' && slot.source !== 'coordinator';
+}
+
 function lineOf(slot: Slot, route: Route, input: RouteRowInput): SlotLine {
   const { claims, now, timeZone, personId } = input;
   const mine = claims.some((claim) => claim.slotId === slot.id && claim.personId === personId);
@@ -69,14 +74,15 @@ function lineOf(slot: Slot, route: Route, input: RouteRowInput): SlotLine {
     routeName: route.name,
     mine,
     holdText: mine ? null : holdTextOf(input, slot),
-    isSample: slot.source !== 'map',
+    isSample: isSampleSlot(slot),
     windowText: formatWindow(slot.startsAt, slot.endsAt, timeZone),
     filledText: filledCount(countClaims(claims, slot.id), slot.needed),
     surge: slot.kind === 'surge',
     state: slotState(slot, claims, now),
   };
 }
-function statusOf(lines: SlotLine[]): string | null {
+function statusOf(allLines: SlotLine[]): string | null {
+  const lines = allLines.filter((line) => line.state !== 'cancelled');
   if (lines.some((line) => line.state === 'open')) return null;
   if (lines.length === 0) return ROUTE_NO_SLOTS;
   return lines.some((line) => line.state === 'full') ? ROUTE_FULLY_STAFFED : ROUTE_ENDED;
@@ -102,7 +108,7 @@ function rowFor(input: RouteRowInput, route: Route): { row: RouteRow; openStart:
       (line) => line.state === 'open' || (line.mine && line.state !== 'ended'),
     ),
     statusText: statusOf(allLines),
-    isSample: isSampleRoute(route) || mine.some((slot) => slot.source !== 'map'),
+    isSample: isSampleRoute(route) || mine.some(isSampleSlot),
   };
   return { row, openStart: earliestOpenStart(mine, states) };
 }
@@ -123,8 +129,9 @@ export function listNotice(
   isReplay: boolean,
 ): string | null {
   if (isReplay) return REPLAY_NIGHT_SLOTS;
-  if (slots.length === 0) return NO_SLOTS_POSTED;
-  const states = slots.map((slot) => slotState(slot, claims, now));
+  const live = slots.filter((slot) => !slot.cancelledAt);
+  if (live.length === 0) return NO_SLOTS_POSTED;
+  const states = live.map((slot) => slotState(slot, claims, now));
   if (states.includes('open')) return null;
   return states.every((state) => state === 'ended') ? ALL_SLOTS_ENDED : ALL_SLOTS_FULL;
 }

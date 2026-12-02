@@ -41,4 +41,7 @@ describe('claim messages', () => {
       'You already have another slot at this time.',
     );
   });
+  it('says a cancelled slot was cancelled', () => {
+    expect(refusalText({ status: 'cancelled' }, lookup)).toBe('This slot was cancelled.');
+  });
 });

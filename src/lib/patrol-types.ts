@@ -5,8 +5,10 @@
  * Pure types, no DOM, network or storage.
  */
 export type SlotKind = 'regular' | 'surge';
-export type SlotState = 'open' | 'full' | 'ended';
+export type SlotState = 'open' | 'full' | 'ended' | 'cancelled';
 export type PatrolSource = 'sample' | 'map';
+/** Where a slot came from. Routes only use `PatrolSource`; `coordinator` slots are posted in the app (spec 4 R9). */
+export type SlotOrigin = PatrolSource | 'coordinator';
 
 export interface Route {
   id: string;
@@ -30,9 +32,13 @@ export interface Slot {
   /** Whole number, 1 or more. */
   needed: number;
   kind: SlotKind;
-  source: PatrolSource;
-  /** Left for spec 4. */
+  source: SlotOrigin;
+  /** The creating person's ID, for coordinator slots. */
   createdBy?: string;
+  /** ISO instant. A cancelled slot stays stored, cannot be claimed and is ignored by gaps (spec 4 R9). */
+  cancelledAt?: string;
+  /** ISO instant of the last coordinator change. */
+  updatedAt?: string;
 }
 
 export interface Claim {
@@ -52,7 +58,7 @@ export interface Person {
 export type ClaimResult =
   | { status: 'claimed'; claim: Claim }
   | { status: 'released' }
-  | { status: 'full' | 'ended' | 'unknown-slot' | 'storage-failed' }
+  | { status: 'full' | 'ended' | 'cancelled' | 'unknown-slot' | 'storage-failed' }
   | { status: 'overlap'; heldSlotId: string };
 
 export interface ClaimStore {
@@ -66,4 +72,42 @@ export interface ClaimStore {
 export interface SlotSource {
   id: string;
   load(nightOf: string): Promise<{ slots: Slot[]; savedOn: string }>;
+}
+
+/** What a coordinator types in the add form. Clock times are 'HH:MM' in the city time zone. */
+export interface SlotDraft {
+  routeId: string;
+  startClock: string;
+  endClock: string;
+  needed: number;
+  kind: SlotKind;
+}
+export interface SlotChange {
+  needed?: number;
+  startClock?: string;
+  endClock?: string;
+}
+export type SlotField = 'start' | 'end' | 'needed' | 'window' | 'night';
+export type SlotChangeResult =
+  | { status: 'saved'; slot: Slot }
+  | { status: 'invalid'; field: SlotField; reason: string }
+  | { status: 'duplicate' | 'not-found' | 'ended' | 'has-claims' | 'storage-failed' };
+/** Coordinator slots (spec 4 R5). Methods return a result and never throw. */
+export interface SlotStore {
+  list(nightOf: string): Promise<Slot[]>;
+  create(draft: SlotDraft, now: Date): Promise<SlotChangeResult>;
+  update(slotId: string, change: SlotChange, now: Date): Promise<SlotChangeResult>;
+  cancel(slotId: string, now: Date): Promise<SlotChangeResult>;
+  restore(slotId: string, now: Date): Promise<SlotChangeResult>;
+  /** Fires after any change, in this tab or another. Returns an unsubscribe. */
+  subscribe(listener: () => void): () => void;
+}
+/** Limits for coordinator slots (spec 4 R16). Values live in `config/coordinator.ts`. */
+export interface CoordinatorLimits {
+  minMinutes: number;
+  maxMinutes: number;
+  minNeeded: number;
+  maxNeeded: number;
+  defaultNeeded: number;
+  surgeCap: number;
 }

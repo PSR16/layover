@@ -1,6 +1,6 @@
 /**
  * Claim and release rules (spec 3 R10 to R15, R17). `applyClaim` is the only way a claim is
- * added, so capacity (R10) holds for every store. Check order: ended, already holds, overlap,
+ * added, so capacity (R10) holds for every store. Check order: cancelled, ended, already holds, overlap,
  * full. Sample claimants are ordinary claims in the list and count toward `needed`.
  * Pure, no DOM, network or storage.
  */
@@ -52,6 +52,7 @@ export function applyClaim(
   context: ClaimContext,
 ): ClaimOutcome {
   const { now, slotsById } = context;
+  if (slot.cancelledAt) return unchanged(claims, { status: 'cancelled' });
   if (hasEnded(slot, now)) return unchanged(claims, { status: 'ended' });
   const existing = claims.find((held) => held.slotId === slot.id && held.personId === person.id);
   if (existing) return unchanged(claims, { status: 'claimed', claim: existing });

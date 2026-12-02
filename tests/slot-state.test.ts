@@ -39,4 +39,10 @@ describe('slotState', () => {
     const after = new Date('2026-10-21T13:00:00Z');
     expect(slotState(slot, [claim('a'), claim('b')], after)).toBe('ended');
   });
+  it('reports a cancelled slot as cancelled, never open, even when ended or full', () => {
+    const cancelled = { ...slot, cancelledAt: '2026-10-21T08:00:00.000Z' };
+    expect(slotState(cancelled, [], before)).toBe('cancelled');
+    expect(slotState(cancelled, [claim('a'), claim('b')], before)).toBe('cancelled');
+    expect(slotState(cancelled, [], new Date('2026-10-21T13:00:00Z'))).toBe('cancelled');
+  });
 });

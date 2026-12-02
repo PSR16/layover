@@ -142,3 +142,24 @@ describe('buildRouteRows for a person', () => {
     expect(linesOf(anonymous, 'r1')[0].mine).toBe(false);
   });
 });
+
+describe('cancelled slots', () => {
+  const cancelled = { ...slot('a'), cancelledAt: '2026-11-27T01:00:00Z' };
+  it('never make the list claimable and read as no slots when alone', () => {
+    expect(listNotice([cancelled], [], now, false)).toMatch(/No slots posted/);
+    expect(listNotice([cancelled, slot('b')], [], now, false)).toBeNull();
+  });
+  it('coordinator slots are not labelled sample data', () => {
+    const posted = { ...slot('c'), source: 'coordinator' };
+    const rows = buildRouteRows({
+      routes: [{ id: 'r1', name: 'One', placeIds: ['x'], source: 'map' }],
+      slots: [posted],
+      claims: [],
+      ranked: [],
+      names: {},
+      now,
+      timeZone: 'America/Chicago',
+    } as never);
+    expect(rows[0].slotLines[0].isSample).toBe(false);
+  });
+});

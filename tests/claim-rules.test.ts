@@ -27,6 +27,19 @@ describe('applyClaim', () => {
     );
     expect(result).toEqual({ status: 'claimed', claim: claims[0] });
   });
+  it('refuses a cancelled slot first and changes nothing', () => {
+    const cancelled = { ...early, cancelledAt: '2026-10-21T07:00:00.000Z' };
+    const held = [claimOf('x', 'early')];
+    const after = new Date('2026-10-21T11:00:00Z');
+    for (const moment of [now, after]) {
+      const { claims, result } = applyClaim(held, cancelled, ann, {
+        now: moment,
+        slotsById: lookup(cancelled),
+      });
+      expect(result).toEqual({ status: 'cancelled' });
+      expect(claims).toEqual(held);
+    }
+  });
   it('refuses an ended slot and changes nothing', () => {
     const after = new Date('2026-10-21T11:00:00Z');
     const { claims, result } = applyClaim([], early, ann, { now: after, slotsById: lookup(early) });

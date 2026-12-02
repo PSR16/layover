@@ -81,12 +81,16 @@ describe('patrol copy scan (spec 3 R43, R47, R50)', () => {
       );
     }
   });
-  it('uses digits only in times and "x of y filled"', () => {
+  it('uses digits only in times, staffing numbers and slot limits', () => {
     for (const sentence of copy) {
       const withoutAllowed = sentence
         .replace(/\d{1,2}:\d{2}/g, '')
         .replace(/\d{1,3} of \d{1,3} filled/g, '')
-        .replace(/\b40 characters\b/g, '');
+        .replace(/\b40 characters\b/g, '')
+        // Spec 4 slot limits and staffing numbers (R16, R18, R19, R27).
+        .replace(/\b(15 minutes|4 hours|from 1 to 20)\b/g, '')
+        .replace(/\b\d{1,2} (people hold|person holds)\b/g, '')
+        .replace(/\bChoose \d{1,2} or more\b/g, '');
       expect(withoutAllowed, sentence).not.toMatch(/\d/);
     }
   });
