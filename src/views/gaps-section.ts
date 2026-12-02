@@ -15,7 +15,7 @@ import { buildPlaceCandidates, type PlaceCandidate } from '../lib/place-builder.
 import { nightOfTonight } from '../lib/tonight.ts';
 import type { LoadedSlots } from '../api/slot-sources.ts';
 import type { Claim } from '../lib/patrol-types.ts';
-import { draw, type GapsDrawing, type GapsState } from './gaps-draw.ts';
+import { createSurgeState, draw, type GapsDrawing, type GapsState } from './gaps-draw.ts';
 import type { OrgUi } from './org-ui.ts';
 
 export interface GapsSection {
@@ -40,6 +40,7 @@ function createState(): GapsState {
     failed: false,
     claims: [],
     damaged: false,
+    surge: createSurgeState(),
     stopped: false,
   };
 }
@@ -161,6 +162,7 @@ export function mountGapsSection(
     host: { context, orgUi, announce: (text) => (live.textContent = text) },
     retry: () => orgUi.retryAll(),
     add: (row) => openAdd(drawing, row),
+    redraw: () => draw(drawing),
   };
   const reload = createLoader(drawing);
   loadCandidates(drawing);

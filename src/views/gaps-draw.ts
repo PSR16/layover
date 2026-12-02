@@ -33,6 +33,7 @@ import { slotWindow } from '../lib/slot-windows.ts';
 import type { OrgUi } from './org-ui.ts';
 import type { EditorHost } from './slot-editor-actions.ts';
 import { editorFor } from './slot-editor-view.ts';
+import { createSurgeState, surgeNodes, type SurgeState } from './surge-draw.ts';
 
 export interface GapsState {
   scoring: NightScoring | null;
@@ -44,8 +45,11 @@ export interface GapsState {
   claims: Claim[];
   /** Saved slots were damaged and discarded. Said once, kept for the session (R6). */
   damaged: boolean;
+  /** The extra-patrol line: what was posted from it and why a post failed. */
+  surge: SurgeState;
   stopped: boolean;
 }
+export { createSurgeState };
 
 export interface GapsDrawing {
   page: Document;
@@ -57,6 +61,7 @@ export interface GapsDrawing {
   host: EditorHost;
   retry: () => void;
   add: (row: GapRowModel) => void;
+  redraw: () => void;
 }
 
 function line(page: Document, tag: string, className: string, content: string): HTMLElement {
@@ -72,7 +77,7 @@ function status(page: Document, content: string): HTMLElement {
   return node;
 }
 
-function patrolWindow(context: AppContext, nightOf: string) {
+export function patrolWindow(context: AppContext, nightOf: string) {
   try {
     return slotWindow(nightOf, locationOf(context.city), WINDOW_OFFSETS);
   } catch {
@@ -177,16 +182,38 @@ function createBody(drawing: GapsDrawing, rows: GapRows): HTMLElement[] {
   return [...failed, ...listOrState(drawing, rows)];
 }
 
+/** The `data-focus-key` of the focused element inside `container`, so a redraw can give it back. */
+function focusKeyIn(container: HTMLElement): string | null {
+  const active = container.ownerDocument.activeElement;
+  return active instanceof HTMLElement && container.contains(active)
+    ? (active.dataset.focusKey ?? null)
+    : null;
+}
+function restoreFocus(container: HTMLElement, key: string | null): void {
+  const active = container.ownerDocument.activeElement;
+  if (!key || (active && active !== container.ownerDocument.body)) return;
+  const found = [...container.querySelectorAll<HTMLElement>('[data-focus-key]')].find(
+    (element) => element.dataset.focusKey === key,
+  );
+  found?.focus();
+}
+function windowOf(drawing: GapsDrawing) {
+  const { night } = drawing.state;
+  return night && !night.isReplay ? patrolWindow(drawing.context, night.nightOf) : null;
+}
 export function draw(drawing: GapsDrawing): void {
   const { container, state } = drawing;
   const rows = rowsOf(drawing);
+  const keptFocus = focusKeyIn(container);
   const listed = Array.isArray(rows) && rows.length > 0;
   const sample = listed && (state.slots?.routes ?? []).some(isSampleRoute);
   container.replaceChildren(
     createHeader(drawing, sample),
     ...storageLines(drawing),
+    ...surgeNodes(drawing, listed ? rows : [], listed ? windowOf(drawing) : null),
     ...createBody(drawing, rows),
   );
   drawing.orgUi.applyFocus(container);
+  restoreFocus(container, keptFocus);
   drawing.orgUi.afterDraw();
 }

@@ -49,8 +49,9 @@ export interface OrgUi {
 export function syncPrimary(root: HTMLElement): void {
   const buttons = [...root.querySelectorAll<HTMLElement>('[data-primary-id]')];
   const winner = choosePrimary(buttons.map((button) => button.dataset.primaryId ?? ''));
-  for (const button of buttons)
-    button.classList.toggle('primary', button.dataset.primaryId === winner);
+  // Several buttons may share one ID (one "Post extra patrol" per route); only the first is amber.
+  const first = buttons.find((button) => button.dataset.primaryId === winner);
+  for (const button of buttons) button.classList.toggle('primary', button === first);
 }
 
 /** Listeners with one call that tells them all; */
