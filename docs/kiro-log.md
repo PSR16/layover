@@ -421,6 +421,16 @@ How to use this file:
 - Update: Carried over from spec 3 Task 12: repeated "Details" controls (R24, only the selected slot shows controls) and the same night-wide reason on every route (R8). Out of scope and listed under Decided: volunteer-only Trained checkbox look, the volunteer dataset credit pin, CI checks for 8 px gaps and 320 px scroll, screen reader and real phone runs, cross-tab write races.
 - Update: This replaces spec 3 R46 (org view unchanged) and one spec 3 test that pins it (R68). No code was changed.
 
+### 2026-11-28 · Spec 4 rescoped to a single-device demo (requirements, design, tasks)
+- Surface: IDE. Branch `docs/spec4-requirements`.
+- What Kiro did: Rewrote requirements.md from 68 to 30 requirements, wrote design.md (12 properties, 12 correctness-tested rules in `src/lib`) and tasks.md (12 tasks in 5 phases, with a polish task, a demo-script task and a closeout task with mutation checks). All three pass `validate_spec_format`.
+- Files: .kiro/specs/04-coordinator-tools/requirements.md, design.md, tasks.md
+- Requirements / evidence: spec 4 R1 to R30; E4, E5; research rules 8 and 9
+- My correction (quoted): "just continue going, this just needs to be a very UI attractive, and functional demo for a hackathon... use your best judgement as a principal engineer"
+- Update: Scope cut. Dropped the slot pack and claims pack exchange (old R40 to R54), the seen-claims store, next-two-nights slots and volunteer view for future nights, the cross-device over-claim notice, the coordinator-only roster flag, CSV export and the lib import test. The Trained flag is now the shared person store, plus a roster record only for demo people. Cross-device sharing is spec 5; the demo is single-device, with the org and volunteer views sharing one ClaimStore, person store and a new local SlotStore read through SlotSource.
+- Update: Added a labelled, reversible "Load demo claims" action, a polish task with hero screenshots and `docs/demo-script.md`. Kept coverage gaps first in the org view, slot create/edit/cancel/restore, extra-patrol suggestions only tonight on `high` (max 3), people list with Trained, the night-wide reason split and the Details naming fix (spec 3 follow-ups A and B).
+- Update: Open risk noted in design: tonight is often rated low, so Task 7 first checks that the sample migration level can set tonight to `high` for the demo. No code was changed.
+
 ## 1. Surfaces (IDE, CLI, Web, Crew)
 | Task | Surface | Time taken | What worked | What didn't |
 |---|---|---|---|---|
