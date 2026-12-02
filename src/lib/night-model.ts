@@ -53,10 +53,14 @@ interface ModelInput {
 type Part = WeatherReading | null;
 
 /** Sample migration levels offered for tonight (R29). Hand-set, always labelled sample. */
-export const SAMPLE_LEVELS: Record<string, { label: string; level: number }> = {
+export const SAMPLE_LEVELS: Record<
+  string,
+  { label: string; level: number; roughWeather?: boolean }
+> = {
   light: { label: 'Light', level: 0.2 },
   moderate: { label: 'Moderate', level: 0.5 },
   heavy: { label: 'Heavy', level: 0.9 },
+  rough: { label: 'Heavy, with rough weather', level: 0.9, roughWeather: true },
 };
 export const DEFAULT_SAMPLE_LEVEL = 'moderate';
 

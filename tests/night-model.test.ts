@@ -121,7 +121,7 @@ describe('buildNightModel for tonight (R29)', () => {
         buildNightModel({ ...base, weatherResult: live('2026-10-16'), sampleLevel }).rows[0].value,
     );
     expect(levels).toEqual(['Light', 'Moderate', 'Heavy']);
-    expect(Object.keys(SAMPLE_LEVELS)).toEqual(['light', 'moderate', 'heavy']);
+    expect(Object.keys(SAMPLE_LEVELS)).toEqual(['light', 'moderate', 'heavy', 'rough']);
   });
 
   it('never rates a light night high, and a heavy rough one above a light one', () => {

@@ -249,7 +249,7 @@ export interface ReplayNight {
 export interface WeatherResult {
   weather: ByPart<WeatherReading> | undefined;
   notes: string[];
-  source: 'live' | 'saved' | 'unavailable';
+  source: 'live' | 'saved' | 'sample' | 'unavailable';
   label: string;
   provider?: string | null;
   savedOn?: string;

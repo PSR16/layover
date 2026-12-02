@@ -10,6 +10,7 @@ import type { SelectionState } from '../selection.ts';
 import { buildCredits } from '../lib/credits.ts';
 import { buildNightModel } from '../lib/night-model.ts';
 import { nightScoring, type NightScoring } from '../lib/night-conditions.ts';
+import { withSampleWeather } from '../lib/sample-weather.ts';
 import { locationOf } from '../lib/city-config.ts';
 import { createCredits } from '../components/credits.ts';
 import { TONIGHT_ID } from '../selection.ts';
@@ -71,7 +72,10 @@ interface DrawArguments {
   state: SelectionState;
 }
 function drawBoard({ page, slots, options, loaded, state }: DrawArguments & { loaded: Loaded }) {
-  const { record, weatherResult } = loaded;
+  const { record } = loaded;
+  const weatherResult = record
+    ? loaded.weatherResult
+    : withSampleWeather(loaded.weatherResult, state.sampleLevel);
   const { city, datasetAttribution } = options;
   const model = buildNightModel({ record, weatherResult, sampleLevel: state.sampleLevel, city });
   renderNightBoard(slots.board, model);

@@ -32,14 +32,18 @@ export function migrationBadge(migration: { source?: unknown } | null | undefine
  * Badge for a weather result from the weather client: live weather names its provider, saved
  * weather says "Saved weather", and anything else says "Weather unavailable" (R28, R29).
  */
+const WEATHER_BADGES: Record<string, (label: string | undefined) => Badge> = {
+  live: (label) => ({ text: label ?? 'Live weather', tone: 'live' }),
+  saved: () => ({ text: 'Saved weather', tone: 'notice' }),
+  sample: (label) => ({ text: label ?? 'Sample weather', tone: 'sample' }),
+};
+
 export function weatherBadge(
   weatherResult: { source?: unknown; label?: string } | null | undefined,
 ): Badge {
-  if (weatherResult?.source === 'live') {
-    return { text: weatherResult.label ?? 'Live weather', tone: 'live' };
-  }
-  if (weatherResult?.source === 'saved') {
-    return { text: 'Saved weather', tone: 'notice' };
+  const source = weatherResult?.source;
+  if (typeof source === 'string' && Object.hasOwn(WEATHER_BADGES, source)) {
+    return WEATHER_BADGES[source](weatherResult?.label);
   }
   return { text: 'Weather unavailable', tone: 'notice' };
 }
