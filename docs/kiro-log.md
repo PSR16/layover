@@ -439,6 +439,7 @@ How to use this file:
 - Tests: none (docs only)
 - Update: Kiro first checked the repo and found spec 3 already holds sample routes and a `SlotSource`, and that spec 3 listed "routes drawn on the map" as out of scope, so this is a new spec 7 (spec 5 is shared claims, spec 6 building history), not a rewrite of spec 3. Routes today are `placeIds` only, so the draft adds an optional `path` and derives one from place centres when missing.
 - Update: Open questions: "Near me" sort, clustering above 15 routes, whether spec 4 reuses the map, and a hosted tile style. No tasks.md yet.
+- Update: My decisions: "1 yes 2 yes 3 osm fine". Added R31 and R32 (Near me, asked only on tap, never stored or sent), R33 (components take an action area so spec 4's org view can reuse them), kept public OpenStreetMap tiles with a dark filter. Requirements are now R1 to R33. Wrote tasks.md (10 tasks in 5 phases). Commits: 4efb6e3 (requirements and design), 9f44edb (decisions and tasks).
 
 ## 1. Surfaces (IDE, CLI, Web, Crew)
 | Task | Surface | Time taken | What worked | What didn't |
