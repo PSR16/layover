@@ -7,10 +7,11 @@ import {
   ALL_SLOTS_ENDED,
   ALL_SLOTS_FULL,
   NO_SLOTS_POSTED,
-  REPLAY_NIGHT_SLOTS,
   ROUTE_ENDED,
+  ROUTE_FROM_TONIGHT,
   ROUTE_FULLY_STAFFED,
   ROUTE_NO_SLOTS,
+  SLOTS_TONIGHT_ONLY,
   filledCount,
   overlapMessage,
 } from './patrol-copy.ts';
@@ -18,6 +19,7 @@ import { describeSlot } from './claim-message.ts';
 import { findOverlappingHold } from './claim-rules.ts';
 import { countClaims, slotState } from './slot-state.ts';
 import { formatWindow } from './slot-windows.ts';
+import { splitReasons } from './reason-split.ts';
 import { rankRoutes, routeLevel, type RouteRisk } from './route-risk.ts';
 import type { RankedCandidate } from './place-ranking.ts';
 import type { Claim, Route, Slot, SlotState } from './patrol-types.ts';
@@ -40,6 +42,8 @@ export interface RouteRow extends RouteRisk {
   /** "Fully staffed", "Patrol ended" or "No slots posted" when no slot is open. */
   statusText: string | null;
   isSample: boolean;
+  /** Set when the route has a level but no place-specific reason (spec 4 R26). */
+  fromTonightText?: string;
 }
 export interface RouteRowInput {
   routes: Route[];
@@ -49,6 +53,11 @@ export interface RouteRowInput {
   names: Record<string, string>;
   now: Date;
   timeZone: string;
+  /**
+   * The night panel's reasons. When given, a row shows only its place-specific reasons and says
+   * "Rated from tonight's conditions." when it has none (spec 4 R26).
+   */
+  nightReasons?: readonly string[];
   /** The person on this device, if known. Without one no slot is mine and none is held. */
   personId?: string;
 }
@@ -97,12 +106,21 @@ function earliestOpenStart(slots: Slot[], states: Map<string, SlotState>): strin
 export function isSampleRoute(route: Route): boolean {
   return route.source !== 'map';
 }
+function withSplitReasons<Risk extends RouteRisk>(
+  risk: Risk,
+  nightReasons: readonly string[] | undefined,
+): Risk & { fromTonightText?: string } {
+  if (!nightReasons || risk.level === null) return risk;
+  const { route } = splitReasons(nightReasons, risk.allReasons);
+  if (route.length === 0) return { ...risk, reasons: [], fromTonightText: ROUTE_FROM_TONIGHT };
+  return { ...risk, reasons: route };
+}
 function rowFor(input: RouteRowInput, route: Route): { row: RouteRow; openStart: string | null } {
   const mine = input.slots.filter((slot) => slot.routeId === route.id);
   const allLines = mine.map((slot) => lineOf(slot, route, input));
   const states = new Map(allLines.map((line) => [line.id, line.state]));
   const row: RouteRow = {
-    ...routeLevel(route, input.ranked, input.names),
+    ...withSplitReasons(routeLevel(route, input.ranked, input.names), input.nightReasons),
     route,
     slotLines: allLines.filter(
       (line) => line.state === 'open' || (line.mine && line.state !== 'ended'),
@@ -128,7 +146,7 @@ export function listNotice(
   now: Date,
   isReplay: boolean,
 ): string | null {
-  if (isReplay) return REPLAY_NIGHT_SLOTS;
+  if (isReplay) return SLOTS_TONIGHT_ONLY;
   const live = slots.filter((slot) => !slot.cancelledAt);
   if (live.length === 0) return NO_SLOTS_POSTED;
   const states = live.map((slot) => slotState(slot, claims, now));

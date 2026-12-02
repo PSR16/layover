@@ -43,7 +43,6 @@ export const CLAIMS_DAMAGED = 'Saved claims could not be read. Starting empty.';
 export const CLAIMS_NOT_PERSISTENT = 'Claims are not saved on this device.';
 export const CLAIMS_DEVICE_ONLY = 'Claims are saved on this device only.';
 
-export const REPLAY_NIGHT_SLOTS = 'Slots are offered for tonight and the next two nights only.';
 export const ROUTE_NOT_RATED = 'Not rated: no building data for this route yet.';
 export const ROUTE_FROM_TONIGHT = "Rated from tonight's conditions.";
 export const ROUTE_FULLY_STAFFED = 'Fully staffed';
@@ -81,9 +80,23 @@ export const POST_EXTRA_PATROL_BUTTON = 'Post extra patrol';
 export const LOAD_DEMO_BUTTON = 'Load demo claims';
 export const CLEAR_DEMO_BUTTON = 'Clear demo claims';
 export const UNKNOWN_PERSON_NAME = 'Volunteer';
+export const GAPS_HEADING = 'Coverage gaps';
+export const ADD_SLOT_BUTTON = 'Add slot';
+export const GAP_NO_SLOT = 'No slot posted';
+export const GAP_NO_VOLUNTEER = 'No volunteer';
+export const GAPS_NONE = 'No gaps tonight. Every route has someone.';
+export const DEMO_DEVICE_LINE =
+  'Demo: this device is both coordinator and volunteer. Slots and claims are saved on this device.';
+/** The "N more needed" sentence of a short slot (spec 4 R14). A staffing number, not a bird count. */
+export function moreNeeded(count: number): string {
+  return `${count} more needed`;
+}
 /** Extra-patrol suggestion (spec 4 R23). Only the risk word, the route and the window. */
 export function surgeSuggestionSentence(routeName: string, windowText: string): string {
   return `Tonight is rated high. Extra patrol for ${routeName}, ${windowText}.`;
+}
+export function slotPostedAnnouncement(routeName: string, windowText: string): string {
+  return `Posted slot for ${routeName}, ${windowText}.`;
 }
 export function neededBelowClaims(count: number): string {
   const holders = count === 1 ? '1 person holds' : `${count} people hold`;
@@ -170,7 +183,6 @@ function statesAndRefusals(): string[] {
     CLAIMS_DAMAGED,
     CLAIMS_NOT_PERSISTENT,
     CLAIMS_DEVICE_ONLY,
-    REPLAY_NIGHT_SLOTS,
     ROUTE_NOT_RATED,
     ROUTE_FROM_TONIGHT,
     ROUTE_FULLY_STAFFED,
@@ -214,6 +226,20 @@ function coordinatorSentences(): string[] {
   ];
 }
 
+function gapSentences(): string[] {
+  return [
+    GAPS_HEADING,
+    ADD_SLOT_BUTTON,
+    GAP_NO_SLOT,
+    GAP_NO_VOLUNTEER,
+    GAPS_NONE,
+    DEMO_DEVICE_LINE,
+    moreNeeded(1),
+    moreNeeded(2),
+    slotPostedAnnouncement('Lakefront south', '5:45 to 7:15'),
+  ];
+}
+
 /** Everything that is plain text above, for scans. Functions are called with sample values. */
 export function allPatrolCopy(): string[] {
   return [
@@ -221,5 +247,6 @@ export function allPatrolCopy(): string[] {
     ...statesAndRefusals(),
     ...sampleSentences(),
     ...coordinatorSentences(),
+    ...gapSentences(),
   ];
 }

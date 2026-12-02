@@ -3,6 +3,7 @@
  * engine's conditions and the city's overrides, built the same way as the night panel builds
  * them, so the list and the panel never disagree. Pure logic, no DOM or network.
  */
+import { assessNight } from './risk.ts';
 import { overridesFor, sampleMigration, DEFAULT_SAMPLE_LEVEL } from './night-model.ts';
 import type { City, Conditions, ReplayNight, RiskConfigOverrides, WeatherResult } from './types.ts';
 export interface NightScoring {
@@ -27,4 +28,9 @@ export function nightScoring({
     conditions: { night, migration, weather: weatherResult.weather },
     overrides: overridesFor(city, weatherResult),
   };
+}
+
+/** The night-wide reasons the night panel shows, from the same scoring (spec 4 R26). */
+export function nightReasonsOf(scoring: NightScoring): string[] {
+  return assessNight(scoring.conditions, scoring.overrides).reasons;
 }

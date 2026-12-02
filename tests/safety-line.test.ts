@@ -90,7 +90,8 @@ describe('patrol copy scan (spec 3 R43, R47, R50)', () => {
         // Spec 4 slot limits and staffing numbers (R16, R18, R19, R27).
         .replace(/\b(15 minutes|4 hours|from 1 to 20)\b/g, '')
         .replace(/\b\d{1,2} (people hold|person holds)\b/g, '')
-        .replace(/\bChoose \d{1,2} or more\b/g, '');
+        .replace(/\bChoose \d{1,2} or more\b/g, '')
+        .replace(/\b\d{1,2} more needed\b/g, '');
       expect(withoutAllowed, sentence).not.toMatch(/\d/);
     }
   });

@@ -16,6 +16,8 @@ export interface RouteRisk {
   level: RiskLevel | null;
   /** At most two plain reasons, from the route's riskiest place. Empty when not rated. */
   reasons: string[];
+  /** Every plain reason of that place, before the limit of two. `splitReasons` works from this. */
+  allReasons: string[];
   /** Names (or IDs when no name is known) of places the ranking did not score. */
   missing: string[];
   /** Set when `level` is null. */
@@ -63,11 +65,11 @@ export function routeLevel(
   const scored = scoredPlacesOf(route, ranked);
   const missing = unknownPlaces(route, scored, names);
   if (scored.length === 0) {
-    return { level: null, reasons: [], missing, notRatedText: ROUTE_NOT_RATED };
+    return { level: null, reasons: [], allReasons: [], missing, notRatedText: ROUTE_NOT_RATED };
   }
   const top = highestOf(scored);
-  const reasons = describePlace(top).reasons.slice(0, MAX_ROUTE_REASONS);
-  return { level: top.level, reasons, missing };
+  const allReasons = describePlace(top).reasons;
+  return { level: top.level, reasons: allReasons.slice(0, MAX_ROUTE_REASONS), allReasons, missing };
 }
 
 function compareText(first: string, second: string): number {

@@ -15,7 +15,9 @@ const claim = (slotId) => ({ slotId, personId: 'p', claimedAt: '2026-11-27T00:00
 const now = new Date('2026-11-27T03:00:00Z');
 describe('listNotice', () => {
   it('names the replay rule on a replay night, before anything else', () => {
-    expect(listNotice([slot('a')], [], now, true)).toMatch(/tonight and the next two nights/);
+    expect(listNotice([slot('a')], [], now, true)).toMatch(
+      /^Slots are offered for tonight only\.$/,
+    );
   });
   it('says nothing while a slot is open', () => {
     expect(listNotice([slot('a'), slot('b')], [claim('a')], now, false)).toBeNull();
@@ -161,5 +163,32 @@ describe('cancelled slots', () => {
       timeZone: 'America/Chicago',
     } as never);
     expect(rows[0].slotLines[0].isSample).toBe(false);
+  });
+});
+describe('buildRouteRows reason split (spec 4 R26)', () => {
+  const route = { id: 'r1', name: 'One', placeIds: ['x'], source: 'sample' };
+  const build = (nightReasons) =>
+    buildRouteRows({
+      routes: [route],
+      slots: [],
+      claims: [],
+      ranked: [fakeRanked('x', 'high', ['Wind', 'Lit glass', 'Trees nearby'])],
+      names: {},
+      now,
+      timeZone: 'America/Chicago',
+      nightReasons,
+    })[0];
+  it('keeps every reason when no night reasons are given', () => {
+    expect(build(undefined).reasons).toEqual(['Wind', 'Lit glass']);
+  });
+  it('drops night-wide reasons and looks past them for place-specific ones', () => {
+    const row = build(['Wind', 'Lit glass']);
+    expect(row.reasons).toEqual(['Trees nearby']);
+    expect(row.fromTonightText).toBeUndefined();
+  });
+  it('says the rating comes from tonight when every reason is night-wide', () => {
+    const row = build(['Wind', 'Lit glass', 'Trees nearby']);
+    expect(row.reasons).toEqual([]);
+    expect(row.fromTonightText).toBe("Rated from tonight's conditions.");
   });
 });
