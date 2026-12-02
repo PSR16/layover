@@ -4,7 +4,12 @@
  * network. main.ts calls this with the real page.
  */
 import type { AppContext, WeatherLoaders } from './context.ts';
-import { createSampleSlotSource, loadSlots as loadSlotsFromSources } from './api/slot-sources.ts';
+import {
+  createCoordinatorSlotSource,
+  createSampleSlotSource,
+  loadSlots as loadSlotsFromSources,
+  sampleSlotSource,
+} from './api/slot-sources.ts';
 import { loadAllAreas, staticSource } from './api/sources.ts';
 import { loadReplayWeather, loadTonightWeather } from './api/weather.ts';
 import { DEFAULT_CITY_ID, getCity } from './config/city.ts';
@@ -12,9 +17,11 @@ import { sampleClaimsFor } from './data/sample-claims.ts';
 import { RADAR_ATTRIBUTION, REPLAY_NIGHTS } from './data/replay-nights.ts';
 import type { City } from './lib/types.ts';
 import { nightOfTonight } from './lib/tonight.ts';
+import { randomSlotId } from './lib/slot-id.ts';
 import { startRouter } from './router.ts';
 import { createSelectionStore } from './selection.ts';
 import { createLocalClaimStore } from './store/local-claim-store.ts';
+import { createLocalSlotStore } from './store/local-slot-store.ts';
 import { createPersonStore } from './store/person-store.ts';
 import type { Slot } from './lib/patrol-types.ts';
 import { createShell } from './views/app-shell.ts';
@@ -41,6 +48,8 @@ export interface AppOptions {
     loadLiveBuildings?: AppContext['loadLiveBuildings'];
     claimStore?: AppContext['claimStore'];
     personStore?: AppContext['personStore'];
+    slotStore?: AppContext['slotStore'];
+    newId?: AppContext['newId'];
     loadSlots?: AppContext['loadSlots'];
     now?: AppContext['now'];
   };
@@ -55,22 +64,36 @@ function tonightOf(city: City, now: () => Date): string {
  */
 function localSlotDefaults(deps: NonNullable<AppOptions['deps']>, city: City, now: () => Date) {
   const known = new Map<string, Slot>();
-  const sources = deps.now ? [createSampleSlotSource(now, city)] : undefined;
-  const baseLoad = deps.loadSlots ?? ((nightOf: string) => loadSlotsFromSources(nightOf, sources));
-  const loadSlots: NonNullable<AppContext['loadSlots']> = async (nightOf) => {
-    const loaded = await baseLoad(nightOf);
-    for (const slot of loaded.slots) known.set(slot.id, slot);
-    return loaded;
-  };
   const claimStore =
     deps.claimStore ??
     createLocalClaimStore({
       sampleClaims: (nightOf) => (nightOf === tonightOf(city, now) ? sampleClaimsFor(nightOf) : []),
       knownSlots: () => [...known.values()],
     });
-  return { loadSlots, claimStore, personStore: deps.personStore ?? createPersonStore() };
+  const personStore = deps.personStore ?? createPersonStore();
+  const newId = deps.newId ?? randomSlotId;
+  const slotStore =
+    deps.slotStore ??
+    createLocalSlotStore({
+      location: { ...city.center, timeZone: city.timeZone },
+      newId,
+      createdBy: () => personStore.get()?.id ?? 'coordinator',
+      countClaims: async (slotId) =>
+        (await claimStore.list(tonightOf(city, now))).filter((claim) => claim.slotId === slotId)
+          .length,
+    });
+  const sources = [
+    createCoordinatorSlotSource(slotStore, now, city),
+    deps.now ? createSampleSlotSource(now, city) : sampleSlotSource,
+  ];
+  const baseLoad = deps.loadSlots ?? ((nightOf: string) => loadSlotsFromSources(nightOf, sources));
+  const loadSlots: NonNullable<AppContext['loadSlots']> = async (nightOf) => {
+    const loaded = await baseLoad(nightOf);
+    for (const slot of loaded.slots) known.set(slot.id, slot);
+    return loaded;
+  };
+  return { loadSlots, claimStore, personStore, slotStore, newId };
 }
-
 /** Builds the context: the given dependencies, then local defaults for everything else. */
 export function createAppContext(deps: NonNullable<AppOptions['deps']> = {}): AppContext {
   const city = deps.city ?? getCity(DEFAULT_CITY_ID);

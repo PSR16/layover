@@ -111,7 +111,7 @@ function updateNight(drawing: Drawing, scoring: NightScoring) {
 }
 /** Claims changed in another tab, or the person did: redraw only when something differs (R20). */
 function watchStores(drawing: Drawing): () => void {
-  const { claimStore, personStore } = drawing.context;
+  const { claimStore, personStore, slotStore } = drawing.context;
   const { state } = drawing;
   const onClaims = async () => {
     const before = JSON.stringify(state.claims);
@@ -119,12 +119,16 @@ function watchStores(drawing: Drawing): () => void {
     if (!state.stopped && JSON.stringify(state.claims) !== before) drawing.redraw();
   };
   const stopClaims = claimStore?.subscribe(() => void onClaims());
+  const stopSlots = slotStore?.subscribe(() => {
+    if (!state.stopped) void loadNight(drawing);
+  });
   const stopPerson = personStore?.subscribe(() => {
     if (!state.stopped) drawing.redraw();
   });
   return () => {
     stopClaims?.();
     stopPerson?.();
+    stopSlots?.();
   };
 }
 function createDrawing(parts: Pick<Drawing, 'page' | 'container' | 'context' | 'state'>) {

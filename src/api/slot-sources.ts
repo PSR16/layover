@@ -11,7 +11,7 @@ import { mergeSlotLists } from '../lib/slot-merge.ts';
 import { keepValidRoutes, keepValidSlots } from '../lib/patrol-validate.ts';
 import { slotWindow } from '../lib/slot-windows.ts';
 import { localDate, nightOfTonight } from '../lib/tonight.ts';
-import type { Route, Slot, SlotSource } from '../lib/patrol-types.ts';
+import type { Route, Slot, SlotSource, SlotStore } from '../lib/patrol-types.ts';
 import type { City } from '../lib/types.ts';
 
 const MILLISECONDS_PER_DAY = 86_400_000;
@@ -105,6 +105,23 @@ export function createSampleSlotSource(
 }
 
 export const sampleSlotSource: SlotSource = createSampleSlotSource();
+
+/**
+ * Slots a coordinator posted in the app (spec 4 R7). Cancelled slots are kept so they show as
+ * cancelled and block claims. List it before the sample source so it wins a duplicate ID.
+ */
+export function createCoordinatorSlotSource(
+  store: SlotStore,
+  clock: () => Date = () => new Date(),
+  city: City = CHICAGO,
+): SlotSource {
+  return {
+    id: 'coordinator',
+    async load(nightOf: string) {
+      return { slots: await store.list(nightOf), savedOn: localDate(clock(), city.timeZone) };
+    },
+  };
+}
 
 /** Earlier sources win a duplicate ID (R4). */
 export const SLOT_SOURCES: SlotSource[] = [sampleSlotSource];
