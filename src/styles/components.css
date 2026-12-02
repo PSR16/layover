@@ -358,6 +358,7 @@ a.control[aria-current='page'] {
 /* Claiming: the action sits on its own line under the window, 8 px from the next control */
 .slot-action {
   flex-basis: 100%;
+  order: 3;
   margin: 0;
 }
 .slot-claimed {
@@ -375,6 +376,7 @@ a.control[aria-current='page'] {
 }
 .slot-details {
   flex-basis: 100%;
+  order: 4;
   color: var(--color-text-muted);
 }
 .slot-details summary {
@@ -382,11 +384,24 @@ a.control[aria-current='page'] {
   align-items: center;
   cursor: pointer;
 }
-/* Later slots show a disclosure mark, not repeated text. Their name comes from aria-label. */
+/*
+ * Later slots show a disclosure mark instead of repeated text. It sits on the window line, at
+ * the right edge, and its name comes from aria-label. The open details take the full width.
+ */
+.slot-details-mark {
+  flex-basis: auto;
+  order: 1;
+  margin-left: auto;
+}
+.slot-details-mark[open] {
+  flex-basis: 100%;
+  order: 4;
+}
 .slot-details-mark summary {
   justify-content: center;
-  min-width: 44px;
   list-style: none;
+  color: var(--color-accent);
+  font-size: var(--font-size-large);
 }
 .slot-details-mark summary::-webkit-details-marker {
   display: none;
