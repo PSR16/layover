@@ -49,6 +49,12 @@ export interface SlotStoreOptions {
 }
 
 export interface SlotStoreCore extends SlotStore {
+  /**
+   * Keeps a copy of a slot from another source (a sample slot) so it can be edited or cancelled.
+   * The copy has the same ID, so it wins the merge (spec 4 R7). It changes nothing a person sees
+   * and tells no subscriber. A slot that is already kept, or that has ended, is left as it is.
+   */
+  adopt(slot: Slot, now: Date): Promise<SlotChangeResult>;
   isPersistent(): boolean;
   /** True once after saved slots were found damaged, so the view says it once (R6). */
   consumeDamageNotice(): boolean;
@@ -149,6 +155,20 @@ function createSlot(context: Context, draft: Parameters<SlotStore['create']>[0],
   return persist(context, saved, outcome);
 }
 
+function adoptSlot(context: Context, slot: Slot, now: Date): SlotChangeResult {
+  const saved = readSaved(context);
+  const kept = saved.find((entry) => entry.id === slot.id);
+  if (kept) return { status: 'saved', slot: kept };
+  if (now.getTime() >= Date.parse(slot.endsAt)) return { status: 'ended' };
+  const copy: Slot = {
+    ...slot,
+    source: 'coordinator',
+    createdBy: context.options.createdBy?.() ?? 'coordinator',
+    updatedAt: now.toISOString(),
+  };
+  context.backend.write([...saved, copy]);
+  return { status: 'saved', slot: copy };
+}
 function changeSlot(
   context: Context,
   slotId: string,
@@ -210,6 +230,7 @@ export function createSlotStoreCore(
       return guarded(() => createSlot(context, draft, now));
     },
     update: (slotId, change, now) => updateSlot(context, slotId, change, now),
+    adopt: async (slot, now) => guarded(() => adoptSlot(context, slot, now)),
     async cancel(slotId, now) {
       return guarded(() => changeSlot(context, slotId, (slot) => applyCancel(slot, now)));
     },

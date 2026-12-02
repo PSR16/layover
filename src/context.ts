@@ -28,7 +28,8 @@ export interface AppContext {
   /** The one person on this device (spec 3 R23). */
   personStore?: PersonStore;
   /** Coordinator slots on this device (spec 4 R5). Both views get the same instance (R8). */
-  slotStore?: SlotStore & Partial<Pick<SlotStoreCore, 'isPersistent' | 'consumeDamageNotice'>>;
+  slotStore?: SlotStore &
+    Partial<Pick<SlotStoreCore, 'isPersistent' | 'consumeDamageNotice' | 'adopt'>>;
   /** Unique IDs for new slots (spec 4 R21). Injected so tests are deterministic. */
   newId?: () => string;
   /** Slots and routes for a night (spec 3 R3). */
