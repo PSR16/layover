@@ -77,6 +77,14 @@ export const SLOT_WINDOW_PASSED = 'Window: this time has already passed.';
 export const SLOTS_TONIGHT_ONLY = 'Slots are offered for tonight only.';
 export const SLOTS_DAMAGED = 'Saved slots could not be read. Starting empty.';
 export const SLOTS_NOT_PERSISTENT = 'Slots are not saved on this device.';
+export const POST_EXTRA_PATROL_BUTTON = 'Post extra patrol';
+export const LOAD_DEMO_BUTTON = 'Load demo claims';
+export const CLEAR_DEMO_BUTTON = 'Clear demo claims';
+export const UNKNOWN_PERSON_NAME = 'Volunteer';
+/** Extra-patrol suggestion (spec 4 R23). Only the risk word, the route and the window. */
+export function surgeSuggestionSentence(routeName: string, windowText: string): string {
+  return `Tonight is rated high. Extra patrol for ${routeName}, ${windowText}.`;
+}
 export function neededBelowClaims(count: number): string {
   const holders = count === 1 ? '1 person holds' : `${count} people hold`;
   return `${holders} this slot. Choose ${count} or more.`;
@@ -198,6 +206,11 @@ function coordinatorSentences(): string[] {
     neededBelowClaims(2),
     cancelledHeld(1),
     cancelledHeld(2),
+    POST_EXTRA_PATROL_BUTTON,
+    LOAD_DEMO_BUTTON,
+    CLEAR_DEMO_BUTTON,
+    UNKNOWN_PERSON_NAME,
+    surgeSuggestionSentence('Lakefront south', '5:45 to 7:15'),
   ];
 }
 
