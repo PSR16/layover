@@ -6,3 +6,4 @@ package-lock.json
 docs
 src/data/buildings-*.json
 src/data/chicago-shoreline.json
+.worktrees

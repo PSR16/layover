@@ -30,7 +30,7 @@ const readabilityRules = {
 };
 
 export default [
-  { ignores: ['dist/', 'coverage/', 'node_modules/'] },
+  { ignores: ['dist/', 'coverage/', 'node_modules/', '.worktrees/**'] },
   eslintJs.configs.recommended,
   ...tseslint.configs.recommended,
   sonarjs.configs.recommended,
