@@ -183,7 +183,10 @@ describe('applyCancel and applyRestore', () => {
   it('cancels, then restores, keeping everything else', () => {
     const slot = makeSlot();
     const cancelled = applyCancel(slot, NOW);
-    expect(cancelled).toMatchObject({ status: 'ok', slot: { cancelledAt: NOW.toISOString() } });
+    expect(cancelled).toMatchObject({
+      status: 'ok',
+      slot: { cancelledAt: NOW.toISOString(), updatedAt: NOW.toISOString() },
+    });
     if (cancelled.status !== 'ok') throw new Error('expected ok');
     const restored = applyRestore(cancelled.slot, new Date(NOW.getTime() + 1000));
     expect(restored.status).toBe('ok');
