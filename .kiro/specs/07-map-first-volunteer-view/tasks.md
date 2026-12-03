@@ -42,7 +42,8 @@ Status: DRAFT, reconciled on 2026-11-28, not started. Each task is sized for one
   - Screenshots at each height: `spec7-task-04-sheet-low-390px.png`, `spec7-task-04-sheet-half-390px.png`, `spec7-task-04-sheet-full-390px.png`, `spec7-task-04-sheet-1280px.png`, plus `ux.md` check.
   - _Requirements: R12, R17, R18, R19, R20, R21, R22, R23, R29, R30, R39_
 
-- [ ] 5. Layout, wide screen and fallback states
+- [x] 5. Layout, wide screen and fallback states
+  - Done on branch `feat/spec7-task-05-stage-layout`, commits 781b81a, 64626d4, 296c52e, 777b96b (log entry has details).
   - Build the stage layout in `src/views/volunteer-view.ts` and `src/styles/components.css`: at 390 px night bar, map (flex 1), sheet, with no overlay on the attribution, and `.app-main` padding removed for this view and restored on cleanup. At 64rem and wider: two columns, map on the left at full height, night bar and list on the right, no handle, all routes shown, selected row marked and scrolled into view.
   - Fallback state `data-map="failed"`: map area hidden, sheet is an ordinary full list with no handle, the R25 line says what to do. Loading, failed slots, no routes and replay states as in the design section 6, with Retry from spec 3.
   - Tests: DOM and style tests for each row of the design state table, handle hidden and all rows shown in the wide layout (class and attribute based, since happy-dom has no layout), no claim or release waits for the map (map loader never resolves and a claim still completes), 320 px no horizontal overflow is checked in Playwright and logged.
