@@ -148,3 +148,13 @@ describe('safety line in slot details (R27)', () => {
     stopVolunteer();
   });
 });
+
+describe('Retry buttons (R4, R28)', () => {
+  it('names the gaps Retry and the routes Retry apart, each starting with the visible word', async () => {
+    const { root } = await ORG_STATES['failed with retry']();
+    const names = [...root.querySelectorAll('.routes-retry')].map((node) =>
+      node.getAttribute('aria-label'),
+    );
+    expect(names).toEqual(['Retry loading coverage gaps', 'Retry loading routes']);
+  });
+});
