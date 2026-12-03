@@ -176,6 +176,12 @@ describe('claiming from the sheet', () => {
     expect(height()).toBe('half');
     expect(selectedRows()[0].contains(field)).toBe(true);
   });
+  it('does not raise the sheet when a button in it gets keyboard focus', async () => {
+    await open();
+    amber()[0].focus();
+    selectButton(0).focus();
+    expect(height()).toBe('low');
+  });
   it('does not raise the sheet on load when a pass is already held', async () => {
     const mounted = await open();
     await tap(amber()[0]);

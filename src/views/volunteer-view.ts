@@ -66,7 +66,8 @@ function keepFieldVisible(sheet: Sheet, page: Document): () => void {
       active.scrollIntoView?.({ block: 'center' });
     }
   };
-  const onFocus = () => {
+  const onFocus = (event: FocusEvent) => {
+    if (!(event.target instanceof HTMLInputElement)) return;
     sheet.raiseTo('half');
     page.defaultView?.setTimeout(reveal, KEYBOARD_DELAY_MS);
   };
