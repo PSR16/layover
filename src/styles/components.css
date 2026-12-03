@@ -958,10 +958,14 @@ a.control[aria-current='page'] {
 }
 /* Route map on the volunteer view (spec 7 R10, R16) */
 .route-map {
-  margin: 0 0 var(--space-3);
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
 }
 .route-map-canvas {
-  height: min(50dvh, 24rem);
+  height: 100%;
+  min-height: 0;
   margin-top: 0;
   background: var(--color-bg);
 }
@@ -1005,6 +1009,18 @@ a.control[aria-current='page'] {
   margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
 }
+/* Over the map's top edge, above Leaflet's panes (R25a). */
+.map-tile-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1100;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
 .map-retry {
   min-width: var(--control-min-size);
   min-height: var(--control-min-size);
@@ -1045,19 +1061,11 @@ a.control[aria-current='page'] {
   background: var(--color-control-edge);
 }
 .sheet-body {
+  flex: 1 1 auto;
   min-height: 0;
   padding: 0 var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-.sheet-body .routes-header .board-title {
-  /* The handle already says "Routes". The heading stays for screen readers. */
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 .route-select {
   display: block;
@@ -1077,39 +1085,123 @@ a.control[aria-current='page'] {
 .route-map-canvas {
   isolation: isolate;
 }
-@media (max-width: 47.99rem) {
-  /* In the page flow below the map, so it never covers the attribution (R14). */
-  .sheet {
+/*
+ * The stage (spec 7 R8, R14, R35). Below 64rem the night bar, the map and the sheet share one
+ * screen under the header: the map takes what the sheet leaves, so the sheet never covers the
+ * OpenStreetMap credit in the map's corner. When the map failed, none of this applies and the page
+ * is the ordinary list (R25).
+ */
+#app:has(.volunteer-stage:not([data-map='failed'])) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+#app:has(.volunteer-stage:not([data-map='failed'])) > .app-header {
+  flex: none;
+  width: 100%;
+  max-width: none;
+}
+.app-main.volunteer-stage:not([data-map='failed']) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+}
+.app-main.volunteer-stage:not([data-map='failed']) > section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.app-main.volunteer-stage:not([data-map='failed']) > section:first-child {
+  flex: none;
+  padding: var(--space-3) var(--space-4);
+}
+.app-main.volunteer-stage:not([data-map='failed']) > section[aria-label='Route map'] {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.volunteer-stage[data-map='failed'] .sheet-handle {
+  display: none;
+}
+.volunteer-stage[data-map='failed'] .sheet {
+  background: transparent;
+  border-top: 0;
+}
+.volunteer-stage[data-map='failed'] .sheet-body {
+  padding: 0;
+  overflow: visible;
+}
+.volunteer-stage[data-map='failed'] .map-failure {
+  margin: 0;
+  color: var(--color-text);
+}
+@media (max-width: 63.99rem) {
+  .volunteer-stage:not([data-map='failed']) .sheet {
+    flex: 0 1 auto;
+    min-height: 0;
     transition: max-height var(--transition);
   }
-  .sheet[data-height='low'] {
+  .volunteer-stage:not([data-map='failed']) .sheet[data-height='low'] {
     max-height: 45dvh;
   }
-  .sheet[data-height='half'] {
+  .volunteer-stage:not([data-map='failed']) .sheet[data-height='half'] {
     max-height: 60dvh;
   }
-  .sheet[data-height='full'] {
+  .volunteer-stage:not([data-map='failed']) .sheet[data-height='full'] {
     max-height: 88dvh;
   }
-  /* Low shows the selected route only. The credits wait for the full height. */
-  .sheet[data-height='low'] .route-row:not(.route-row-selected) {
+  /* Low shows the selected route only. Credits and Details wait for the full height. */
+  .volunteer-stage:not([data-map='failed'])
+    .sheet[data-height='low']
+    .route-row:not(.route-row-selected) {
     display: none;
   }
-  .sheet:not([data-height='full']) .credits {
+  .volunteer-stage:not([data-map='failed']) .sheet:not([data-height='full']) .credits,
+  .volunteer-stage:not([data-map='failed']) .sheet:not([data-height='full']) .sheet-extra {
     display: none;
+  }
+  /* The handle already says "Routes". The heading stays for screen readers. */
+  .volunteer-stage:not([data-map='failed']) .sheet-body .routes-header .board-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
-@media (min-width: 48rem) {
-  .sheet {
+/* Two columns: the map fills the left, the night bar and the whole list sit on the right. */
+@media (min-width: 64rem) {
+  .app-main.volunteer-stage:not([data-map='failed']) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(24rem, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .app-main.volunteer-stage:not([data-map='failed']) > section[aria-label='Route map'] {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .app-main.volunteer-stage:not([data-map='failed']) > section:first-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .volunteer-stage:not([data-map='failed']) .sheet {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    min-height: 0;
     background: transparent;
     border-top: 0;
   }
-  .sheet-handle {
+  .volunteer-stage:not([data-map='failed']) .sheet-handle {
     display: none;
   }
-  .sheet-body {
-    padding: 0;
-    overflow: visible;
+  .volunteer-stage:not([data-map='failed']) .sheet-body {
+    padding-top: var(--space-2);
   }
 }
 @media (prefers-reduced-motion: reduce) {

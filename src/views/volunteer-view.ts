@@ -12,7 +12,7 @@ import { createSheet, type Sheet } from '../components/sheet.ts';
 import { createRouteSelection, type RouteSelection } from '../lib/route-selection.ts';
 import { mountNightSection } from './night-section.ts';
 import { mountPersonDetails } from './person-details.ts';
-import { createRouteMapPanel } from './route-map-panel.ts';
+import { createRouteMapPanel, type MapStatus } from './route-map-panel.ts';
 import { mountRoutesSection, type RoutesSection } from './routes-section.ts';
 import type { RowsUpdate } from './routes-state.ts';
 /** Wait for the on-screen keyboard to finish opening before scrolling a field into view. */
@@ -34,6 +34,7 @@ function mountMap(page: Document, mapSection: HTMLElement, context: AppContext, 
       scrollRowIntoView(wiring.routes, id);
     },
     loadLeafletModule: context.loadLeafletModule,
+    onStatus: wiring.onMapStatus,
   });
   mapSection.append(map.element);
   let lastPassCount: number | null = null;
@@ -96,6 +97,7 @@ interface Wiring {
   sheet: Sheet;
   routes: HTMLElement;
   reconciling: boolean;
+  onMapStatus: (status: MapStatus) => void;
 }
 function buildFrame(page: Document, context: AppContext, container: HTMLElement) {
   const night = makeSection(page, 'Tonight');
@@ -103,16 +105,41 @@ function buildFrame(page: Document, context: AppContext, container: HTMLElement)
   const routes = makeSection(page, 'Routes');
   const details = makeSection(page, DETAILS_LABEL);
   const sheet = createSheet(page);
-  sheet.body.append(routes);
-  const rest = context.personStore ? [details] : [];
-  container.replaceChildren(night, mapSection, sheet.element, ...rest);
+  // Details (name, Trained) sits at the end of the sheet so the stage keeps its height (R8).
+  details.classList.add('sheet-extra');
+  sheet.body.append(routes, ...(context.personStore ? [details] : []));
+  container.replaceChildren(night, mapSection, sheet.element);
   return { night, mapSection, routes, details, sheet };
+}
+/**
+ * The view fills the screen under the header (spec 7 R8, R35). `data-map` says whether the map is
+ * loading, drawn or failed. When it failed, CSS drops the stage and shows an ordinary list (R25).
+ */
+function enterStage(container: HTMLElement) {
+  container.classList.add('volunteer-stage');
+  container.dataset.map = 'loading';
+  return {
+    setMap: (status: MapStatus) => {
+      container.dataset.map = status;
+    },
+    leave: () => {
+      container.classList.remove('volunteer-stage');
+      delete container.dataset.map;
+    },
+  };
 }
 /** @returns {() => void} cleanup */
 export function renderVolunteerView(container: HTMLElement, context: AppContext): () => void {
   const page = container.ownerDocument;
   const { night, mapSection, routes, details, sheet } = buildFrame(page, context, container);
-  const wiring: Wiring = { selection: createRouteSelection(), sheet, routes, reconciling: false };
+  const stage = enterStage(container);
+  const wiring: Wiring = {
+    selection: createRouteSelection(),
+    sheet,
+    routes,
+    reconciling: false,
+    onMapStatus: stage.setMap,
+  };
   const { map, onRows } = mountMap(page, mapSection, context, wiring);
   const { selection } = wiring;
   const section = mountRoutesSection(routes, context, {
@@ -133,6 +160,7 @@ export function renderVolunteerView(container: HTMLElement, context: AppContext)
   });
   return () => {
     stopNight();
+    stage.leave();
     stopSelection();
     stopField();
     section.stop();
