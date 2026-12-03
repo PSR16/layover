@@ -33,7 +33,8 @@ Status: DRAFT, reconciled on 2026-11-28, not started. Each task is sized for one
   - Screenshots: `spec7-task-03-map-390px.png`, `spec7-task-03-map-1280px.png`, plus `ux.md` check.
   - _Requirements: R8, R9, R10, R11, R13, R14, R15, R16, R25, R25a, R26, R27, R29, R30, R37_
 
-- [ ] 4. Bottom sheet around the routes section
+- [x] 4. Bottom sheet around the routes section
+  - Done on branch `feat/spec7-task-04-bottom-sheet`, commits 55ed802, 14bac50, fca3ea9, da394d7, 22667eb (log entry has details).
   - Create `src/components/sheet.ts`: handle button (44 px, `aria-expanded`, text "Routes"), three heights as `data-height` low, half, full, pointer drag (48 px threshold), tap to cycle, Enter, Space, ArrowUp and ArrowDown. The routes section container goes into the sheet body unchanged.
   - Add `onSelect` to `createRouteRow` in `src/components/route-row.ts` (route name becomes a 44 px button) and the `route-row-selected` class. Selecting by row or by pin updates the selection store, the map and the sheet: a pin press raises a low sheet to half and scrolls the row into view. Prefer the selected route's first claimable slot for the amber button (Property 6). Raise the sheet to half when the pass count rises after a claim.
   - CSS: sheet heights, low height shows only the selected row (`.route-row:not(.route-row-selected)`), 45dvh, 60dvh and 88dvh caps, internal scroll, safe-area padding, transitions under 200 ms and none under reduced motion.
