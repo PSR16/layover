@@ -127,6 +127,17 @@ describe('compact night bar', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 });
+describe('changing night', () => {
+  it('clears the old labels and details while the new night loads', async () => {
+    const loaders = fakeLoaders();
+    loaders.loadReplayWeather = () => new Promise(() => undefined) as never;
+    await mount(loaders);
+    await change('bar-select', 'radar-2018-05-01');
+    expect(text('[role="status"]')).toBe('Loading weather...');
+    expect(container.querySelectorAll('details .badge')).toHaveLength(0);
+    expect(container.querySelectorAll('.night-details-body > *')).toHaveLength(0);
+  });
+});
 describe('full panel is kept without compact', () => {
   it('shows the board, the conditions and the selector outside the details control', async () => {
     await mount(fakeLoaders(), false);
