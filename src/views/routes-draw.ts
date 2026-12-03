@@ -22,7 +22,8 @@ import { nameLabel } from '../lib/person.ts';
 import type { PlaceCandidate } from '../lib/place-builder.ts';
 import { rankCandidates } from '../lib/place-ranking.ts';
 import { buildRouteRows, listNotice, type RouteRow } from '../lib/route-rows.ts';
-import type { Person } from '../lib/patrol-types.ts';
+import type { Person, Route } from '../lib/patrol-types.ts';
+import type { Coordinate } from '../lib/types.ts';
 import { applyFocus, currentTarget } from './routes-focus.ts';
 import { createNotices } from './routes-notices.ts';
 import { createPassesSection } from './passes-section.ts';
@@ -123,17 +124,19 @@ function createList(drawing: Drawing, rows: RouteRow[]): HTMLElement {
   );
   const list = page.createElement('ul');
   list.className = 'route-list';
+  const selectedId = drawing.hooks.selectedRouteId?.() ?? null;
   for (const row of rows) {
     const entry = ensureBox(page, state, row.route.id);
-    list.append(
-      createRouteRow(page, row, {
-        placesBox: entry.box,
-        open: entry.open,
-        onToggle: () => drawing.toggle(row.route.id, row.route.placeIds),
-        renderSlot,
-        notice: state.notice?.routeId === row.route.id ? state.notice.text : null,
-      }),
-    );
+    const item = createRouteRow(page, row, {
+      placesBox: entry.box,
+      open: entry.open,
+      onToggle: () => drawing.toggle(row.route.id, row.route.placeIds),
+      renderSlot,
+      notice: state.notice?.routeId === row.route.id ? state.notice.text : null,
+    });
+    item.classList.toggle('route-row-selected', row.route.id === selectedId);
+    item.addEventListener('click', () => drawing.hooks.onSelectRoute?.(row.route.id));
+    list.append(item);
   }
   return list;
 }
@@ -158,10 +161,13 @@ function createPasses(drawing: Drawing, rows: RouteRow[] | null, person: Person 
   });
 }
 function createFooter(drawing: Drawing): HTMLElement[] {
-  const { page, state } = drawing;
+  const { page, state, hooks } = drawing;
   const credits = createCredits(
     page,
-    buildCredits({ usesBuildingData: (state.buildings?.buildings.length ?? 0) > 0 }),
+    buildCredits({
+      usesBuildingData: (state.buildings?.buildings.length ?? 0) > 0,
+      usesMapData: Boolean(hooks.onRows),
+    }),
   );
   return credits ? [credits] : [];
 }
@@ -176,6 +182,28 @@ function createTop(drawing: Drawing, rows: RouteRow[], line: string | null, fail
     ...(failure ? [createRetry(drawing)] : []),
   ];
 }
+function centreFinder(state: State): (route: Route) => Coordinate | null {
+  return (route) => {
+    for (const placeId of route.placeIds) {
+      const found = state.candidates?.find((entry) => String(entry.place.id) === placeId);
+      if (found) return found.coordinate;
+    }
+    return null;
+  };
+}
+/** Tell the map what was drawn. A map error must never stop the list (spec 7 R37). */
+function announceRows(drawing: Drawing, shown: RouteRow[], failure: boolean) {
+  const { hooks, state } = drawing;
+  try {
+    hooks.onRows?.({
+      rows: shown,
+      centreOf: centreFinder(state),
+      levelOnly: failure || Boolean(state.night?.isReplay),
+    });
+  } catch {
+    // The list is drawn regardless.
+  }
+}
 export function draw(drawing: Drawing) {
   const { container, context, state } = drawing;
   const keep = state.focus.length === 0 ? currentTarget(container) : null;
@@ -187,6 +215,7 @@ export function draw(drawing: Drawing) {
   // No slot status word while slots are unknown: "No slots posted" would be false.
   const shown = (rows ?? []).map((row) => (failure ? { ...row, statusText: null } : row));
   const passes = createPasses(drawing, rows, person);
+  announceRows(drawing, shown, failure);
   container.replaceChildren(
     ...createNotices(drawing.page, state, context),
     ...(passes ? [passes] : []),

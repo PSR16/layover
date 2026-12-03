@@ -18,7 +18,13 @@ import { draw } from './routes-draw.ts';
 import { noteDamage } from './routes-notices.ts';
 import { refreshSlots } from './routes-refresh.ts';
 import { releaseSlot, undoRelease } from './routes-release.ts';
-import { ensureBox, type Drawing, type Night, type State } from './routes-state.ts';
+import {
+  ensureBox,
+  type Drawing,
+  type Night,
+  type RoutesHooks,
+  type State,
+} from './routes-state.ts';
 export interface RoutesSection {
   /** Rank the routes for a night. Call again whenever the night panel redraws. */
   update: (scoring: NightScoring) => void;
@@ -132,7 +138,7 @@ function watchStores(drawing: Drawing): () => void {
     stopSlots?.();
   };
 }
-function createDrawing(parts: Pick<Drawing, 'page' | 'container' | 'context' | 'state'>) {
+function createDrawing(parts: Pick<Drawing, 'page' | 'container' | 'context' | 'state' | 'hooks'>) {
   const drawing: Drawing = {
     ...parts,
     redraw: () => draw(drawing),
@@ -146,7 +152,11 @@ function createDrawing(parts: Pick<Drawing, 'page' | 'container' | 'context' | '
   };
   return drawing;
 }
-export function mountRoutesSection(container: HTMLElement, context: AppContext): RoutesSection {
+export function mountRoutesSection(
+  container: HTMLElement,
+  context: AppContext,
+  hooks: RoutesHooks = {},
+): RoutesSection {
   const buildingsLoad = context
     .loadBuildings()
     .catch((): MergedBuildings => ({ buildings: [], loaded: [], failed: [] }));
@@ -158,7 +168,7 @@ export function mountRoutesSection(container: HTMLElement, context: AppContext):
   live.setAttribute('aria-atomic', 'true');
   container.replaceChildren(body, live);
   const state = createState(buildingsLoad, live);
-  const drawing = createDrawing({ page, container: body, context, state });
+  const drawing = createDrawing({ page, container: body, context, state, hooks });
   void buildingsLoad.then((buildings) => {
     state.buildings = buildings;
     state.candidates = buildPlaceCandidates(buildings.buildings, HOTSPOTS, context.city);

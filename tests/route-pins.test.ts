@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { buildPinSpecs, cleanPath, pinBounds, pinLabel, pinPoint } from '../src/lib/route-pins.ts';
+import {
+  buildPinSpecs,
+  cleanPath,
+  pathBounds,
+  pinBounds,
+  pinLabel,
+  pinPoint,
+} from '../src/lib/route-pins.ts';
 import { line, route, rowOf } from './helpers/route-pin-rows.ts';
 
 describe('pinLabel (spec 7 R9)', () => {
@@ -153,5 +160,22 @@ describe('buildPinSpecs', () => {
       [42, -87],
     ]);
     expect(pinBounds([])).toBeNull();
+  });
+});
+describe('pathBounds', () => {
+  it('returns the south-west and north-east corners of a path', () => {
+    expect(
+      pathBounds([
+        [41.85, -87.61],
+        [41.86, -87.63],
+        [41.84, -87.62],
+      ]),
+    ).toEqual([
+      [41.84, -87.63],
+      [41.86, -87.61],
+    ]);
+  });
+  it('returns null for no points', () => {
+    expect(pathBounds([])).toBeNull();
   });
 });

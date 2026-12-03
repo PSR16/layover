@@ -3,7 +3,9 @@ import type { AppContext } from '../context.ts';
 import type { NightScoring } from '../lib/night-conditions.ts';
 import type { ReleasedView } from '../components/released-pass.ts';
 import type { PlaceCandidate } from '../lib/place-builder.ts';
-import type { Claim } from '../lib/patrol-types.ts';
+import type { Claim, Route } from '../lib/patrol-types.ts';
+import type { RouteRow } from '../lib/route-rows.ts';
+import type { Coordinate } from '../lib/types.ts';
 import type { MergedBuildings } from '../lib/source-types.ts';
 import type { LoadedSlots } from '../api/slot-sources.ts';
 import type { PlacesSection } from './places-section.ts';
@@ -53,7 +55,22 @@ export interface State {
   /** The polite live region. It sits outside the redrawn part so it is never rebuilt. */
   live: HTMLElement;
 }
+/** What the map needs from each redraw (spec 7 R12, R20). Plain data, no DOM. */
+export interface RowsUpdate {
+  rows: RouteRow[];
+  /** Centre of the first of the route's places that the building data can find. */
+  centreOf: (route: Route) => Coordinate | null;
+  /** Pins show the level word only: a replay night, or slots that failed to load (R26, R27). */
+  levelOnly: boolean;
+}
+/** Optional, additive hooks so the volunteer view can sit a map beside the list (spec 7). */
+export interface RoutesHooks {
+  selectedRouteId?: () => string | null;
+  onRows?: (update: RowsUpdate) => void;
+  onSelectRoute?: (routeId: string) => void;
+}
 export interface Drawing {
+  hooks: RoutesHooks;
   page: Document;
   /** The part that is redrawn. */
   container: HTMLElement;

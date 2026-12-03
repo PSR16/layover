@@ -111,3 +111,13 @@ export function buildPinSpecs(
 export function pinBounds(specs: PinSpec[]): MapBounds | null {
   return markerBounds(specs);
 }
+/** South-west and north-east corners of a path, or null when it has no points. */
+export function pathBounds(points: readonly [number, number][]): MapBounds | null {
+  if (points.length === 0) return null;
+  const latitudes = points.map(([latitude]) => latitude);
+  const longitudes = points.map(([, longitude]) => longitude);
+  return [
+    [Math.min(...latitudes), Math.min(...longitudes)],
+    [Math.max(...latitudes), Math.max(...longitudes)],
+  ];
+}
