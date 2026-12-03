@@ -4,8 +4,14 @@
  * on, text markers that show the risk word, and no animation when the user asked for less motion.
  * Marker text is set with textContent, never as markup.
  */
-import { FALLBACK_ZOOM, MAX_ZOOM, TILE_ATTRIBUTION, TILE_URL } from '../config/map.ts';
-import { markerBounds, type MarkerSpec } from '../lib/map-markers.ts';
+import {
+  FALLBACK_ZOOM,
+  MAX_ZOOM,
+  TILE_ATTRIBUTION,
+  TILE_ERROR_LIMIT,
+  TILE_URL,
+} from '../config/map.ts';
+import { markerBounds, type MapBounds, type MarkerSpec } from '../lib/map-markers.ts';
 import type { LatLng, LeafletLayer, LeafletMap, LeafletModule } from './leaflet-types.ts';
 export interface MapViewOptions {
   leaflet: LeafletModule;
@@ -14,11 +20,18 @@ export interface MapViewOptions {
   center: LatLng;
   reducedMotion: boolean;
   onSelect: (id: string) => void;
+  /** Called once when TILE_ERROR_LIMIT tiles have failed to load. */
+  onTileErrors?: () => void;
 }
 export interface MapView {
-  setMarkers: (specs: MarkerSpec[]) => void;
-  /** Mark one place as selected and bring it into view, or clear with null. */
-  select: (id: string | null) => void;
+  /** Draw the markers. Fits the view to them unless `fit` is false. */
+  setMarkers: (specs: MarkerSpec[], options?: { fit?: boolean }) => void;
+  /** Mark one place as selected and pan to it unless `pan` is false, or clear with null. */
+  select: (id: string | null, options?: { pan?: boolean }) => void;
+  /** Draw one line, replacing the last one, or remove it with null (spec 7 R11). */
+  setPath: (points: [number, number][] | null) => void;
+  /** Fit the view to the bounds. Does not animate under reduced motion (spec 7 R13). */
+  fit: (bounds: MapBounds) => void;
   /** Call after the container changes size or is shown again. */
   refresh: () => void;
   destroy: () => void;
@@ -32,6 +45,13 @@ function createMarkerButton(page: Document, spec: MarkerSpec, onSelect: (id: str
   button.addEventListener('click', () => onSelect(spec.id));
   return button;
 }
+function watchTileErrors(tiles: LeafletLayer, onTileErrors: (() => void) | undefined) {
+  let failed = 0;
+  tiles.on?.('tileerror', () => {
+    failed += 1;
+    if (failed === TILE_ERROR_LIMIT) onTileErrors?.();
+  });
+}
 function createMap(options: MapViewOptions): LeafletMap {
   const { leaflet, container, center, reducedMotion } = options;
   const map = leaflet.map(container, {
@@ -44,10 +64,13 @@ function createMap(options: MapViewOptions): LeafletMap {
     inertia: !reducedMotion,
   });
   map.setView(center, FALLBACK_ZOOM, { animate: false });
-  leaflet.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: MAX_ZOOM }).addTo(map);
+  const tiles = leaflet.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: MAX_ZOOM });
+  tiles.addTo(map);
+  watchTileErrors(tiles, options.onTileErrors);
   return map;
 }
 const MARKER_SIZE = 44;
+const PATH_STYLE = { className: 'route-path', weight: 4, opacity: 0.9, interactive: false };
 const FIT_PADDING_PIXELS = 64;
 const FIT_PADDING: LatLng = [FIT_PADDING_PIXELS, FIT_PADDING_PIXELS];
 interface Layers {
@@ -74,6 +97,15 @@ function markSelected(layers: Layers, selectedId: string | null) {
     button.setAttribute('aria-pressed', String(id === selectedId));
   }
 }
+/** One line at a time: each call replaces the last, null removes it. */
+function createPathDrawer(leaflet: LeafletModule, map: LeafletMap) {
+  let path: LeafletLayer | null = null;
+  return (points: [number, number][] | null) => {
+    path?.remove();
+    path = points ? leaflet.polyline(points, PATH_STYLE) : null;
+    path?.addTo(map);
+  };
+}
 export function createMapView(options: MapViewOptions): MapView {
   const animate = !options.reducedMotion;
   const map = createMap(options);
@@ -84,27 +116,30 @@ export function createMapView(options: MapViewOptions): MapView {
   };
   layers.group.addTo(map);
   let selectedId: string | null = null;
+  const setPath = createPathDrawer(options.leaflet, map);
   return {
-    setMarkers(specs) {
+    setMarkers(specs, { fit = true } = {}) {
       layers.group.clearLayers();
       layers.buttons.clear();
       layers.positions.clear();
-      for (const spec of specs) {
-        addMarker(options, layers, spec);
-      }
+      for (const spec of specs) addMarker(options, layers, spec);
       const bounds = markerBounds(specs);
-      if (bounds) {
+      if (bounds && fit) {
         map.fitBounds(bounds, { animate, padding: FIT_PADDING });
       }
       markSelected(layers, selectedId);
     },
-    select(id) {
+    select(id, { pan = true } = {}) {
       selectedId = id;
       markSelected(layers, id);
       const position = id === null ? undefined : layers.positions.get(id);
-      if (position) {
+      if (position && pan) {
         map.panTo(position, { animate });
       }
+    },
+    setPath,
+    fit(bounds) {
+      map.fitBounds(bounds, { animate, padding: FIT_PADDING });
     },
     refresh: () => map.invalidateSize(),
     destroy: () => map.remove(),

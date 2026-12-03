@@ -8,3 +8,11 @@ export const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 export const MAX_ZOOM = 19;
 export const FALLBACK_ZOOM = 12;
+/**
+ * Makes the public tiles dark so the map matches the night theme (spec 7 R16). Applied to the
+ * tile pane only, through the --tile-filter custom property, so pins and attribution keep their
+ * contrast.
+ */
+export const TILE_DARK_FILTER = 'invert(1) hue-rotate(180deg) brightness(0.8) contrast(0.9)';
+/** How many failed tiles before the map says so (spec 7 R25a). */
+export const TILE_ERROR_LIMIT = 3;

@@ -6,6 +6,8 @@ export type LatLng = [number, number];
 export interface LeafletLayer {
   addTo: (target: unknown) => LeafletLayer;
   remove: () => void;
+  /** Present on tile layers; used for the tile error event (spec 7 R25a). */
+  on?: (event: string, handler: () => void) => unknown;
 }
 export interface LeafletMap {
   setView: (center: LatLng, zoom: number, options?: { animate?: boolean }) => unknown;
@@ -23,4 +25,5 @@ export interface LeafletModule {
   layerGroup: () => LeafletLayer & { clearLayers: () => void };
   divIcon: (options: Record<string, unknown>) => unknown;
   marker: (position: LatLng, options: Record<string, unknown>) => LeafletLayer;
+  polyline: (points: LatLng[], options: Record<string, unknown>) => LeafletLayer;
 }

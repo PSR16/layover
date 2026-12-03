@@ -9,6 +9,8 @@ export function createFakeLeaflet() {
     panTo: [] as unknown[],
     removed: false,
     invalidated: 0,
+    paths: [] as { points: number[][]; removed: boolean }[],
+    tileHandlers: {} as Record<string, () => void>,
   };
   const group = {
     addTo: () => group,
@@ -33,7 +35,29 @@ export function createFakeLeaflet() {
     tileLayer(url: string, options: Record<string, unknown>) {
       calls.tileUrl = url;
       calls.tileOptions = options;
-      return { addTo: () => ({}), remove: () => undefined };
+      const tiles = {
+        addTo: () => tiles,
+        remove: () => undefined,
+        // eslint-disable-next-line id-length -- Leaflet's own method name
+        on(eventName: string, handler: () => void) {
+          calls.tileHandlers[eventName] = handler;
+          return tiles;
+        },
+      };
+      return tiles;
+    },
+    polyline(points: number[][]) {
+      const record = { points, removed: false };
+      const layer = {
+        addTo: () => {
+          calls.paths.push(record);
+          return layer;
+        },
+        remove: () => {
+          record.removed = true;
+        },
+      };
+      return layer;
     },
     layerGroup: () => group,
     divIcon: (options: Record<string, unknown>) => options,
@@ -52,3 +76,6 @@ export function createFakeLeaflet() {
   };
   return { leaflet, calls };
 }
+
+/** A loader for tests that mount the volunteer view and do not care about the map. */
+export const fakeLeafletLoader = async () => createFakeLeaflet().leaflet as never;

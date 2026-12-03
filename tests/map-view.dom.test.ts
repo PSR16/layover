@@ -88,3 +88,54 @@ describe('map view', () => {
     expect(calls.removed).toBe(true);
   });
 });
+describe('map view, route additions (spec 7 R11, R13, R25a)', () => {
+  it('draws one path at a time and removes it with null', () => {
+    const { calls, view } = mount();
+    view.setPath([
+      [41.8, -87.6],
+      [41.81, -87.61],
+    ]);
+    view.setPath([
+      [41.9, -87.7],
+      [41.91, -87.71],
+    ]);
+    expect(calls.paths.map((path) => path.removed)).toEqual([true, false]);
+    view.setPath(null);
+    expect(calls.paths.every((path) => path.removed)).toBe(true);
+  });
+  it('fits bounds without animation under reduced motion', () => {
+    const { calls, view } = mount(true);
+    view.fit([
+      [41.8, -87.7],
+      [41.9, -87.6],
+    ]);
+    expect(calls.fitBounds.at(-1)).toEqual([
+      [
+        [41.8, -87.7],
+        [41.9, -87.6],
+      ],
+      { animate: false, padding: [64, 64] },
+    ]);
+  });
+  it('can redraw markers and select without moving the view', () => {
+    const { calls, view } = mount();
+    view.setMarkers([...specs], { fit: false });
+    view.select('a', { pan: false });
+    expect(calls.fitBounds).toHaveLength(0);
+    expect(calls.panTo).toHaveLength(0);
+  });
+  it('reports tile errors once, on the third', () => {
+    const fake = createFakeLeaflet();
+    let reported = 0;
+    createMapView({
+      leaflet: fake.leaflet as never,
+      container,
+      center: [41.88, -87.63],
+      reducedMotion: false,
+      onSelect: () => undefined,
+      onTileErrors: () => (reported += 1),
+    });
+    for (let count = 0; count < 5; count += 1) fake.calls.tileHandlers.tileerror();
+    expect(reported).toBe(1);
+  });
+});
