@@ -29,8 +29,9 @@ import type { Claim } from '../lib/patrol-types.ts';
 import type { PlaceCandidate } from '../lib/place-builder.ts';
 import { rankCandidates } from '../lib/place-ranking.ts';
 import { isSampleRoute } from '../lib/route-rows.ts';
+import { RETRY_GAPS_NAME } from '../lib/slot-editor-copy.ts';
 import { slotWindow } from '../lib/slot-windows.ts';
-import type { OrgUi } from './org-ui.ts';
+import { focusKeyIn, restoreFocus, type OrgUi } from './org-ui.ts';
 import type { EditorHost } from './slot-editor-actions.ts';
 import { editorFor } from './slot-editor-view.ts';
 import { createSurgeState, surgeNodes, type SurgeState } from './surge-draw.ts';
@@ -137,6 +138,7 @@ function createRetry(drawing: GapsDrawing): HTMLButtonElement {
   button.type = 'button';
   button.className = 'routes-retry';
   button.textContent = RETRY_BUTTON;
+  button.setAttribute('aria-label', RETRY_GAPS_NAME);
   button.addEventListener('click', drawing.retry);
   return button;
 }
@@ -182,21 +184,6 @@ function createBody(drawing: GapsDrawing, rows: GapRows): HTMLElement[] {
   return [...failed, ...listOrState(drawing, rows)];
 }
 
-/** The `data-focus-key` of the focused element inside `container`, so a redraw can give it back. */
-function focusKeyIn(container: HTMLElement): string | null {
-  const active = container.ownerDocument.activeElement;
-  return active instanceof HTMLElement && container.contains(active)
-    ? (active.dataset.focusKey ?? null)
-    : null;
-}
-function restoreFocus(container: HTMLElement, key: string | null): void {
-  const active = container.ownerDocument.activeElement;
-  if (!key || (active && active !== container.ownerDocument.body)) return;
-  const found = [...container.querySelectorAll<HTMLElement>('[data-focus-key]')].find(
-    (element) => element.dataset.focusKey === key,
-  );
-  found?.focus();
-}
 function windowOf(drawing: GapsDrawing) {
   const { night } = drawing.state;
   return night && !night.isReplay ? patrolWindow(drawing.context, night.nightOf) : null;

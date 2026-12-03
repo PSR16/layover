@@ -28,12 +28,12 @@ import type { Claim } from '../lib/patrol-types.ts';
 import type { PlaceCandidate } from '../lib/place-builder.ts';
 import { rankCandidates } from '../lib/place-ranking.ts';
 import { isSampleRoute } from '../lib/route-rows.ts';
-import { NO_SLOTS_TONIGHT } from '../lib/slot-editor-copy.ts';
+import { NO_SLOTS_TONIGHT, RETRY_ROUTES_NAME } from '../lib/slot-editor-copy.ts';
 import { instantToClock } from '../lib/slot-clock.ts';
 import { slotWindow } from '../lib/slot-windows.ts';
 import { restoreLine, type EditorHost } from './slot-editor-actions.ts';
 import { editorFor } from './slot-editor-view.ts';
-import type { OrgUi } from './org-ui.ts';
+import { focusKeyIn, restoreFocus, type OrgUi } from './org-ui.ts';
 
 export interface RoutesState {
   scoring: NightScoring | null;
@@ -210,6 +210,7 @@ function createRetry(drawing: RoutesDrawing): HTMLButtonElement {
   button.type = 'button';
   button.className = 'routes-retry';
   button.textContent = RETRY_BUTTON;
+  button.setAttribute('aria-label', RETRY_ROUTES_NAME);
   button.addEventListener('click', drawing.retry);
   return button;
 }
@@ -218,6 +219,7 @@ export function draw(drawing: RoutesDrawing): void {
   const { page, container, orgUi } = drawing;
   const rows = rowsOf(drawing);
   const message = statusText(drawing, rows);
+  const keptFocus = focusKeyIn(container);
   container.replaceChildren(
     createHeader(drawing, rows),
     ...(message ? [status(page, message)] : []),
@@ -225,5 +227,6 @@ export function draw(drawing: RoutesDrawing): void {
     ...(rows ? [createList(drawing, rows)] : []),
   );
   orgUi.applyFocus(container);
+  restoreFocus(container, keptFocus);
   orgUi.afterDraw();
 }

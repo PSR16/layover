@@ -54,6 +54,21 @@ export function syncPrimary(root: HTMLElement): void {
   for (const button of buttons) button.classList.toggle('primary', button === first);
 }
 
+/** The `data-focus-key` of the focused element inside `container`, so a redraw can give it back. */
+export function focusKeyIn(container: HTMLElement): string | null {
+  const active = container.ownerDocument.activeElement;
+  return active instanceof HTMLElement && container.contains(active)
+    ? (active.dataset.focusKey ?? null)
+    : null;
+}
+export function restoreFocus(container: HTMLElement, key: string | null): void {
+  const active = container.ownerDocument.activeElement;
+  if (!key || (active && active !== container.ownerDocument.body)) return;
+  const found = [...container.querySelectorAll<HTMLElement>('[data-focus-key]')].find(
+    (element) => element.dataset.focusKey === key,
+  );
+  found?.focus();
+}
 /** Listeners with one call that tells them all; */
 function createEmitter() {
   const listeners = new Set<() => void>();

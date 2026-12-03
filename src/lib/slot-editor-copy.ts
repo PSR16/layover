@@ -51,3 +51,6 @@ export function slotEditorCopy(): string[] {
     slotRestoredAnnouncement('Lakefront south', '5:45 to 7:15'),
   ];
 }
+/** Both sections show a Retry button when slots fail to load, so each one is named (R28). */
+export const RETRY_GAPS_NAME = 'Retry loading coverage gaps';
+export const RETRY_ROUTES_NAME = 'Retry loading routes';
