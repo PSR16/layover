@@ -6,6 +6,9 @@ import { settle } from './helpers/app-context.ts';
 import { createFakeLeaflet } from './helpers/fake-leaflet.ts';
 import { mountOrg } from './helpers/org-gaps.ts';
 import { tap } from './helpers/org-slots.ts';
+import { EVENING, TONIGHT } from './helpers/routes-section.ts';
+import { createSampleSlotSource, loadSlots } from '../src/api/slot-sources.ts';
+import { CHICAGO } from '../src/config/city.ts';
 /*
  * Spec 7 Task 3 (R8 to R16, R25, R25a, R37): the auto-loading route map on the volunteer view.
  * The fake Leaflet records what the map asked for. Nothing here touches the network.
@@ -198,6 +201,24 @@ describe('replay night, hostile names and cleanup', () => {
     expect(pins().length).toBeGreaterThan(0);
     for (const pin of pins()) expect(pin.textContent).toMatch(/^(Low|Elevated|High)$/);
   });
+  it('shows level words only on a replay night even if a source returns slots for it', async () => {
+    const sample = createSampleSlotSource(() => EVENING, CHICAGO);
+    const anyNight = async () => loadSlots(TONIGHT, [sample]);
+    const mounted = await open({ loadSlots: anyNight as never });
+    mounted.context.store.set({ nightId: findReplayNight('news-2023-10-04').id });
+    await settle();
+    await settle();
+    expect(pins().length).toBeGreaterThan(0);
+    for (const pin of pins()) expect(pin.textContent).toMatch(/^(Low|Elevated|High)$/);
+  });
+  it('shows level words only when some slot sources failed', async () => {
+    const sample = createSampleSlotSource(() => EVENING, CHICAGO);
+    const broken = { id: 'coordinator', load: () => Promise.reject(new Error('down')) };
+    await open({ loadSlots: ((nightOf: string) => loadSlots(nightOf, [sample, broken])) as never });
+    expect(volunteer.querySelectorAll('.claim-button').length).toBeGreaterThan(0);
+    expect(pins().length).toBeGreaterThan(0);
+    for (const pin of pins()) expect(pin.textContent).toMatch(/^(Low|Elevated|High)$/);
+  });
   it('treats a hostile route name as text', async () => {
     const hostile = '<img src=x onerror="window.pwned=1">';
     const loadSlots = async () => ({
@@ -218,5 +239,6 @@ describe('replay night, hostile names and cleanup', () => {
     const drawn = fake.calls.paths.length;
     rows()[1].click();
     expect(fake.calls.paths).toHaveLength(drawn);
+    expect(rows()[1].classList.contains('route-row-selected')).toBe(false);
   });
 });
