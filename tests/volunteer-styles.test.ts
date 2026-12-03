@@ -59,7 +59,11 @@ describe('Trained checkbox', () => {
     const width = declared(box, 'width');
     expect(pixels(width)).toBeLessThanOrEqual(28);
     expect(box).toContain('min-width: 0');
-    expect(box).toContain('accent-color: var(--color-accent)');
+    // Drawn with borders: native look off, amber fill when checked, never a picture.
+    expect(box).toContain('appearance: none');
+    expect(rule(components, ".trained-box input[type='checkbox']:checked")).toContain(
+      'background: var(--color-accent)',
+    );
   });
 });
 describe('spacing between controls (R48)', () => {

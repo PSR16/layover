@@ -38,14 +38,18 @@
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
+  --space-6: 40px;
   --radius: 8px;
 
   /* Type: large and readable outdoors at night */
   --font-size-base: 1.125rem;
   --font-size-small: 1rem;
+  --font-size-section: 1.25rem;
   --font-size-large: 1.5rem;
   --font-size-display: 3rem;
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-board: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --line-height: 1.5;
+  /* Feedback on hover, focus and press stays under 200 ms (ux.md) */
+  --transition: 120ms ease-out;
 }

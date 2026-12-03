@@ -135,3 +135,25 @@ describe('look and motion (R28, R30)', () => {
     );
   });
 });
+
+describe('visual polish (R30)', () => {
+  it('marks the current view without a filled amber link', () => {
+    const block = rule(components, "a.control[aria-current='page']");
+    expect(block).not.toMatch(/background:\s*var\(--color-accent/);
+  });
+  it('keeps section titles below the night risk word', () => {
+    const tokens = read('tokens.css');
+    const size = (name: string) =>
+      Number(tokens.match(new RegExp(`${name}:\\s*([\\d.]+)rem`))?.[1]);
+    expect(size('--font-size-section')).toBeLessThan(size('--font-size-large'));
+    expect(size('--font-size-large')).toBeLessThan(size('--font-size-display'));
+    expect(declared(rule(components, '.board-title'), 'font-size')).toBe(
+      'var(--font-size-section)',
+    );
+  });
+  it('gives hover and press feedback under 200 ms', () => {
+    expect(base).toContain('button:hover');
+    expect(base).toContain('button:active');
+    expect(read('tokens.css')).toMatch(/--transition:\s*1\d\dms/);
+  });
+});

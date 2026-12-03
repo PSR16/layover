@@ -16,6 +16,13 @@ body {
 
 a {
   color: var(--color-accent);
+  text-underline-offset: 0.2em;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
 }
 
 /* R4: every interactive control is at least 44 by 44 px. */
@@ -40,6 +47,30 @@ input {
   padding: var(--space-2) var(--space-4);
 }
 
+button,
+select,
+input,
+summary,
+a.control {
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition);
+}
+
+button:hover,
+select:hover,
+a.control:hover {
+  border-color: var(--color-text-muted);
+  background: var(--color-bg);
+}
+
+button:active,
+a.control:active {
+  background: var(--color-surface);
+  border-color: var(--color-text);
+}
+
 button.primary {
   background: var(--color-accent);
   border-color: var(--color-accent);
@@ -49,6 +80,12 @@ button.primary {
 
 button.primary:hover {
   background: var(--color-accent-strong);
+  border-color: var(--color-accent-strong);
+}
+
+button.primary:active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 :focus-visible {

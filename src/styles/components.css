@@ -44,7 +44,7 @@
 .credits {
   margin-top: var(--space-5);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--color-control-edge);
+  border-top: 1px solid var(--color-surface-raised);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
@@ -69,15 +69,31 @@
 }
 
 /* Night panel: the answer, the night picker and the Details control */
+/* Section titles sit well below the night risk word, which stays the largest thing on screen. */
 .board-title {
-  margin: var(--space-5) 0 var(--space-3);
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-section);
+  font-weight: 700;
+}
+.app-main > section {
+  margin-top: var(--space-6);
+}
+.app-main > section:first-child {
+  margin-top: var(--space-5);
+}
+.app-main > section:not(:first-child) {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-surface-raised);
+}
+/* The night heading is a quiet line above the answer, not a section title. */
+.app-main > section:first-child .board-title {
   color: var(--color-text-muted);
   font-size: var(--font-size-base);
   font-weight: 400;
 }
 .board {
   padding: var(--space-4) var(--space-4) var(--space-3);
-  border: 2px solid var(--color-control-edge);
+  border: 1px solid var(--color-control-edge);
   border-radius: var(--radius);
   background: var(--color-surface);
 }
@@ -146,13 +162,18 @@
   align-items: center;
   width: max-content;
   cursor: pointer;
-  color: var(--color-accent);
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.details summary:hover {
+  color: var(--color-text);
 }
 
 /* App frame: header, navigation links and page padding */
 .app-header,
 .app-main {
-  max-width: 48rem;
+  max-width: 56rem;
   margin-inline: auto;
   padding: var(--space-4);
 }
@@ -163,11 +184,14 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding-bottom: 0;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-surface-raised);
 }
 
 .app-title {
   margin: 0;
+  font-size: var(--font-size-large);
+  letter-spacing: 0.02em;
 }
 
 .app-header nav {
@@ -175,22 +199,23 @@
   gap: var(--space-2);
 }
 
+/* The current view is marked by weight and an amber underline, so the amber button stays the only filled amber. */
 a.control {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0 var(--space-4);
-  border: 2px solid var(--color-control-edge);
+  border: 2px solid transparent;
   border-radius: var(--radius);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
+  background: transparent;
+  color: var(--color-text-muted);
   text-decoration: none;
 }
 
 a.control[aria-current='page'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  border-bottom-color: var(--color-accent);
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--color-text);
   font-weight: 700;
 }
 /* Place list: ranked rows that open a detail */
@@ -293,6 +318,7 @@ a.control[aria-current='page'] {
 }
 /* Routes section: ranked routes with their slots, left aligned and not boxed */
 .routes-header {
+  margin-bottom: var(--space-3);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -300,14 +326,14 @@ a.control[aria-current='page'] {
 }
 .route-list {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-4);
   margin: 0 0 var(--space-4);
   padding: 0;
   list-style: none;
 }
 .route-row + .route-row {
   padding-top: var(--space-4);
-  border-top: 1px solid var(--color-control-edge);
+  border-top: 1px solid var(--color-surface-raised);
 }
 .route-head {
   display: flex;
@@ -319,6 +345,10 @@ a.control[aria-current='page'] {
   margin: 0;
   font-size: var(--font-size-large);
   overflow-wrap: anywhere;
+}
+.route-row .board-reasons {
+  margin: var(--space-1) 0 var(--space-3);
+  color: var(--color-text-muted);
 }
 .route-note,
 .route-status {
@@ -383,6 +413,21 @@ a.control[aria-current='page'] {
   display: inline-flex;
   align-items: center;
   cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.slot-details summary:hover {
+  color: var(--color-text);
+}
+/* On a wide screen the claim button joins the board line instead of stretching across the column. */
+@media (min-width: 48rem) {
+  .slot-action {
+    flex: 0 0 auto;
+    min-width: 10rem;
+  }
+  .slot-line .slot-details-mark {
+    margin-left: 0;
+  }
 }
 /*
  * Later slots show a disclosure mark instead of repeated text. It sits on the window line, at
@@ -399,6 +444,7 @@ a.control[aria-current='page'] {
 }
 .slot-details-mark summary {
   justify-content: center;
+  text-decoration: none;
   list-style: none;
   color: var(--color-accent);
   font-size: var(--font-size-large);
@@ -445,24 +491,55 @@ a.control[aria-current='page'] {
   align-items: center;
   cursor: pointer;
 }
+/* The whole label is the 44 px control. The box is drawn here with borders: a filled amber square with a dark tick when on. */
 .trained-box {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-3);
   min-width: var(--control-min-size);
   min-height: var(--control-min-size);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: 2px solid var(--color-control-edge);
+  border-radius: var(--radius);
   cursor: pointer;
+  transition:
+    border-color var(--transition),
+    background-color var(--transition);
 }
-/* The whole label is the 44 px tap target; the box itself is a normal 24 px checkbox. */
+.trained-box:hover {
+  border-color: var(--color-text-muted);
+}
+.trained-box:has(input:checked) {
+  border-color: var(--color-accent);
+}
 .trained-box input[type='checkbox'] {
+  display: grid;
   flex: none;
+  place-content: center;
   width: var(--space-5);
   height: var(--space-5);
   min-width: 0;
   min-height: 0;
   margin: 0;
   padding: 0;
-  accent-color: var(--color-accent);
+  appearance: none;
+  border: 2px solid var(--color-control-edge);
+  border-radius: var(--space-1);
+  background: var(--color-bg);
+  cursor: pointer;
+}
+.trained-box input[type='checkbox']:checked {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+.trained-box input[type='checkbox']:checked::after {
+  content: '';
+  width: 6px;
+  height: 12px;
+  margin-bottom: 2px;
+  border: solid var(--color-on-accent);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
 }
 .live-region {
   position: absolute;
@@ -483,11 +560,18 @@ a.control[aria-current='page'] {
   padding: 0;
   list-style: none;
 }
+/* A pass is one block: a thick amber stub edge, the facts above a dashed perforation, the safety line below. Borders only. */
 .boarding-pass {
   padding: var(--space-4);
-  border: 2px solid var(--color-accent);
+  border: 1px solid var(--color-control-edge);
+  border-left: 6px solid var(--color-accent);
   border-radius: var(--radius);
   background: var(--color-surface);
+}
+.boarding-pass .safety-line {
+  padding-top: var(--space-3);
+  border-top: 2px dashed var(--color-control-edge);
+  color: var(--color-text-muted);
 }
 .pass-head {
   display: flex;
@@ -505,6 +589,9 @@ a.control[aria-current='page'] {
   margin: 0 0 var(--space-3);
   padding: 0;
   list-style: none;
+}
+.pass-facts li:first-child {
+  font-weight: 700;
 }
 .boarding-pass .safety-line {
   margin: 0;
@@ -536,6 +623,9 @@ a.control[aria-current='page'] {
   align-items: center;
   min-height: var(--control-min-size);
   cursor: pointer;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 .person-form {
   display: grid;
@@ -549,13 +639,16 @@ a.control[aria-current='page'] {
 /* Org view: the demo line and the coverage gaps board. Rows are divided by thin lines, not boxed. */
 .demo-line {
   max-width: 40rem;
-  margin: var(--space-3) 0 0;
+  margin: var(--space-4) 0 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
 .gap-list {
   margin: 0 0 var(--space-4);
-  padding: 0;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-control-edge);
+  border-radius: var(--radius);
+  background: var(--color-surface);
   list-style: none;
 }
 .gap-row {
@@ -566,17 +659,17 @@ a.control[aria-current='page'] {
     'route route'
     'sentence sentence'
     'action action';
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-1) var(--space-4);
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-control-edge);
+  padding: var(--space-4) 0;
 }
-.gap-row:last-child {
-  border-bottom: 1px solid var(--color-control-edge);
+.gap-row + .gap-row {
+  border-top: 1px solid var(--color-surface-raised);
 }
 .gap-window {
   grid-area: window;
   font-family: var(--font-board);
+  font-weight: 700;
   color: var(--color-accent);
   white-space: nowrap;
 }
@@ -585,10 +678,12 @@ a.control[aria-current='page'] {
   justify-self: start;
   padding: 0;
   border: 0;
+  font-size: var(--font-size-base);
 }
 .gap-route {
   grid-area: route;
-  font-size: var(--font-size-large);
+  font-size: var(--font-size-section);
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 .gap-sentence {
@@ -607,8 +702,9 @@ a.control[aria-current='page'] {
 /* From 48rem the row reads as one board line: time, route, level, sentence, action. */
 @media (min-width: 48rem) {
   .gap-row {
-    grid-template-columns: 10rem 1fr 6.5rem 9rem 7rem;
+    grid-template-columns: 11rem 1fr 6.5rem 9rem 6.5rem;
     grid-template-areas: 'window route level sentence action';
+    align-items: center;
   }
   .gap-add {
     margin-top: 0;
@@ -644,6 +740,11 @@ a.control[aria-current='page'] {
 }
 .org-slot-board .slot-window {
   color: var(--color-accent);
+  font-weight: 700;
+}
+/* The extra patrol label follows the board data, so windows line up in one column. */
+.org-slot-board .slot-kind {
+  order: 4;
 }
 .org-slot .slot-state {
   font-family: var(--font-board);
@@ -720,6 +821,10 @@ a.control[aria-current='page'] {
   .org-slot {
     grid-template-columns: 1fr auto;
   }
+  .org-slot-board {
+    display: grid;
+    grid-template-columns: 11rem 8rem 5rem 1fr;
+  }
 }
 /* Extra patrol: one calm line above the gaps. The button is the amber primary when it is shown. */
 .surge-list {
@@ -733,7 +838,6 @@ a.control[aria-current='page'] {
   align-items: center;
   gap: var(--space-2) var(--space-4);
   padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-control-edge);
 }
 .surge-text,
 .surge-posted {
@@ -762,13 +866,14 @@ a.control[aria-current='page'] {
   align-items: center;
   gap: var(--space-1) var(--space-4);
   padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-control-edge);
+  border-top: 1px solid var(--color-surface-raised);
 }
 .person-row:last-child {
-  border-bottom: 1px solid var(--color-control-edge);
+  border-bottom: 1px solid var(--color-surface-raised);
 }
 .person-name {
-  font-size: var(--font-size-large);
+  font-size: var(--font-size-section);
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 .person-slots {
@@ -787,4 +892,37 @@ a.control[aria-current='page'] {
   margin: var(--space-2) 0 var(--space-4);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
+}
+/* People and Places fold under their headings on the org view, so the gaps stay the main answer. */
+.fold {
+  margin: 0;
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  cursor: pointer;
+  font-size: var(--font-size-section);
+  font-weight: 700;
+}
+.fold > summary::after {
+  content: 'Show';
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.fold[open] > summary::after {
+  content: 'Hide';
+}
+.fold > summary:hover::after {
+  color: var(--color-text);
+}
+.fold .board-title {
+  display: none;
+}
+.fold-body {
+  padding-top: var(--space-3);
 }
