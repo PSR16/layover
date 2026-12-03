@@ -1,122 +1,140 @@
-# Spec 7: Map-first volunteer view and route sources (design)
-
-Status: DRAFT. Requirement IDs (R1 to R33) refer to `requirements.md` in this folder. Other specs are cited as "spec 3 R31".
-
+# Spec 7: Map-first volunteer view (design)
+Status: DRAFT, reconciled on 2026-11-28. Requirement IDs refer to `requirements.md` in this folder. Other specs are cited as "spec 3 R31".
 ## Overview
-
-The volunteer view becomes a map with route pins, a card for the selected route and a pull-up list. Routes arrive through a `RouteSource` list, so the view never knows whether a route was hand-drawn, derived from buildings or fetched. The claim flow, slot rules, risk ranking and credits from specs 1 to 3 are reused without change. This spec adds a route layer in front of them and replaces the layout of `volunteer-view.ts`.
-
+The volunteer view becomes a map with one labelled pin per route, a compact night bar above it and a bottom sheet below. The sheet is not a new component tree for routes. It is a container around the output of the existing routes section: the passes, the route list built by `createRouteRow`, the slot rows and the claim flow. A selection store says which route is selected. CSS decides how much of the list the sheet shows. Specs 1 to 4 are reused without change except for the small additive hooks listed in "Changes to existing files".
+Decisions made for the hackathon demo, as a principal engineer would:
+- **One DOM for the list.** The selected row is not copied into a card. At the low height, CSS hides every row except the selected one. This keeps the claim flow, focus handling, name step and tests of spec 3 working as they are. Cost: the row is as tall as a spec 3 row (about 140 to 220 px with a slot line), so the low height is content-sized, capped at 45% of the viewport and scrolls inside.
+- **Reuse `createMapView`.** The places map already makes text-labelled button markers, selection, fit, reduced motion and attribution. The route map adds a polyline and a tile-error callback to it. It is not a second map module.
+- **No route source layer.** Spec 3 already returns validated `routes` from `loadSlots`. Paths are plain optional data.
+- **No place markers, no clustering, no live routes, no hosted tiles.** Not shown in the demo.
 ## Architecture
-
 ```
 src/
-  lib/                            pure
-    patrol-types.ts               changed: Route gains `path?: [number, number][]`; new RouteSource interface (R1)
-    route-validate.ts             validateRoute, keepValidRoutes with drop counts (R5, R7)
-    route-path.ts                 derivePath(route, placesById), startPoint(route) (R6)
-    route-merge.ts                mergeRouteLists, earlier source wins (R3)
-    route-pins.ts                 pinSpecs(entries, slotsByRoute, selectedId), pinLabel (R9, R10, R26)
-    route-selection.ts            select, default selection, reselect when a route disappears (R12, R20)
-    route-distance.ts             haversine distance, sortByDistance (R31)
-  data/
-    routes.ts                     changed: sample routes gain hand-set paths (R4)
-  api/
-    route-sources.ts              ROUTE_SOURCES = [sampleRouteSource], loadRoutes (R1 to R3, R27)
+  lib/                          pure, no DOM
+    patrol-types.ts             changed: Route gains `path?: [number, number][]`
+    patrol-validate.ts          changed: validateRoute and keepValidRoutes ignore a bad path (R5)
+    route-pins.ts               new: pinPoint, pinLabel, buildPinSpecs, pinBounds (R6, R9)
+    route-selection.ts          new: selection store (R12), like place-selection.ts
+    route-distance.ts           new [stretch]: distanceMeters, sortByDistance (R31)
+    credits.ts                  changed: `usesMap` adds OpenStreetMap (R14)
+  data/routes.ts                changed: three hand-set paths (R4)
   map/
-    route-map.ts                  pins, selected path, place markers, fit (R9 to R13); takes the Leaflet module as an argument like map-view.ts
+    leaflet-types.ts            changed: polyline, tile `on('tileerror')`
+    map-view.ts                 changed: setPath(points | null), fit(bounds), onTileErrors (R11, R13, R25a)
   components/
-    route-card.ts                 the selected route's card (R17, R18, R22)
-    sheet.ts                      three-height pull-up sheet, touch, tap and keyboard (R19)
-  store/
-    (none: location is never saved, R31)
+    sheet.ts                    new: container with handle, three heights, drag, tap, keys (R19)
+    route-row.ts                changed: optional `onSelect` makes the route name a button (R20)
   views/
-    volunteer-view.ts             changed: compact night bar, map, sheet, passes, credits (R8, R14, R23)
-    routes-section.ts             reused as the sheet list, no behavior change (R20)
-tests/                            one file per lib module, plus route-merge and route-pins property tests, DOM tests for card, sheet, view
+    route-map-panel.ts          new: auto-loading map for the volunteer view, fallback states (R8, R15, R25, R25a, R37)
+    night-section.ts            changed: `compact` option (R34)
+    night-board.ts              changed: compact rendering
+    routes-section.ts           changed: `onRows` callback, `selectedRouteId` getter, `onSelectRoute` (R12, R20, R22, R23)
+    routes-draw.ts, routes-slots.ts   changed: selected-route-first primary, selected class (R22)
+    volunteer-view.ts           changed: layout, wiring, fallback (R8, R35)
+  styles/components.css         changed: stage, sheet, pin, dark tile filter, two columns
+tests/                          one file per new lib module, DOM tests for sheet, panel, view; map-bundle.test.ts unchanged
 ```
-
-Dependencies point inward as before. `map/route-map.ts` and the views receive `Route[]`, slot counts and ranked levels as arguments. A test fails if any file under `views/`, `map/` or `components/` imports `api/route-sources.ts` or `data/routes.ts` directly. Only `app.ts` and `context.ts` wire the source list.
-
-Reused as is: `rankRoutes` and `routeLevel` (`route-risk.ts`), `slotState`, the claim flow (`routes-claim.ts`, `routes-release.ts`, `name-field.ts`), `SAFETY_LINE`, `places-map.ts` and `load-leaflet.ts`, `credits.ts`, `nightOfTonight`.
-
-## Data models
-
+Dependencies point inward as before. `lib` imports only `lib`. The map and the sheet receive `RouteRow[]` and callbacks. A test fails if a file under `views/`, `map/` or `components/` imports `data/routes.ts` (R28); `api/slot-sources.ts` stays the only importer.
+Reused as is: `rankRoutes`, `routeLevel`, `buildRouteRows`, `createRouteRow`, `createSlotRow`, `createBoardingPass`, `createPassesSection`, the claim flow (`routes-claim.ts`, `routes-release.ts`, `name-field.ts`), `SAFETY_LINE`, `createMapView`, `loadLeaflet`, `createCredits`, `nightOfTonight`, `SLOTS_LOAD_FAILED` and the other spec 3 status copy, the tokens and type scale in `tokens.css`.
+## Data Models
 ```ts
-interface Route {
-  id: string; name: string; placeIds: string[]; source: PatrolSource;
-  path?: [number, number][];            // [lat, lon], 2 or more points; derived when missing
-}
-interface RouteSource { load(): Promise<{ routes: Route[]; savedOn: string }> }
-interface LoadedRoutes { routes: Route[]; failed: { source: string; reason: string }[]; dropped: number }
-interface PinSpec { routeId: string; point: [number, number]; level: RiskLevel | null; label: string; selected: boolean; ariaLabel: string }
+interface Route { id: string; name: string; placeIds: string[]; source: PatrolSource;
+  path?: [number, number][]; }           // [lat, lon], 2 or more points
+interface PinSpec extends MarkerSpec { routeId: string; }   // id = route ID, text = pin label
+interface RouteSelection { get(): string | null; select(id: string): void; reconcile(ids: string[]): void; subscribe(l: () => void): () => void; }
+type SheetHeight = 'low' | 'half' | 'full';
 ```
-
-`PatrolSource` stays `'sample' | 'map'`. A new source type is added to that union only when a module needs it.
-
-## 1. Route sources (R1 to R7)
-
-`loadRoutes(sources)` runs every source with `Promise.allSettled`, validates each result with `keepValidRoutes`, merges with `mergeRouteLists` (list order is precedence, ties by ID) and returns `LoadedRoutes`. A rejected source adds an entry to `failed` and nothing else. The sample source returns `SAMPLE_ROUTES` after validation, so the sample data goes through the same gate as any other source. Paths are optional on the stored route. `derivePath` joins the centres of the places that the extract or hotspot list can find, in order.
-
-Example of what a future source looks like (not built): a generated source that takes scored buildings, groups those within 600 m, orders them nearest-neighbour and returns `Route[]` with `source: 'map'`. It is a pure function plus a `RouteSource` wrapper. No view changes.
-
-## 2. Pins and selection (R9 to R13, R26)
-
-`pinSpecs` is pure. For each route it returns the start point, the label and the aria label. Label rules: level word plus "N open" when the night has open slots, level word plus "Full" when slots exist and none have room, level word alone otherwise (no slots, or a replay night). A route with no level shows "Not rated" and no word from the three. Selection is a small store like `place-selection.ts`: first route by default, reselect the first remaining route when the selected one disappears.
-
-`route-map.ts` takes the Leaflet module as an argument, as `map-view.ts` does, so DOM tests use the fake Leaflet. Pins are `divIcon` buttons with the label as text. The selected route draws one polyline and small place markers; others draw nothing. `fitBounds` all pins on first draw and the selected path on selection, with animation off under reduced motion.
-
-## 3. Card and sheet (R17 to R23)
-
-The card reuses the slot row and claim button from spec 3 and adds no new claim logic. The sheet is a container with three heights (card, half, full) set by CSS classes. Drag uses pointer events, tap on the handle cycles heights, and the handle is a button with `aria-expanded` and arrow-key handling. The sheet list is the existing `routes-section` content. Only the card's button is amber. The slot count text in the card is a staffing count (spec 3 R30).
-
-## 3a. Near me and reuse (R31 to R33)
-
-`sortByDistance(entries, point)` is pure (haversine, ties by the spec 3 order). The button calls `navigator.geolocation.getCurrentPosition` once with a 10 second timeout, keeps the point in memory for the session of that tap, and never stores or sends it. Denial and timeout show the R32 line. `route-card.ts`, `sheet.ts` and `route-map.ts` take a `renderAction(route)` argument so spec 4 can pass management controls. The volunteer view passes the claim action.
-
-## 4. States and fallbacks (R15, R24 to R27)
-
-| State | What shows |
-|---|---|
-| Routes loading | Loading line, no pins, list area empty |
-| Map chunk loading | Sheet list shown at full height, map appears when ready |
-| Map or tiles fail | "Could not load the map. Routes are listed below." plus the list, claim flow still works |
-| No routes | "No routes available. Check back later." and Retry |
-| Some sources failed | Loaded routes and one line naming the failure |
-| Replay night | Level words only, "Replay night" label, no counts |
-
-## Correctness properties
-
-1. **Valid routes have a usable path** (R5, R6): any route that passes validation has 2 or more finite, in-range path points, from `path` or the derivation.
-2. **Merge keeps every ID once** (R1, R3): the merged list has each input ID exactly once, and the earlier source's copy wins.
-3. **Source isolation** (R2): the result for the other sources is the same with or without a failing source.
-4. **Derived path order** (R6): one point per found place, in route order, and missing places are skipped.
-5. **Pin label** (R9): exactly one of the three level words, or "Not rated", and the only number is the open count.
-6. **Selection stays valid** (R12, R20): the selected ID is always in the route list when the list is not empty.
-7. **Names are text** (R30): a hostile route name appears as text and creates no element.
-
-## Error handling
-
-A bad route is dropped and counted. A source error becomes a short reason string, never a stack. Tile errors do not clear the pins. If the map module throws on creation, the view shows the fallback in section 4 and still renders the list.
-
+`MarkerSpec` (spec 2) already has `id`, `latitude`, `longitude`, `level`, `text`, `label`. The pin's `text` is the pin label ("High · 2 open") and its `label` is the screen reader name ("Evanston lakefront, high risk, 2 slots open").
+## Components and Interfaces
+Sections 1 to 7 below describe each component and its interface, in the order a volunteer meets them.
+### 1. Route paths and pins (R4 to R6, R9)
+`validateRoute` keeps its current checks and adds nothing that fails a route for its path. A new `cleanPath(path)` in `route-pins.ts` returns the path or `undefined` when it has fewer than 2 points or any non-finite or out-of-range coordinate, and `keepValidRoutes` applies it, so a bad path is dropped and the route stays.
+`pinPoint(route, centreOfFirstFoundPlace)` returns `path[0]`, else the supplied place centre, else `null`. The view supplies place centres from `state.candidates`, which already hold coordinates. `pinLabel(row, now)` builds the text in the order of R9 from `RouteRow.level` and `slotLines`. `buildPinSpecs(rows, centreOf)` returns one spec per row with a level and a pin point, in row order, and `pinBounds` reuses `markerBounds`.
+Sample paths (hand-set, from the building coordinates in the extract and checked by a test against the first place): Lakefront south (McCormick Place to the Hyatt Regency Garage to the Marriott Marquis), Museum Campus (Soldier Field to Museum Tower to 1400 Museum Park), Evanston lakefront (Kellogg Global Hub to Pancoe-ENH to Cook Hall). A straight line between points is not a walking route; the screen calls it "Route", never "directions".
+### 2. Selection (R12, R20)
+`createRouteSelection()` is a small store like `place-selection.ts`. `reconcile(ids)` runs after each redraw: it keeps the selection when the ID is still listed and otherwise selects the first ID, or null. Pressing a pin, pressing a route name and the initial default all call `select`. Subscribers are the map panel (restyle pin, draw path, fit) and the routes section (mark the row, scroll it into view).
+### 3. The map (R8, R10, R11, R13 to R16, R25, R25a, R37)
+`route-map-panel.ts` mounts a div that is always visible, calls `loadLeaflet()` on mount (no button) and then `createMapView` with the route pins. It never awaits anything the claim flow needs. `MapView` gains `setPath(points | null)` (one polyline, replaced on each call, amber, 4 px) and `fit(bounds)`. Selection restyles with the existing `map-marker-selected` class, larger (`min-width` 56 px) with a filled amber background and dark text, so selection is not colour alone.
+Tiles are public OpenStreetMap tiles. `CSS filter: invert(1) hue-rotate(180deg) brightness(0.8) contrast(0.9)` on `.leaflet-tile-pane` makes them dark, and the map background is `--color-bg`. The attribution control stays at the bottom right of the map, which sits above the sheet in the layout (see section 5) so the sheet cannot cover it. At the full sheet height the map collapses and the OpenStreetMap credit in the page credits is the visible one (R14, `usesMap`).
+Failure handling: `loadLeaflet` rejecting or `createMapView` throwing sets `data-map="failed"` on the stage and shows the R25 line. Three `tileerror` events show the R25a line once and keep the pins. Map errors are caught at the panel boundary, so they cannot reach the routes section (R37).
+### 4. The sheet (R17 to R23)
+`sheet.ts` creates `<div class="sheet" data-height="low">` with a handle button, then a body slot that receives the routes section container unchanged. Heights are classes. CSS below 48rem:
+| Height | Body shows | Max height |
+|---|---|---|
+| low | the selected row only (`.route-row:not(.route-row-selected) { display: none }`), the passes section, the status line | 45dvh |
+| half | all rows, passes | 60dvh |
+| full | all rows, passes, credits | 88dvh |
+The handle is a `<button aria-expanded>` with the visible text "Routes" and a short bar. Pointer events: a drag of 48 px or more up or down moves one height, a tap cycles. `touch-action: none` applies to the handle only, so the body keeps native scroll. Keys: Enter and Space cycle, ArrowUp and ArrowDown move one height. Reduced motion removes the height transition (otherwise 160 ms).
+Changes to the routes section, all additive and defaulted so the org view and old tests are unaffected:
+- `mountRoutesSection(container, context, hooks?)`, `hooks = { selectedRouteId(): string | null; onRows(rows, passCount): void; onSelectRoute(id): void }`.
+- `routes-draw.ts` calls `hooks.onRows` after each redraw, marks the selected row (`route-row-selected`) and passes `onSelect` to `createRouteRow`.
+- `firstClaimableId(rows, preferredRouteId?)` returns the first claimable slot of the preferred route, else of the list (R22). With no preferred ID it behaves as today.
+- `onRows` gives the view the pass count. When the count rises, the view calls `sheet.setHeight('half')` (R23). Focus still goes to the new pass through the existing `focus` targets.
+`createRouteRow` takes an optional `onSelect`. When given, the route name becomes a `<button class="route-name">` of 44 px minimum height containing the same `h3` text. Without it the row is unchanged.
+### 5. Layout and the compact night bar (R8, R14, R34, R35)
+Narrow (390 px), top to bottom inside `.app-main.volunteer-stage` (full width, no padding, `height: calc(100dvh - header)`):
+1. Night bar (auto height, about 96 px): risk word at `--font-size-large` in the board font, the date, the first reason, and the "Night details" control. Night details contains the rest of the reasons, the conditions, the night selector, the sample level selector and the two labels.
+2. Map (flex 1, min height 0).
+3. Sheet (auto, capped by the heights above), with the page credits at the end of its body.
+The map shrinks as the sheet grows, so nothing overlays the attribution or the zoom buttons. Wide (64rem and up): CSS grid `minmax(0, 1.2fr) minmax(24rem, 1fr)`. Left: map at full stage height. Right: night bar, then the sheet body with the handle hidden, all rows shown, internal scroll. The selected row has a 4 px amber left edge and `scrollIntoView({ block: 'nearest' })` on selection.
+`night-section.ts` gets `compact?: boolean`. The compact board is a new `renderCompactBoard(container, model)` in `night-board.ts`; the details content is the existing `createDetails` plus the reasons not shown in the bar, the selector and the labels. `volunteer-view.ts` removes `.app-main`'s padding by adding a modifier class and removes it on cleanup.
+Amber budget (`ux.md`): the one amber button is the selected route's first claimable slot. The selected pin's amber outline and the path are not buttons. The selected pin uses the amber outline only (no amber fill) if a screenshot check shows it competing with the claim button.
+### 6. States (R24 to R27, R37)
+| State | Night bar | Map | Sheet |
+|---|---|---|---|
+| Slots loading | shown | no pins | "Loading slots." |
+| Slots failed | shown | no pins | spec 3 failure line and Retry |
+| No routes | shown | no pins | spec 3 status line and Retry |
+| Replay night | shown | level-word pins | rows, "Replay night" label, no counts |
+| Map loading | shown | empty dark area | fully usable |
+| Map code failed | shown | hidden, R25 line | full list, no handle |
+| Tiles failed | shown | pins on dark background, R25a line | usable |
+### 7. Near me [stretch] (R31, R32)
+`distanceMeters(a, b)` (haversine) and `sortByDistance(rows, point, pinPointOf)` are pure. A "Near me" button sits in the sheet's body above the list. One `getCurrentPosition` call with a 10 s timeout on tap; the point lives in a closure for the session, is never stored and is never sent. Rows are reordered in the view only (a sort over the already ranked `RouteRow[]` before drawing), distances shown in the name line.
+## Correctness Properties
+*A property is a characteristic or behavior that should hold true across all valid executions of a system. Properties bridge human-readable requirements and machine-verifiable guarantees.*
+### Property 1: Bad paths never remove routes
+For any route and any `path` value (valid, short, non-finite, out of range), `keepValidRoutes` keeps the route when its other fields are valid, and every kept route's path is absent or has 2 or more finite, in-range points.
+**Validates: Requirements 5**
+### Property 2: Pin point is finite and in range, or absent
+For any route and any place centre, `pinPoint` returns `path[0]` when a clean path exists, else the centre when it is finite and in range, else null.
+**Validates: Requirements 6**
+### Property 3: Pin label shape
+For any route row, `pinLabel` contains exactly one of "Low", "Elevated" or "High" (case as drawn) and its only digits are the open count. When the person holds a slot on the route it ends with "Claimed".
+**Validates: Requirements 9**
+### Property 4: One pin per eligible route, in row order
+For any list of rows, `buildPinSpecs` returns one spec for each row that has a level and a pin point, in row order, and none for unrated rows.
+**Validates: Requirements 6, 9**
+### Property 5: Selection stays valid
+For any sequence of `select` and `reconcile` calls, the selected ID is in the last reconciled list whenever that list is not empty, and removing the selected ID selects the first remaining one.
+**Validates: Requirements 12**
+### Property 6: One primary slot
+For any rows and any preferred route, `firstClaimableId` returns a claimable slot of the preferred route when it has one, else the first claimable slot in list order, else null, and exactly one slot is marked primary on the screen.
+**Validates: Requirements 22**
+### Property 7: Distance sort keeps every route [stretch]
+For any rows and point, `sortByDistance` returns the same rows, nearest first, with ties in the original order.
+**Validates: Requirements 31**
+## Error Handling
+A bad path is ignored. A map error never reaches the routes section. A source or slot error uses the spec 3 lines. Geolocation errors (stretch) show the R32 line. All text is set with `textContent`.
+## Testing Strategy
+fast-check for properties 1 to 7 in `tests/*.property.test.ts` (100 or more runs each, tagged with the property number). Unit tests for each pin label case (open, full, claimed, none, replay, not rated). DOM tests with the fake Leaflet from `tests/helpers/fake-leaflet.ts` (extended with `polyline` and `on`) for the panel, the sheet (heights, drag with pointer events, keys), the compact night bar and the whole volunteer view with no network. A test keeps `views/`, `map/` and `components/` from importing `data/routes.ts`. `map-bundle.test.ts` keeps passing. Playwright runs at 390 and 1280 px for screenshots, overflow, 44 px targets and one amber button. Mutation checks at closeout on pin label, selection, primary choice, path cleaning and (if built) distance sort.
+## Changes to existing files (to update tests deliberately)
+Tests that pin the old volunteer layout (`volunteer-tabs`, `volunteer-coordinator`, `volunteer-safety`, `volunteer-styles`, `app-shell` for the volunteer route, and any that count "Details" or look for the "Routes" and "Tonight" sections) change in Task 5 and Task 6. Org tests (`org-*`, `gaps-*`, `people-*`, `surge-*`) must pass unchanged. Each test change is logged.
+## Risks and open points
+1. Three routes make a sparse map. Hand-set paths and a fit to the pins keep it readable. It is the demo's data, not a real group's.
+2. Sheet drag on iOS Safari (toolbars, rubber banding). The handle is the only drag target and the body scrolls natively. Verified only in Playwright touch emulation, not on a phone.
+3. The low sheet is one spec 3 row. With the name step open the row grows and scrolls inside the 45dvh cap. The name field must stay visible when the on-screen keyboard opens; checked in Playwright with a reduced viewport, not on a device.
+4. Public OSM tiles are for demo use. A hosted style is needed before real use.
+5. The dark filter inverts tile colours, so water and parks lose their meaning. Acceptable for a night theme; pins and the path carry the information.
+6. Spec 3 R44 (night panel first, routes below) changes meaning: the night bar is still first, but the routes are in the sheet.
 ## Requirement coverage
-
 | Requirements | Section |
 |---|---|
-| R1 to R7 | 1 |
-| R8 to R16 | 2, Architecture |
-| R17 to R23 | 3 |
-| R24 to R27 | 4 |
-| R28 to R30 | Architecture, correctness properties |
-| R31 to R33 | 3a |
-
-## Testing strategy
-
-Unit tests per lib module. Property tests for properties 1 to 6 with fast-check. DOM tests with the fake Leaflet for the map, card, sheet and view, with no network. A dependency test checks that no view, map or component imports a concrete route source. Screenshots at 390 px and 1280 px with Playwright, as in spec 2, plus mutation checks on merge, validation and label rules at close-out.
-
-## Risks and open points
-
-1. Three routes make a sparse map. Hand-set paths and a zoom that fits the pins keep it from looking empty, but a real group's data is what makes the screen useful.
-2. Bottom sheet drag on touch is easy to get wrong (scroll conflicts, iOS Safari bars). Plan one task to test it in a real browser at 390 px.
-3. A straight line between place centres is not a walking route. The card should not call it "directions". Say "Route".
-4. Public OpenStreetMap tiles are for demo use only (decided: fine for now). A hosted tile style is needed before real use.
-5. Spec 3 R44 and R46 and spec 4 org view layout change meaning once the volunteer view is map-first. Spec 4 needs a note if it reuses the map.
+| R4, R5, R6 | 1 |
+| R8, R14, R34, R35 | 5 |
+| R9, R10, R11, R13, R15, R16, R25, R25a, R37 | 3 |
+| R12, R20 | 2, 4 |
+| R17 to R19, R21 to R23 | 4 |
+| R24, R26, R27 | 6 |
+| R28 to R30, R38, R39 | Architecture, Testing strategy |
+| R31, R32 | 7 |
