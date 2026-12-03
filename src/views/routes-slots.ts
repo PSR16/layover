@@ -3,15 +3,21 @@
  * the renderer that gives each line its claim button or its name step (R36, R37).
  */
 import { createSlotRow } from '../components/slot-row.ts';
+import { isClaimable } from '../lib/route-claimable.ts';
 import type { RouteRow, SlotLine } from '../lib/route-rows.ts';
 import { createNameStep } from './name-field.ts';
 import type { Drawing } from './routes-state.ts';
-export function isClaimable(line: SlotLine): boolean {
-  return line.state === 'open' && !line.mine && line.holdText === null;
-}
-/** The first claimable slot in the order the rows are drawn. */
-export function firstClaimableId(rows: readonly RouteRow[]): string | null {
-  for (const row of rows) {
+export { isClaimable };
+/**
+ * The first claimable slot of the preferred route (spec 7 R22), else the first claimable slot in
+ * the order the rows are drawn.
+ */
+export function firstClaimableId(
+  rows: readonly RouteRow[],
+  preferredRouteId?: string | null,
+): string | null {
+  const preferred = rows.filter((row) => row.route.id === preferredRouteId);
+  for (const row of [...preferred, ...rows]) {
     const found = row.slotLines.find((line) => isClaimable(line));
     if (found) return found.id;
   }
