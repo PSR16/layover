@@ -18,6 +18,14 @@ The app has two views: Volunteer (`#volunteer`) and Organization (`#org`).
 
 The data in the demo is sample data and is labelled as such in the app.
 
+## Demo
+
+A 2 minute walkthrough with exact taps, screenshots and a reset step is in [docs/demo-script.md](docs/demo-script.md).
+
+## Credits and data sources
+
+Building data is from Overture Maps Foundation and OpenStreetMap contributors. Weather is from weather.gov and Open-Meteo. The collision and radar data are from Van Doren et al. 2021 (CC BY 4.0). Licences and credit text are in [docs/data-sources.md](docs/data-sources.md).
+
 ## Development
 
 Requires Node 22.12 or newer.
