@@ -88,7 +88,7 @@ describe('pins', () => {
   });
   it('selects the pin when a route row is pressed', async () => {
     await open();
-    await tap(rows()[2]);
+    await tap(rows()[2].querySelector('.route-select'));
     expect(pins()[2].classList.contains('map-marker-selected')).toBe(true);
     expect(rows()[2].classList.contains('route-row-selected')).toBe(true);
   });
