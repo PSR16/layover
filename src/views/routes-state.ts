@@ -62,6 +62,8 @@ export interface RowsUpdate {
   centreOf: (route: Route) => Coordinate | null;
   /** Pins show the level word only: a replay night, or slots that failed to load (R26, R27). */
   levelOnly: boolean;
+  /** Boarding passes the person holds now. Null while the slots are still loading (R23). */
+  passCount: number | null;
 }
 /** Optional, additive hooks so the volunteer view can sit a map beside the list (spec 7). */
 export interface RoutesHooks {

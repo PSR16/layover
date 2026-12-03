@@ -12,12 +12,16 @@ export function expectLabelledFields(root: HTMLElement) {
 }
 /**
  * Place rows (spec 2) are disclosure rows named by the place, and map pins (spec 7) are named by
- * the route and its risk, so neither is an action button.
+ * the route and its risk, so neither is an action button. The same goes for the sheet handle and
+ * the route name control.
  */
+const NAMED_BY_TARGET = ['map-marker', 'sheet-handle', 'route-select'];
+const isNamedByTarget = (button: Element) =>
+  NAMED_BY_TARGET.some((name) => button.classList.contains(name)) ||
+  Boolean(button.parentElement?.classList.contains('place-row'));
 export function expectVerbButtons(root: HTMLElement) {
   for (const button of root.querySelectorAll('button')) {
-    if (button.parentElement?.classList.contains('place-row')) continue;
-    if (button.classList.contains('map-marker')) continue;
+    if (isNamedByTarget(button)) continue;
     const label = button.getAttribute('aria-label') ?? button.textContent ?? '';
     expect(BUTTON_VERBS.test(label.trim()), label).toBe(true);
   }

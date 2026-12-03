@@ -21,7 +21,7 @@ import { nightReasonsOf } from '../lib/night-conditions.ts';
 import { nameLabel } from '../lib/person.ts';
 import type { PlaceCandidate } from '../lib/place-builder.ts';
 import { rankCandidates } from '../lib/place-ranking.ts';
-import { buildRouteRows, listNotice, type RouteRow } from '../lib/route-rows.ts';
+import { buildRouteRows, listNotice, type RouteRow, type SlotLine } from '../lib/route-rows.ts';
 import type { Person, Route } from '../lib/patrol-types.ts';
 import type { Coordinate } from '../lib/types.ts';
 import { applyFocus, currentTarget } from './routes-focus.ts';
@@ -113,37 +113,52 @@ function statusLine(state: State, context: AppContext, rows: RouteRow[] | null):
   const now = context.now?.() ?? new Date();
   return listNotice(state.slots.slots, state.claims, now, state.night.isReplay);
 }
+/** The route name was pressed: select it and keep focus on its name through the redraw. */
+function selectRow(drawing: Drawing, routeId: string, select: (routeId: string) => void) {
+  drawing.state.focus = [{ kind: 'route', id: routeId }];
+  select(routeId);
+  // Pressing the selected name again changes nothing, so nothing redraws and the focus stays.
+  drawing.state.focus = [];
+}
+
+function createRowItem(
+  drawing: Drawing,
+  row: RouteRow,
+  renderSlot: (line: SlotLine) => HTMLElement,
+): HTMLElement {
+  const { page, state, hooks } = drawing;
+  const entry = ensureBox(page, state, row.route.id);
+  const select = hooks.onSelectRoute;
+  const item = createRouteRow(page, row, {
+    placesBox: entry.box,
+    open: entry.open,
+    onToggle: () => drawing.toggle(row.route.id, row.route.placeIds),
+    renderSlot,
+    notice: state.notice?.routeId === row.route.id ? state.notice.text : null,
+    onSelect: select ? () => selectRow(drawing, row.route.id, select) : undefined,
+  });
+  item.classList.toggle('route-row-selected', row.route.id === hooks.selectedRouteId?.());
+  return item;
+}
+
 function createList(drawing: Drawing, rows: RouteRow[]): HTMLElement {
-  const { page, state, context } = drawing;
+  const { page, context } = drawing;
   const canClaim = Boolean(context.claimStore && context.personStore);
   const renderSlot = createSlotRenderer(
     drawing,
-    canClaim ? firstClaimableId(rows) : null,
+    canClaim ? firstClaimableId(rows, drawing.hooks.selectedRouteId?.()) : null,
     canClaim,
     firstDetailsId(rows),
   );
   const list = page.createElement('ul');
   list.className = 'route-list';
-  const selectedId = drawing.hooks.selectedRouteId?.() ?? null;
-  for (const row of rows) {
-    const entry = ensureBox(page, state, row.route.id);
-    const item = createRouteRow(page, row, {
-      placesBox: entry.box,
-      open: entry.open,
-      onToggle: () => drawing.toggle(row.route.id, row.route.placeIds),
-      renderSlot,
-      notice: state.notice?.routeId === row.route.id ? state.notice.text : null,
-    });
-    item.classList.toggle('route-row-selected', row.route.id === selectedId);
-    item.addEventListener('click', () => drawing.hooks.onSelectRoute?.(row.route.id));
-    list.append(item);
-  }
+  list.append(...rows.map((row) => createRowItem(drawing, row, renderSlot)));
   return list;
 }
-function createPasses(drawing: Drawing, rows: RouteRow[] | null, person: Person | null) {
+function buildPassList(drawing: Drawing, rows: RouteRow[] | null, person: Person | null) {
   const { state, context } = drawing;
   if (!rows || !person || !state.slots || !state.candidates) return null;
-  const passes = buildPasses({
+  return buildPasses({
     routes: state.slots.routes,
     slots: state.slots.slots,
     claims: state.claims,
@@ -152,6 +167,14 @@ function createPasses(drawing: Drawing, rows: RouteRow[] | null, person: Person 
     names: nameLookup(state, state.candidates),
     timeZone: context.city.timeZone,
   });
+}
+function createPasses(
+  drawing: Drawing,
+  passes: ReturnType<typeof buildPassList>,
+  person: Person | null,
+) {
+  const { state } = drawing;
+  if (!passes || !person) return null;
   return createPassesSection(drawing.page, {
     passes,
     personLabel: nameLabel(person),
@@ -192,17 +215,27 @@ function centreFinder(state: State): (route: Route) => Coordinate | null {
   };
 }
 /** Tell the map what was drawn. A map error must never stop the list (spec 7 R37). */
-function announceRows(drawing: Drawing, shown: RouteRow[], failure: boolean) {
+function announceRows(
+  drawing: Drawing,
+  shown: RouteRow[],
+  failure: boolean,
+  passCount: number | null,
+) {
   const { hooks, state } = drawing;
   try {
     hooks.onRows?.({
       rows: shown,
       centreOf: centreFinder(state),
       levelOnly: failure || Boolean(state.night?.isReplay),
+      passCount,
     });
   } catch {
     // The list is drawn regardless.
   }
+}
+/** Null while the slots are unknown, so a first load is not mistaken for a new pass. */
+function passCountOf(rows: RouteRow[] | null, passes: readonly unknown[] | null): number | null {
+  return rows ? (passes?.length ?? 0) : null;
 }
 export function draw(drawing: Drawing) {
   const { container, context, state } = drawing;
@@ -214,8 +247,9 @@ export function draw(drawing: Drawing) {
   const failure = failureText(state) !== null;
   // No slot status word while slots are unknown: "No slots posted" would be false.
   const shown = (rows ?? []).map((row) => (failure ? { ...row, statusText: null } : row));
-  const passes = createPasses(drawing, rows, person);
-  announceRows(drawing, shown, failure);
+  const passList = buildPassList(drawing, rows, person);
+  const passes = createPasses(drawing, passList, person);
+  announceRows(drawing, shown, failure, passCountOf(rows, passList));
   container.replaceChildren(
     ...createNotices(drawing.page, state, context),
     ...(passes ? [passes] : []),

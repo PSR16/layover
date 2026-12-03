@@ -9,16 +9,24 @@ const SELECTORS: Record<FocusTarget['kind'], { scope: string; attribute: string;
     pass: { scope: '.boarding-pass', attribute: 'slotId', field: '.pass-title' },
     name: { scope: '.name-step', attribute: 'slotId', field: 'input[type="text"]' },
     claim: { scope: '.slot-line', attribute: 'slotId', field: '.claim-button' },
-    route: { scope: '.route-row', attribute: 'routeId', field: '.route-name' },
+    route: { scope: '.route-row', attribute: 'routeId', field: '.route-select, .route-name' },
     release: { scope: '.boarding-pass', attribute: 'slotId', field: '.release-button' },
     undo: { scope: '.pass-released', attribute: 'slotId', field: '.undo-button' },
     released: { scope: '.pass-released', attribute: 'slotId', field: '.released-text' },
   };
+/** A comma lists fields in order of preference: the select button before the heading. */
+function findField(holder: HTMLElement, field: string): HTMLElement | null {
+  for (const option of field.split(',')) {
+    const found = holder.querySelector<HTMLElement>(option.trim());
+    if (found) return found;
+  }
+  return null;
+}
 function findTarget(container: HTMLElement, target: FocusTarget): HTMLElement | null {
   const { scope, attribute, field } = SELECTORS[target.kind];
   for (const candidate of container.querySelectorAll<HTMLElement>(scope)) {
     if (candidate.dataset[attribute] === target.id) {
-      return candidate.querySelector<HTMLElement>(field);
+      return findField(candidate, field);
     }
   }
   return null;
@@ -29,6 +37,8 @@ export function applyFocus(container: HTMLElement, targets: FocusTarget[]): Focu
     const element = findTarget(container, target);
     if (element) {
       element.focus();
+      // Inside the sheet's own scroll, so a name step or new pass is never left out of view.
+      element.scrollIntoView?.({ block: 'nearest' });
       break;
     }
   }

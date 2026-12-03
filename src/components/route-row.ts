@@ -15,6 +15,8 @@ export interface RouteRowOptions {
   renderSlot: (line: SlotLine) => HTMLElement;
   /** Why the last claim on this route did not happen. Null when there is nothing to say. */
   notice: string | null;
+  /** When given, the route name is a button that selects the route (spec 7 R20). */
+  onSelect?: () => void;
 }
 function text(page: Document, tag: string, className: string, content: string): HTMLElement {
   const element = page.createElement(tag);
@@ -22,11 +24,24 @@ function text(page: Document, tag: string, className: string, content: string): 
   element.textContent = content;
   return element;
 }
-function createHead(page: Document, row: RouteRow): HTMLElement {
+function createName(page: Document, row: RouteRow, onSelect?: () => void): HTMLElement {
+  if (!onSelect) {
+    const plain = text(page, 'h3', 'route-name', row.route.name);
+    plain.tabIndex = -1;
+    return plain;
+  }
+  const heading = page.createElement('h3');
+  heading.className = 'route-name';
+  const button = text(page, 'button', 'route-select', row.route.name) as HTMLButtonElement;
+  button.type = 'button';
+  button.addEventListener('click', onSelect);
+  heading.append(button);
+  return heading;
+}
+function createHead(page: Document, row: RouteRow, onSelect?: () => void): HTMLElement {
   const head = page.createElement('div');
   head.className = 'route-head';
-  const name = text(page, 'h3', 'route-name', row.route.name);
-  name.tabIndex = -1;
+  const name = createName(page, row, onSelect);
   head.append(name);
   if (row.level) {
     head.append(createRiskBadge(page, row.level));
@@ -89,7 +104,7 @@ export function createRouteRow(
   item.className = 'route-row';
   item.dataset.routeId = row.route.id;
   item.append(
-    createHead(page, row),
+    createHead(page, row, options.onSelect),
     ...createNotes(page, row),
     ...createNotice(page, options),
     ...createSlots(page, row, options),

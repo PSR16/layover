@@ -28,6 +28,8 @@ import {
 export interface RoutesSection {
   /** Rank the routes for a night. Call again whenever the night panel redraws. */
   update: (scoring: NightScoring) => void;
+  /** Draw again with what is already loaded, for example after the selected route changed. */
+  redraw: () => void;
   stop: () => void;
 }
 function selectedNight(context: AppContext): Night {
@@ -178,6 +180,7 @@ export function mountRoutesSection(
   const unsubscribe = watchStores(drawing);
   return {
     update: (scoring) => updateNight(drawing, scoring),
+    redraw: () => draw(drawing),
     stop() {
       state.stopped = true;
       unsubscribe();
