@@ -42,7 +42,7 @@
     "happy-dom": "21.0.4",
     "husky": "9.1.7",
     "knip": "6.48.0",
-    "lint-staged": "17.6.2",
+    "lint-staged": "17.6.3",
     "prettier": "3.10.1",
     "secretlint": "14.1.0",
     "typescript": "6.0.3",
