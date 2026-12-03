@@ -6,7 +6,7 @@ Every step below was run in a browser at 390 px wide against `npm run dev`. The 
 
 - Run `npm run dev` and open `http://localhost:5173/#volunteer` on a phone or a 390 px wide window.
 - Do the reset step (end of this file) so the device starts clean.
-- Check the date. The "Heavy, with rough weather" sample level only makes routes `high` in migration season (about 15 March to 5 June and 15 August to 30 November). Outside it, the night reads `high` but the routes read `elevated`, and the "Post extra patrol" line in step 5 does not appear. If you demo in winter, skip steps 5 and 6 or show `hero-org-gaps-390px.png` instead.
+- The date does not matter. The "Heavy, with rough weather" sample level is scored as a fall night in any month, and the screen says so with the badge "Sample weather and season". The real risk rules still follow the research season dates (about 15 March to 5 June and 15 August to 30 November). Run in a 390 px browser with the clock set to 2 December 2026 and 1 July 2026, the whole script worked.
 - Weather for tonight comes live from weather.gov. If it is slow or down, the app says "Weather unavailable" and still works. Step 2 replaces it with sample weather anyway.
 
 ## Steps
@@ -23,7 +23,7 @@ Screenshot: `demo-step-1-tonight.png`.
 
 Tap **Night details**. In the **Sample migration level** menu, choose **Heavy, with rough weather**.
 
-Expect: the card changes to **HIGH risk**, with the badges "Sample data" and "Sample weather". The route cards read `elevated` or `high`.
+Expect: the card changes to **HIGH risk**, with the badges "Sample data" and "Sample weather and season". Evanston lakefront reads `high`, the other routes `elevated`.
 
 Say: "We have no live migration forecast here, so I am setting a sample level to show a bad night. It is labelled as sample data."
 
@@ -73,7 +73,7 @@ Screenshot: `demo-step-7-volunteer-extra.png`.
 
 Tap **Organization**, open **People**, tap **Load demo claims**. Do this after step 5. Loading demo claims first fills Evanston lakefront, and the extra patrol suggestion disappears because that route has no gap left.
 
-Expect: "Loaded 4 demo claims." Evanston lakefront shows 2 of 2 filled, Lakefront south shrinks to 1 more needed, and invented people appear marked "Sample data".
+Expect: "Loaded 4 demo claims." The regular Evanston lakefront slot shows 2 of 2 filled, Lakefront south shrinks to 1 more needed, and invented people appear marked "Sample data".
 
 Say: "With volunteers claiming, the gaps close. These people are invented and labelled as sample data. Everything here is stored on this device only. Sharing between devices is future work."
 
@@ -109,6 +109,6 @@ Expect: claims, posted slots, name and roster are gone, and the three sample rou
 - One device. Claims, slots, name and roster live in this browser's `localStorage`. Another phone sees none of it. Sharing across devices is future work.
 - The routes, slots, demo people and migration level are sample data. The risk rules were checked against one Chicago dataset and one site, so treat the levels as a demo of the idea.
 - Live weather can be unavailable. The app then says so and shows what it knows. Steps 2 to 7 do not depend on it.
-- "Post extra patrol" only appears when tonight is rated high for a route with a gap. See the season note at the top.
+- "Post extra patrol" only appears when tonight is rated high for a route with a gap. With the rough sample level that holds in any month. A real night outside migration season rarely reaches `high` for a route.
 - Live building data from OpenStreetMap can fail or be rate limited. The app falls back to the saved extract and says so.
 - Credits to show when asked: building data from Overture Maps Foundation (ODbL) and OpenStreetMap contributors, weather from weather.gov and Open-Meteo, collision and radar data from Van Doren et al. 2021 (CC BY 4.0). Full list in `docs/data-sources.md`.
