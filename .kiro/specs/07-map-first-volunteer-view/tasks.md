@@ -6,7 +6,8 @@ Status: DRAFT, reconciled on 2026-11-28, not started. Each task is sized for one
 
 ## Tasks
 
-- [ ] 1. Route paths, pins and selection (pure logic)
+- [x] 1. Route paths, pins and selection (pure logic)
+  - Done on branch `feat/spec7-task-01-route-paths-pins`, commits 5d2dff4, 9a79c6a, c22ee8c (log entry has details).
   - Add `path?: [number, number][]` to `Route` in `src/lib/patrol-types.ts`. Add `cleanPath` and apply it in `keepValidRoutes` in `src/lib/patrol-validate.ts` so a bad path is dropped and the route is kept.
   - Add hand-set paths to the three routes in `src/data/routes.ts`, starting within 300 m of the first place (from the building coordinates in `src/data/buildings-*.json` and the hotspots).
   - Create `src/lib/route-pins.ts` (`pinPoint`, `pinLabel`, `buildPinSpecs`, `pinBounds`) and `src/lib/route-selection.ts` (`createRouteSelection` with `select`, `reconcile`, `subscribe`). Extend `firstClaimableId` in `src/views/routes-slots.ts` with the optional preferred route argument (default behaviour unchanged).
