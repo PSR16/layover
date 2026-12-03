@@ -73,8 +73,8 @@ export default [
     rules: { 'no-console': 'off', 'no-magic-numbers': 'off' },
   },
   {
-    // The risk config is the one place where raw numbers belong (R30).
-    files: ['src/lib/risk-config.ts', 'src/config/**/*.ts'],
+    // The risk config and hand-set sample coordinates are where raw numbers belong (R30).
+    files: ['src/lib/risk-config.ts', 'src/config/**/*.ts', 'src/data/routes.ts'],
     rules: { 'no-magic-numbers': 'off' },
   },
   {

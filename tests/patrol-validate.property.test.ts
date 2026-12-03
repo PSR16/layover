@@ -79,3 +79,47 @@ describe('Feature: slots-and-volunteer-journey, Property 10: invalid records are
     ).not.toThrow();
   });
 });
+
+const looseNumber = fastCheck.oneof(fastCheck.double(), fastCheck.constant(999));
+const anyPath = fastCheck.oneof(
+  fastCheck.constant(undefined),
+  fastCheck.anything(),
+  fastCheck.array(fastCheck.tuple(looseNumber, looseNumber), { maxLength: 4 }),
+);
+
+function expectPathIsClean(path: [number, number][] | undefined): void {
+  if (path === undefined) return;
+  expect(path.length).toBeGreaterThanOrEqual(2);
+  for (const [latitude, longitude] of path) {
+    expect(Number.isFinite(latitude) && Math.abs(latitude) <= 90).toBe(true);
+    expect(Number.isFinite(longitude) && Math.abs(longitude) <= 180).toBe(true);
+  }
+}
+
+function expectRoutesSurvive(paths: unknown[]): void {
+  const inputs = paths.map((path, index) => ({
+    id: `r${index}`,
+    name: `Route ${index}`,
+    placeIds: ['p'],
+    source: 'sample',
+    path,
+  }));
+  const result = keepValidRoutes(inputs);
+  expect(result.dropped).toBe(0);
+  expect(result.routes.map((route) => route.id)).toEqual(inputs.map((input) => input.id));
+  for (const route of result.routes) expectPathIsClean(route.path);
+}
+
+describe('Property 1: bad paths never remove routes (spec 7 R5)', () => {
+  it('keeps every otherwise valid route, with its path absent or clean', () => {
+    // **Validates: Requirements 5**
+    expect(() =>
+      fastCheck.assert(
+        fastCheck.property(fastCheck.array(anyPath, { maxLength: 6 }), expectRoutesSurvive),
+        {
+          numRuns: 200,
+        },
+      ),
+    ).not.toThrow();
+  });
+});

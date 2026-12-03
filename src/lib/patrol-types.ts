@@ -17,6 +17,8 @@ export interface Route {
   placeIds: string[];
   /** A missing source counts as sample (spec 3 R33). */
   source: PatrolSource;
+  /** Hand-set line for the map, `[latitude, longitude]` points, 2 or more (spec 7 R4, R5). */
+  path?: [number, number][];
 }
 
 export interface Slot {

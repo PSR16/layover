@@ -93,3 +93,23 @@ describe('keepValid* (spec 3 R2)', () => {
     expect(result.dropped).toBe(1);
   });
 });
+
+describe('route paths (spec 7 R5)', () => {
+  const base = { id: 'r', name: 'R', placeIds: ['p'], source: 'sample' };
+  it('accepts a route with no path and keeps the same object', () => {
+    expect(validateRoute(base)).toEqual([]);
+    expect(keepValidRoutes([base]).routes[0]).toBe(base);
+  });
+  it('keeps a route with a bad path but drops the path', () => {
+    const result = keepValidRoutes([{ ...base, path: [[41, -87]] }]);
+    expect(result).toEqual({ routes: [base], dropped: 0 });
+    expect('path' in result.routes[0]).toBe(false);
+  });
+  it('keeps a good path', () => {
+    const path = [
+      [41, -87],
+      [42, -88],
+    ];
+    expect(keepValidRoutes([{ ...base, path }]).routes[0].path).toEqual(path);
+  });
+});

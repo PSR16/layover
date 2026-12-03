@@ -3,6 +3,7 @@
  * counted, never shown. Pure logic, no DOM or network.
  */
 import type { Route, Slot } from './patrol-types.ts';
+import { cleanPath } from './route-pins.ts';
 
 type Loose = Record<string, unknown>;
 
@@ -103,9 +104,18 @@ export function validateSlot(input: unknown, knownRouteIds: ReadonlySet<string>)
   ];
 }
 
+/** A route with its path cleaned: a bad path is left out and the route stays (spec 7 R5). */
+function withCleanPath(route: Route): Route {
+  if (!('path' in route)) return route;
+  const { path, ...rest } = route;
+  const clean = cleanPath(path);
+  return clean ? { ...rest, path: clean } : rest;
+}
 /** Keep the valid routes, in order, and say how many were dropped. */
 export function keepValidRoutes(inputs: unknown[]): { routes: Route[]; dropped: number } {
-  const routes = inputs.filter((input): input is Route => validateRoute(input).length === 0);
+  const routes = inputs
+    .filter((input): input is Route => validateRoute(input).length === 0)
+    .map(withCleanPath);
   return { routes, dropped: inputs.length - routes.length };
 }
 

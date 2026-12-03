@@ -5,6 +5,9 @@
  * describe an area and no group. Every route is sample data (R33). Place IDs are the Overture
  * building IDs in `src/data/buildings-*.json`; a test checks that each one still exists.
  *
+ * Each `path` is a hand-drawn straight line through the route's three building centres, in
+ * order. It is a line to look at on the map, not a walking route (spec 7 R4).
+ *
  * Choice, distances from the hotspot and rank in that night's list:
  * - Lakefront south: McCormick Place Lakeside Center (rank 2), Hyatt Regency Garage (483 m, 132),
  *   Marriott Marquis (659 m, 122). The garage and hotel are the nearest named buildings in the list that sit over 100 m tall.
@@ -25,6 +28,11 @@ export const SAMPLE_ROUTES: Route[] = [
       'd9a02ffc-21d6-4a2b-81d3-db925bae4738',
     ],
     source: 'sample',
+    path: [
+      [41.8531, -87.61226],
+      [41.85224, -87.61802],
+      [41.85367, -87.62022],
+    ],
   },
   {
     id: 'museum-campus',
@@ -35,6 +43,11 @@ export const SAMPLE_ROUTES: Route[] = [
       'be87bf47-dc03-40e2-b047-991aa5bd2668',
     ],
     source: 'sample',
+    path: [
+      [41.86231, -87.61757],
+      [41.86616, -87.62138],
+      [41.86449, -87.62368],
+    ],
   },
   {
     id: 'evanston-lakefront',
@@ -45,5 +58,10 @@ export const SAMPLE_ROUTES: Route[] = [
       '97f94b09-8c99-424f-a775-591defd481de',
     ],
     source: 'sample',
+    path: [
+      [42.05741, -87.672],
+      [42.05719, -87.6736],
+      [42.0578, -87.67397],
+    ],
   },
 ];
