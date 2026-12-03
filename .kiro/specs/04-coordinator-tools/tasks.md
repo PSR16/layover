@@ -53,7 +53,8 @@ Status: DRAFT, not started. Format: `Task N. Title`, then requirements, files, t
 
 ### Phase 5: Close-out
 
-- [ ] 12. Review and log. Mutation checks by hand: cancelled slots counted in gaps, the past not clipped, suggestion gate widened to `elevated`, cap removed, needed-below-claims check removed, time change allowed with claims, restore not clearing `cancelledAt`, demo clear removing every claim, reason split keeping night reasons. Run `npm run check`. Update `structure.md` (store files), `tech.md` if needed, the log sections, and record what spec 5 must reuse (`SlotStore`, `ClaimStore`, `computeGaps`, `suggestSurge`).
+- [x] 12. Review and log. Mutation checks by hand: cancelled slots counted in gaps, the past not clipped, suggestion gate widened to `elevated`, cap removed, needed-below-claims check removed, time change allowed with claims, restore not clearing `cancelledAt`, demo clear removing every claim, reason split keeping night reasons. Run `npm run check`. Update `structure.md` (store files), `tech.md` if needed, the log sections, and record what spec 5 must reuse (`SlotStore`, `ClaimStore`, `computeGaps`, `suggestSurge`).
+  - Done on branch `fix/spec4-task-12-closeout` (commits 98f9bd1 fix, ffe2753 docs, b80433b docs, d69f7e0 and 80ddca1 docs, plus the log commit). Added a sample fall season for the rough level; 12 closeout mutation checks all caught. See the log for notes on R4, R9, R30.
   - Requirements: all. Tests: full suite.
 
 ## Requirement coverage check
