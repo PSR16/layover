@@ -14,7 +14,8 @@ Status: DRAFT, reconciled on 2026-11-28, not started. Each task is sized for one
   - Tests: unit tests for each pin label case (open, full, claimed, none, replay, not rated), each sample path starts within 300 m of its first place, a test that no file in `src/views/`, `src/map/` or `src/components/` imports `src/data/routes.ts`. Property tests tagged with the design property number: Property 1 (bad paths never remove routes), 2 (pin point), 3 (pin label shape), 4 (one pin per eligible route), 5 (selection stays valid), 6 (one primary slot).
   - _Requirements: R4, R5, R6, R9, R12, R22, R28_
 
-- [ ] 2. Compact night bar on the volunteer view
+- [x] 2. Compact night bar on the volunteer view
+  - Done on branch `feat/spec7-task-02-compact-night-bar`, commits e53e89a, 5b1d7b3, 0dda9e7, 52dec0f (log entry has details).
   - Add `compact?: boolean` to `mountNightSection` and `renderCompactBoard` to `src/views/night-board.ts`: risk word at display size in the board font on one line with the date, the first reason, and one "Night details" control that holds the remaining reasons, conditions, night selector, sample migration level selector and the two labels. The org view keeps the full panel.
   - Pass `compact: true` from `src/views/volunteer-view.ts`. Keep credits where they are for now.
   - Update the tests that pin the old volunteer night panel (`volunteer-tabs`, `volunteer-safety`, `volunteer-styles`, `night-section`, `sample-season` as needed) and log each change. Org tests must pass unchanged.
