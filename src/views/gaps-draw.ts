@@ -31,6 +31,7 @@ import { rankCandidates } from '../lib/place-ranking.ts';
 import { isSampleRoute } from '../lib/route-rows.ts';
 import { RETRY_GAPS_NAME } from '../lib/slot-editor-copy.ts';
 import { slotWindow } from '../lib/slot-windows.ts';
+import { snapWindow } from '../lib/surge-plan.ts';
 import { focusKeyIn, restoreFocus, type OrgUi } from './org-ui.ts';
 import type { EditorHost } from './slot-editor-actions.ts';
 import { editorFor } from './slot-editor-view.ts';
@@ -80,7 +81,8 @@ function status(page: Document, content: string): HTMLElement {
 
 export function patrolWindow(context: AppContext, nightOf: string) {
   try {
-    return slotWindow(nightOf, locationOf(context.city), WINDOW_OFFSETS);
+    // Whole minutes, as posted slots are, so a gap row ends where the slot above it ends.
+    return snapWindow(slotWindow(nightOf, locationOf(context.city), WINDOW_OFFSETS));
   } catch {
     return null;
   }
