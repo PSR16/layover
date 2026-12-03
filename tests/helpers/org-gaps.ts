@@ -7,7 +7,8 @@ import {
 } from '../../src/api/slot-sources.ts';
 import { CHICAGO } from '../../src/config/city.ts';
 import { createMemoryClaimStore } from '../../src/store/local-claim-store.ts';
-import { createMemorySlotStore } from '../../src/store/local-slot-store.ts';
+import { createLocalSlotStore, createMemorySlotStore } from '../../src/store/local-slot-store.ts';
+import type { StorageLike } from '../../src/store/local-claim-store.ts';
 import { createPersonStore } from '../../src/store/person-store.ts';
 import { createRosterStore } from '../../src/store/roster-store.ts';
 import { renderOrgView } from '../../src/views/org-view.ts';
@@ -23,6 +24,8 @@ export interface Options {
   now?: Date;
   loadSlots?: (nightOf: string) => Promise<unknown>;
   sampleRoutes?: string[];
+  /** Builds a LocalSlotStore on this storage (null means blocked) instead of the memory store. */
+  slotStorage?: StorageLike | null;
 }
 
 /** An org view with memory stores. `sampleRoutes` limits which routes the sample source offers. */
@@ -32,7 +35,12 @@ export async function mountOrg(
 ) {
   const clock = { now };
   const claimStore = createMemoryClaimStore();
-  const slotStore = createMemorySlotStore({
+  const makeSlotStore =
+    'slotStorage' in options
+      ? (settings: Parameters<typeof createMemorySlotStore>[0]) =>
+          createLocalSlotStore({ ...settings, storage: options.slotStorage, eventTarget: null })
+      : createMemorySlotStore;
+  const slotStore = makeSlotStore({
     location,
     newId: () => `slot-${Math.random()}`,
     // The same count the app gives the store, so edits are checked against real claims (R18).
