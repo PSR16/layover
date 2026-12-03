@@ -9,11 +9,11 @@ layover/
   src/
     main.ts             Entry point, hash router (#volunteer, #org)
     lib/                Pure logic, no DOM or network (risk, ranking, slots, coverage, escape), shared types in types.ts
-    views/              Volunteer and Organization view rendering
-    components/         Reusable UI pieces (departures board row, boarding pass, risk badge)
+    views/              Volunteer and Organization view rendering (org: gaps-section, org-routes-section, people-section, surge-draw, people-demo; volunteer: routes-section, passes-section)
+    components/         Reusable UI pieces (departures board row, boarding pass, risk badge, gap-row, org-slot-line, slot-editor, surge-line, person-row)
     map/                Leaflet setup and layers
     api/                Overpass, weather and slot sources (fetch and source loaders)
-    store/              Browser storage: claim store and person store (localStorage with memory fallback)
+    store/              Browser storage (localStorage with memory fallback): claim store, person store, slot store (`layover.slots.v1`), roster store (`layover.roster.v1`)
     config/             City and risk overlay config (for example the Chicago lakefront overlay)
     data/               Labelled sample data (hotspots, routes.ts, sample-claims.ts, building extracts, replay nights)
     styles/             CSS (navy and amber tokens, 44px control sizes)
