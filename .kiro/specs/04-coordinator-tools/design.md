@@ -292,3 +292,15 @@ PBT applies to the pure logic (gaps, slot rules, suggestions, serialize, demo pl
 3. **Gap algorithm edge cases:** slots that straddle `now`, slots outside the window, touching slots. The property tests cover them; half-open intervals avoid double counting.
 4. **Few high nights.** Real tonight data often rates `low`, so judges may never see a suggestion. The night selector's replay nights are high-rated and show no slots (spec 3 R42), so the demo script uses the sample migration level picker under Details to set tonight to `high` (sample data, labelled). Task 7 checks that this path shows a suggestion.
 5. **Spec 3 test changes.** Tests that count "Details" buttons and the old "org view has no routes" test change. Each change is logged.
+
+## What spec 5 must reuse (written at Task 12)
+Spec 5 (sharing between devices) should replace storage and transport, not the rules. Reuse these as they are.
+- `SlotStore` (`lib/patrol-types.ts`: `list`, `create`, `update`, `cancel`, `restore`, `subscribe`) with its rules in `lib/slot-rules.ts` and the shared core `store/slot-store-core.ts`. A shared backend should implement the same interface and pass the same suite (`tests/slot-store.test.ts` runs against the memory store and `LocalSlotStore`). Edits with claims, restore, and the `adopt` call for sample slots live in the rules and the core, not the views.
+- `ClaimStore` (`list`, `claim`, `release`, `subscribe`) with capacity, overlap and ended-slot rules in `lib/claim-rules.ts`. Claims are keyed by slot and person, so a merge of two devices must keep that key and re-run the rules on read.
+- `computeGaps` and `orderGaps` (`lib/coverage-gaps.ts`): the only place gaps are computed, pure, takes `now`. Feed it merged slots and claims from any source.
+- `suggestSurge` (`lib/surge-suggestions.ts`) and `surge-plan.ts` (window snapped to whole minutes so a posted slot stops the suggestion). Keep the gate: tonight only, night level `high`, route level `high`, cap from config.
+- Roster and person records (`store/roster-store.ts`, `store/person-store.ts`, `lib/people-list.ts`): the Trained flag is per person ID. A shared version needs one owner for that flag.
+- Demo seed (`lib/demo-seed.ts`): demo IDs start with `demo-`, sample IDs with `sample-`. Keep both prefixes out of anything shared, or label them, so invented people never reach another device as real volunteers.
+- Storage keys: `layover.claims.v1`, `layover.slots.v1`, `layover.person.v1`, `layover.roster.v1`. A new format needs a new key version and a read that drops damaged records, as the current serializers do.
+- Sample night season: `scoringNight` (`lib/night-model.ts`) scores the "Heavy, with rough weather" sample level as a fall night. Any shared view of tonight must apply it the same way, or two devices will disagree on the level.
+- Still single-device: no pack, file or network exchange exists, and `ClaimStore.claim` on a second device cannot see the first device's claims.
