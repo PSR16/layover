@@ -61,7 +61,7 @@ describe('details control', () => {
     expect(
       container.querySelectorAll('.board > .badge, .board-title ~ .board-badges .badge'),
     ).toHaveLength(2);
-    expect(container.querySelector('details > summary').textContent).toBe('Details');
+    expect(container.querySelector('details > summary').textContent).toBe('Night details');
     expect(container.querySelectorAll('details .badge').length).toBeGreaterThan(0);
   });
   it('stays open while the sample migration level changes', async () => {

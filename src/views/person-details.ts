@@ -8,7 +8,7 @@
 import type { PersonStore } from '../store/person-store.ts';
 import {
   CLAIMS_DEVICE_ONLY,
-  DETAILS_LABEL,
+  PERSON_DETAILS_LABEL,
   DETAILS_SAVED,
   NAME_FIELD_LABEL,
   SAVE_DETAILS_BUTTON,
@@ -58,7 +58,7 @@ function assemble(page: Document, parts: Parts): HTMLElement {
   const details = page.createElement('details');
   details.className = 'person-details';
   const summary = page.createElement('summary');
-  summary.textContent = DETAILS_LABEL;
+  summary.textContent = PERSON_DETAILS_LABEL;
   details.append(summary, parts.form);
   return details;
 }

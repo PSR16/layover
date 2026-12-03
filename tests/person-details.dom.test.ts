@@ -43,7 +43,7 @@ describe('Details', () => {
     mountPersonDetails(detailsBox(), store);
     const details = detailsBox().querySelector('details') as HTMLDetailsElement;
     expect(details.open).toBe(false);
-    expect(details.querySelector('summary')!.textContent).toBe('Details');
+    expect(details.querySelector('summary')!.textContent).toBe('Your details');
     expect(detailsBox().querySelector(`label[for="${field().id}"]`)!.textContent).toBe('Your name');
     expect(detailsBox().querySelector('.device-note')!.textContent).toBe(
       'Claims are saved on this device only.',
