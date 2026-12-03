@@ -11,6 +11,7 @@ import { sampleClaimsFor } from '../src/data/sample-claims.ts';
 import { effectiveSource } from '../src/lib/data-source.ts';
 import { validateSlot } from '../src/lib/patrol-validate.ts';
 import { slotWindow } from '../src/lib/slot-windows.ts';
+import { snapWindow } from '../src/lib/surge-plan.ts';
 import { CHICAGO } from '../src/config/city.ts';
 
 // 10:00 in Chicago on 2026-10-20, so tonight is the night of 2026-10-20.
@@ -51,12 +52,11 @@ describe('sample slot source (spec 3 R5, R8, R42)', () => {
       expect((await source.load(night)).slots).toEqual([]);
     }
   });
-  it('puts the window around sunrise of the morning after the night', async () => {
+  it('puts the window around sunrise, in whole minutes so a suggestion matches it', async () => {
     const { slots } = await source.load('2026-10-20');
-    const expected = slotWindow('2026-10-20', CHICAGO.center, {
-      minutesBefore: 90,
-      minutesAfter: 30,
-    });
+    const expected = snapWindow(
+      slotWindow('2026-10-20', CHICAGO.center, { minutesBefore: 90, minutesAfter: 30 }),
+    );
     for (const slot of slots) {
       expect(slot.startsAt).toBe(expected.startsAt);
       expect(slot.endsAt).toBe(expected.endsAt);

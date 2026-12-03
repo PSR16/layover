@@ -9,6 +9,7 @@ import { NIGHTS_OFFERED, SAMPLE_NEEDED_DEFAULT, WINDOW_OFFSETS } from '../config
 import { SAMPLE_ROUTES } from '../data/routes.ts';
 import { mergeSlotLists } from '../lib/slot-merge.ts';
 import { keepValidRoutes, keepValidSlots } from '../lib/patrol-validate.ts';
+import { snapWindow } from '../lib/surge-plan.ts';
 import { slotWindow } from '../lib/slot-windows.ts';
 import { localDate, nightOfTonight } from '../lib/tonight.ts';
 import type { Route, Slot, SlotSource, SlotStore } from '../lib/patrol-types.ts';
@@ -18,7 +19,8 @@ const MILLISECONDS_PER_DAY = 86_400_000;
 const ISO_DATE_LENGTH = 10;
 /** People wanted on tonight's slots that show a partly filled and a full slot (R8, assumption). */
 const TONIGHT_NEEDED: Record<string, number> = { 'lakefront-south': 3, 'museum-campus': 1 };
-const SURGE_ROUTE_ID = 'evanston-lakefront';
+/** The sample extra patrol sits on an elevated route, so the high-night suggestion for Evanston stays open. */
+const SURGE_ROUTE_ID = 'lakefront-south';
 const SURGE_NEEDED = 2;
 
 function addDays(isoDate: string, days: number): string {
@@ -91,7 +93,11 @@ export function createSampleSlotSource(
       }
       try {
         return {
-          slots: slotsForNight(nightOf, tonight, slotWindow(nightOf, location, WINDOW_OFFSETS)),
+          slots: slotsForNight(
+            nightOf,
+            tonight,
+            snapWindow(slotWindow(nightOf, location, WINDOW_OFFSETS)),
+          ),
           savedOn,
         };
       } catch (error) {
