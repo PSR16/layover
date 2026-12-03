@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { splitReasons } from '../src/lib/reason-split.ts';
+import { splitReasons, withoutRepeatedReasons } from '../src/lib/reason-split.ts';
 describe('splitReasons', () => {
   it('drops route reasons the night panel already states', () => {
     const result = splitReasons(
@@ -22,5 +22,15 @@ describe('splitReasons', () => {
     const route = ['a', 'b'];
     splitReasons(night, route);
     expect([night, route]).toEqual([['a'], ['a', 'b']]);
+  });
+});
+
+describe('withoutRepeatedReasons', () => {
+  it('writes each reason once, on the first route that has it', () => {
+    expect(withoutRepeatedReasons([['glass', 'trees'], ['glass'], ['glass', 'stadium']])).toEqual([
+      ['glass', 'trees'],
+      [],
+      ['stadium'],
+    ]);
   });
 });

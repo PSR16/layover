@@ -18,6 +18,18 @@ export function placeSpecificReasons(
   const night = new Set(nightReasons);
   return [...new Set(routeReasons)].filter((reason) => !night.has(reason));
 }
+/**
+ * Reasons for a list of routes where each reason is written once: a later route drops a sentence
+ * an earlier route already shows. Used on the org board so "Large areas of lit glass." is not repeated.
+ */
+export function withoutRepeatedReasons(lists: readonly (readonly string[])[]): string[][] {
+  const seen = new Set<string>();
+  return lists.map((reasons) => {
+    const fresh = reasons.filter((reason) => !seen.has(reason));
+    for (const reason of fresh) seen.add(reason);
+    return fresh;
+  });
+}
 export function splitReasons(
   nightReasons: readonly string[],
   routeReasons: readonly string[],

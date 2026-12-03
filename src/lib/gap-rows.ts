@@ -52,10 +52,14 @@ export function buildGapRows(input: GapRowsInput): GapRowModel[] {
   const entries = routeEntries(routes, input.ranked);
   const byId = new Map(entries.map((entry) => [entry.route.id, entry]));
   const gaps = computeGaps({ ...input, routes }).filter(isWorthShowing);
+  const surgeIds = new Set(
+    input.slots.filter((slot) => slot.kind === 'surge').map((slot) => slot.id),
+  );
   return orderGaps(gaps, entries).map((gap) => ({
     key: gapKey(gap),
     gap,
-    routeName: byId.get(gap.routeId)?.route.name ?? gap.routeId,
+    // A route can have a short regular slot and a short extra patrol at once, so say which row is which.
+    routeName: `${byId.get(gap.routeId)?.route.name ?? gap.routeId}${gap.slotId && surgeIds.has(gap.slotId) ? ', extra patrol' : ''}`,
     level: byId.get(gap.routeId)?.level ?? null,
     windowText: gapWindowText(gap, timeZone),
     sentence: gapSentence(gap),

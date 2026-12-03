@@ -8,7 +8,8 @@ import { SAMPLE_PEOPLE } from '../data/sample-claims.ts';
 import type { AppContext } from '../context.ts';
 import { createPersonRow, type PersonRowModel } from '../components/person-row.ts';
 import { locationOf } from '../lib/city-config.ts';
-import { CLEAR_DEMO_BUTTON, LOAD_DEMO_BUTTON } from '../lib/patrol-copy.ts';
+import { createBadge } from '../components/badge.ts';
+import { CLEAR_DEMO_BUTTON, LOAD_DEMO_BUTTON, SAMPLE_LABEL } from '../lib/patrol-copy.ts';
 import {
   DEMO_CLEARED_TEXT,
   DEMO_NOTE,
@@ -91,13 +92,18 @@ function createDemoButton(view: View, demoLoaded: boolean): HTMLButtonElement {
   button.addEventListener('click', view.runDemo);
   return button;
 }
+/** When everyone listed is sample data the heading says so once; a mixed list labels each sample person. */
+function allSample(rows: readonly PersonRow[]): boolean {
+  return rows.length > 0 && rows.every((row) => row.sample);
+}
 function drawList(view: View, loaded: Loaded): HTMLElement {
   const rows = peopleOf(loaded, view.context);
+  const labelledOnce = allSample(rows);
   if (rows.length === 0) return line(view.page, 'p', 'board-status', PEOPLE_NONE);
   const list = view.page.createElement('ul');
   list.className = 'people-list';
   for (const row of rows) {
-    const model = modelOf(row, loaded, view.context);
+    const model = { ...modelOf(row, loaded, view.context), sample: row.sample && !labelledOnce };
     list.append(
       createPersonRow(view.page, model, (trained) =>
         changeTrained(view.context, row.personId, trained),
@@ -122,7 +128,13 @@ function drawDemo(view: View, loaded: Loaded): HTMLElement[] {
 function draw(view: View): void {
   const { page, loaded } = view;
   const keep = (page.activeElement as HTMLElement | null)?.dataset?.focusKey;
-  const parts: HTMLElement[] = [line(page, 'h2', 'board-title', PEOPLE_HEADING)];
+  const header = page.createElement('div');
+  header.className = 'routes-header';
+  header.append(line(page, 'h2', 'board-title', PEOPLE_HEADING));
+  if (loaded && allSample(peopleOf(loaded, view.context))) {
+    header.append(createBadge(page, { text: SAMPLE_LABEL, tone: 'sample' }));
+  }
+  const parts: HTMLElement[] = [header];
   if (view.failed) parts.push(line(page, 'p', 'board-status', PEOPLE_FAILED));
   if (loaded) parts.push(drawList(view, loaded), ...drawDemo(view, loaded));
   view.body.replaceChildren(...parts);

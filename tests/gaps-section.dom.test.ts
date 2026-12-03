@@ -35,6 +35,16 @@ describe('org view layout (R1, R3)', () => {
     const order = [...container.children].map((node) => node.className || node.tagName);
     expect(order.indexOf('demo-line')).toBe(1);
   });
+  it('folds People and Places under their headings and leaves the gaps open', async () => {
+    await mount();
+    const folds = [...container.querySelectorAll<HTMLDetailsElement>('details.fold')];
+    expect(folds.map((fold) => fold.querySelector('summary')?.textContent)).toEqual([
+      'People',
+      'Places to check first',
+    ]);
+    expect(folds.every((fold) => !fold.open)).toBe(true);
+    expect(container.querySelector('[aria-label="Coverage gaps"] details')).toBeNull();
+  });
   it('has at most one amber primary button in the whole view', async () => {
     await mount({ sampleRoutes: ['museum-campus'] });
     expect(container.querySelectorAll('button.primary').length).toBeLessThanOrEqual(1);

@@ -47,10 +47,27 @@ describe('the People list (R24)', () => {
     await tap(demoButton());
     const rows = personRows();
     expect(rows.length).toBeGreaterThan(0);
+    // Everyone listed is sample data, so the heading says so once and the rows stay clean.
+    const labels = container.querySelectorAll('[aria-label="People"] [data-tone="sample"]');
+    expect([...labels].map((label) => label.textContent)).toEqual(['Sample data']);
+    expect(labels[0].closest('.routes-header')).not.toBeNull();
     for (const row of rows) {
-      expect(row.querySelector('[data-tone="sample"]')?.textContent).toBe('Sample data');
       expect(row.querySelectorAll('.person-slot').length).toBeGreaterThan(0);
     }
+  });
+  it('labels each sample person when a real person is listed too', async () => {
+    const { context, claimStore } = await mount();
+    const personStore = context.personStore as NonNullable<typeof context.personStore>;
+    personStore.save('Sam', false);
+    await claimStore.claim((await slotsOf())[0], personStore.get() as never, EVENING);
+    await settle();
+    await tap(demoButton());
+    const sampleRows = personRows().filter((row) => row.querySelector('[data-tone="sample"]'));
+    expect(sampleRows.length).toBeGreaterThan(0);
+    expect(
+      container.querySelector('[aria-label="People"] .routes-header [data-tone="sample"]'),
+    ).toBeNull();
+    expect(personRows().some((row) => row.textContent?.includes('Sam'))).toBe(true);
   });
   it('sits after the routes and before the places', async () => {
     await mount();
@@ -102,9 +119,8 @@ describe('demo claims (R25)', () => {
     expect(sentences().join('|')).not.toBe(before);
     expect(demoButton()?.textContent).toBe('Clear demo claims');
     expect(context.rosterStore?.list().length).toBe(5);
-    const demoRows = personRows().filter((row) => row.querySelector('input'));
-    expect(demoRows.length).toBeGreaterThan(0);
-    for (const row of demoRows) expect(row.querySelector('[data-tone="sample"]')).not.toBeNull();
+    expect(personRows().filter((row) => row.querySelector('input')).length).toBeGreaterThan(0);
+    expect(container.querySelector('.routes-header [data-tone="sample"]')).not.toBeNull();
   });
   it('loading twice leaves the same claims as loading once', async () => {
     const pairs = async (store: { list: (night: string) => Promise<never[]> }) =>

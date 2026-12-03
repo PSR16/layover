@@ -27,10 +27,12 @@ import {
 import type { Claim } from '../lib/patrol-types.ts';
 import type { PlaceCandidate } from '../lib/place-builder.ts';
 import { rankCandidates } from '../lib/place-ranking.ts';
+import { withoutRepeatedReasons } from '../lib/reason-split.ts';
 import { isSampleRoute } from '../lib/route-rows.ts';
 import { NO_SLOTS_TONIGHT, RETRY_ROUTES_NAME } from '../lib/slot-editor-copy.ts';
 import { instantToClock } from '../lib/slot-clock.ts';
 import { slotWindow } from '../lib/slot-windows.ts';
+import { snapWindow } from '../lib/surge-plan.ts';
 import { restoreLine, type EditorHost } from './slot-editor-actions.ts';
 import { editorFor } from './slot-editor-view.ts';
 import { focusKeyIn, restoreFocus, type OrgUi } from './org-ui.ts';
@@ -75,7 +77,7 @@ function nowOf(context: AppContext): Date {
 /** The patrol window of the night, or null when the sun does not rise. */
 function windowOf(context: AppContext, nightOf: string) {
   try {
-    return slotWindow(nightOf, locationOf(context.city), WINDOW_OFFSETS);
+    return snapWindow(slotWindow(nightOf, locationOf(context.city), WINDOW_OFFSETS));
   } catch {
     return null;
   }
@@ -192,9 +194,11 @@ function createList(drawing: RoutesDrawing, rows: OrgRouteRow[]): HTMLElement {
   const canAdd = canAddNow(drawing);
   const list = page.createElement('ul');
   list.className = 'route-list org-routes';
-  for (const entry of rows) {
+  const reasons = withoutRepeatedReasons(rows.map((entry) => entry.row.reasons));
+  for (const [index, entry] of rows.entries()) {
+    const shown = { ...entry, row: { ...entry.row, reasons: reasons[index] } };
     list.append(
-      createOrgRouteRow(page, entry, {
+      createOrgRouteRow(page, shown, {
         slotNodes: slotNodes(drawing, entry),
         editor: editorFor(page, host, `route:${entry.row.route.id}`),
         canAdd,

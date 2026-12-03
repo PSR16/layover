@@ -15,6 +15,23 @@ function makeSection(page: Document, label: string): HTMLElement {
   section.setAttribute('aria-label', label);
   return section;
 }
+/** A section whose body folds under its heading. The summary is the heading for sighted users. */
+function makeFold(
+  page: Document,
+  label: string,
+  title: string,
+): { section: HTMLElement; body: HTMLElement } {
+  const section = makeSection(page, label);
+  const fold = page.createElement('details');
+  fold.className = 'fold';
+  const summary = page.createElement('summary');
+  summary.textContent = title;
+  const body = page.createElement('div');
+  body.className = 'fold-body';
+  fold.append(summary, body);
+  section.append(fold);
+  return { section, body };
+}
 function makeDemoLine(page: Document): HTMLElement {
   const line = page.createElement('p');
   line.className = 'demo-line';
@@ -27,12 +44,19 @@ export function renderOrgView(container: HTMLElement, context: AppContext): () =
   const night = makeSection(page, 'Tonight');
   const gaps = makeSection(page, 'Coverage gaps');
   const routes = makeSection(page, 'Routes');
-  const people = makeSection(page, 'People');
-  const places = makeSection(page, 'Places');
-  container.replaceChildren(night, makeDemoLine(page), gaps, routes, people, places);
+  const people = makeFold(page, 'People', 'People');
+  const places = makeFold(page, 'Places', 'Places to check first');
+  container.replaceChildren(
+    night,
+    makeDemoLine(page),
+    gaps,
+    routes,
+    people.section,
+    places.section,
+  );
   const orgUi = createOrgUi(container);
-  const peopleList = mountPeopleSection(people, context);
-  const list = mountPlacesSection(places, context);
+  const peopleList = mountPeopleSection(people.body, context);
+  const list = mountPlacesSection(places.body, context);
   const gapList = mountGapsSection(gaps, context, orgUi);
   const routeList = mountOrgRoutesSection(routes, context, orgUi);
   const stopNight = mountNightSection(night, {

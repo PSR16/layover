@@ -62,4 +62,11 @@ describe('buildGapRows', () => {
     const rows = buildGapRows({ ...base, routes: [routes[0]], slots, claims: [] });
     expect(rows.map((row) => row.sentence)).toEqual(['No volunteer']);
   });
+  it('says which of two short rows on one route is the extra patrol', () => {
+    const regular = gapSlot('s1', 'a', [0, 120], { needed: 2 });
+    const surge = gapSlot('s2', 'a', [0, 120], { needed: 2, kind: 'surge' });
+    const claims = [gapClaim('s1', 'p1'), gapClaim('s2', 'p1')];
+    const rows = buildGapRows({ ...base, routes: [routes[0]], slots: [regular, surge], claims });
+    expect(rows.map((row) => row.routeName).sort()).toEqual(['Route a', 'Route a, extra patrol']);
+  });
 });
