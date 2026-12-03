@@ -431,6 +431,7 @@ How to use this file:
 - Update: Added a labelled, reversible "Load demo claims" action, a polish task with hero screenshots and `docs/demo-script.md`. Kept coverage gaps first in the org view, slot create/edit/cancel/restore, extra-patrol suggestions only tonight on `high` (max 3), people list with Trained, the night-wide reason split and the Details naming fix (spec 3 follow-ups A and B).
 - Update: Open risk noted in design: tonight is often rated low, so Task 7 first checks that the sample migration level can set tonight to `high` for the demo. No code was changed.
 
+
 ### 2026-11-28 · Spec 4 · Task 1 / slot types, slot rules and saved-slot format
 - Surface: IDE. Branch `feat/spec4-task-01-slot-rules`, cut from `main`.
 - What Kiro did: `patrol-types.ts` gained `cancelledAt`, `updatedAt`, `SlotOrigin` (`coordinator`), `ClaimResult` `cancelled`, `SlotState` `cancelled`, `SlotDraft`, `SlotChange`, `SlotChangeResult`, `SlotStore`, `CoordinatorLimits`. `applyClaim` refuses a cancelled slot first, `slotState` returns `cancelled`, `validateSlot` accepts the new source and optional instants. New `config/coordinator.ts`, `lib/slot-clock.ts` (clock text to instant, earlier instant at a clock change), `lib/slot-rules.ts` (`validateNewSlot`, `applyEdit`, `applyCancel`, `applyRestore`), `lib/slot-serialize.ts`. `patrol-copy.ts` has every new sentence, in the scanned copy list.
@@ -442,6 +443,17 @@ How to use this file:
 - Update: Not done on purpose: an edit that moves a window onto an existing slot is not checked for a duplicate (design lists the duplicate check for new slots only). A skipped local time at a clock change maps to the earlier of its two readings; Chicago dawn windows never fall there.
 - Update: Pre-commit test runs failed three times with 5 second timeouts in DOM tests and no code change. Cause: leftover vitest worker processes from the mutation runs were still using the CPU. After killing them the same commit passed. Not a code problem; no hook was bypassed.
 - Commits: 174bace, 7c3e55d, 5f393e9, e961766, 910965b
+
+### 2026-11-28 · Spec 7 requirements and design (map-first volunteer view, route sources)
+- Surface: IDE. Branch `docs/spec7-map-first-volunteer`, cut from `main` in a worktree (`.worktrees/spec7`) because the main checkout had uncommitted spec 4 work.
+- What Kiro did: I asked whether the volunteer side should be a map with routes and a pull-up list like Flashfood or Airbnb, and then how to keep it decoupled from route setup so it is "data API driven". Kiro said yes and proposed a `RouteSource` interface (same seam as `BuildingSource` and `SlotSource`). After "sure", it wrote requirements R1 to R30 and a design with pins, a card, a three-height sheet and the fallback states.
+- Files: .kiro/specs/07-map-first-volunteer-view/requirements.md, design.md
+- Requirements / evidence: spec 7 R1 to R30; builds on spec 3 R29 to R38, R42, R47 and spec 2 R26
+- Tests: none (docs only)
+- Update: Kiro first checked the repo and found spec 3 already holds sample routes and a `SlotSource`, and that spec 3 listed "routes drawn on the map" as out of scope, so this is a new spec 7 (spec 5 is shared claims, spec 6 building history), not a rewrite of spec 3. Routes today are `placeIds` only, so the draft adds an optional `path` and derives one from place centres when missing.
+- Update: Open questions: "Near me" sort, clustering above 15 routes, whether spec 4 reuses the map, and a hosted tile style. No tasks.md yet.
+- Update: My decisions: "1 yes 2 yes 3 osm fine". Added R31 and R32 (Near me, asked only on tap, never stored or sent), R33 (components take an action area so spec 4's org view can reuse them), kept public OpenStreetMap tiles with a dark filter. Requirements are now R1 to R33. Wrote tasks.md (10 tasks in 5 phases). Commits: 4efb6e3 (requirements and design), 9f44edb (decisions and tasks).
+
 
 ## 1. Surfaces (IDE, CLI, Web, Crew)
 | Task | Surface | Time taken | What worked | What didn't |
