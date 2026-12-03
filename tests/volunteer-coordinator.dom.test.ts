@@ -33,9 +33,9 @@ describe('night-wide reasons appear once (R26)', () => {
     mounted.context.store.set({ sampleLevel: 'heavy' });
     await settle();
     await settle();
-    const nightReasons = [...volunteer.querySelectorAll('.board > .board-reasons li')].map(
-      (node) => node.textContent,
-    );
+    const nightReasons = [
+      ...volunteer.querySelectorAll('.night-reason, .night-details-body .board-reasons li'),
+    ].map((node) => node.textContent);
     expect(nightReasons.length).toBeGreaterThan(0);
     for (const view of [volunteer, org]) {
       const rowReasons = [...view.querySelectorAll('.route-row .board-reasons li')].map(

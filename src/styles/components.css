@@ -170,6 +170,36 @@
   color: var(--color-text);
 }
 
+/* Compact night bar (volunteer view): one line for the answer, one for the first reason. */
+.night-bar {
+  padding-bottom: var(--space-1);
+}
+.night-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+}
+.night-head .risk-word {
+  margin-right: 0;
+}
+.night-date {
+  color: var(--color-text-muted);
+}
+.night-reason {
+  margin: var(--space-1) 0 0;
+  max-width: 40rem;
+}
+.night-details {
+  margin-top: var(--space-2);
+}
+.night-details-body > * + * {
+  margin-top: var(--space-3);
+}
+.night-details .board-badges {
+  margin-top: var(--space-3);
+}
 /* App frame: header, navigation links and page padding */
 .app-header,
 .app-main {

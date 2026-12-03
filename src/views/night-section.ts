@@ -14,13 +14,15 @@ import { withSampleWeather } from '../lib/sample-weather.ts';
 import { locationOf } from '../lib/city-config.ts';
 import { createCredits } from '../components/credits.ts';
 import { TONIGHT_ID } from '../selection.ts';
-import { renderNightBoard } from './night-board.ts';
+import { fillCompactBody, renderCompactBoard, renderNightBoard } from './night-board.ts';
 import { createDetails, type DetailsSlots } from './night-details.ts';
 import { createNightSelector, createSampleLevelSelector } from './night-selector.ts';
 import { createBadge } from '../components/badge.ts';
 
 export type SectionOptions = AppContext & {
   idPrefix?: string;
+  /** The compact night bar (volunteer view). The org view keeps the full panel. */
+  compact?: boolean;
   /** Called each time the board is drawn, with what the place list needs to score buildings. */
   onScoring?: (scoring: NightScoring) => void;
 };
@@ -57,11 +59,15 @@ function loadFor({
   return request.then((weatherResult) => ({ nightId: state.nightId, record, weatherResult }));
 }
 
-function createSlots(page: Document, container: HTMLElement): Slots {
+function createSlots(page: Document, container: HTMLElement, compact: boolean): Slots {
   const [board, selector, credits] = ['div', 'div', 'div'].map((tag) =>
     page.createElement(tag),
   ) as [HTMLElement, HTMLElement, HTMLElement];
-  const details = createDetails(page);
+  const details = createDetails(page, compact);
+  if (compact) {
+    container.replaceChildren(board, details.root, credits);
+    return { board, selector: details.selector, details, credits };
+  }
   container.replaceChildren(board, selector, details.root, credits);
   return { board, selector, details, credits };
 }
@@ -78,11 +84,18 @@ function drawBoard({ page, slots, options, loaded, state }: DrawArguments & { lo
     : withSampleWeather(loaded.weatherResult, state.sampleLevel);
   const { city, datasetAttribution } = options;
   const model = buildNightModel({ record, weatherResult, sampleLevel: state.sampleLevel, city });
-  renderNightBoard(slots.board, model);
+  const compact = options.compact === true;
+  if (compact) {
+    renderCompactBoard(slots.board, model);
+    fillCompactBody(slots.details.body, model);
+  } else {
+    renderNightBoard(slots.board, model);
+  }
   options.onScoring?.(
     nightScoring({ record, weatherResult, sampleLevel: state.sampleLevel, city }),
   );
-  slots.details.badges.replaceChildren(...model.details.map((badge) => createBadge(page, badge)));
+  const labels = compact ? [...model.badges, ...model.details] : model.details;
+  slots.details.badges.replaceChildren(...labels.map((badge) => createBadge(page, badge)));
   const credits = buildCredits({
     datasetAttribution: model.usesDataset ? datasetAttribution : undefined,
   });
@@ -105,7 +118,7 @@ function drawSelector({ page, slots, options, state }: DrawArguments) {
  */
 export function mountNightSection(container: HTMLElement, options: SectionOptions): () => void {
   const page = container.ownerDocument;
-  const slots = createSlots(page, container);
+  const slots = createSlots(page, container, options.compact === true);
   let requestNumber = 0;
   let loaded: Loaded | null = null;
 
@@ -118,6 +131,8 @@ export function mountNightSection(container: HTMLElement, options: SectionOption
     }
     drawSelector({ page, slots, options, state });
     slots.board.replaceChildren(statusLine(page, 'Loading weather...'));
+    slots.details.body.replaceChildren();
+    if (options.compact) slots.details.badges.replaceChildren();
     slots.credits.replaceChildren();
     const result = await loadFor({ state, ...options });
     if (mine === requestNumber) {

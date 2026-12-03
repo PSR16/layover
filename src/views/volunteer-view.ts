@@ -26,6 +26,7 @@ export function renderVolunteerView(container: HTMLElement, context: AppContext)
   const stopNight = mountNightSection(night, {
     ...context,
     idPrefix: 'volunteer',
+    compact: true,
     onScoring: section.update,
   });
   return () => {

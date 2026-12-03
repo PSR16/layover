@@ -68,3 +68,43 @@ export function renderNightBoard(container: HTMLElement, model: NightModel): voi
     container.append(missingNote(page, model.missing));
   }
 }
+
+function barHead(page: Document, model: NightModel) {
+  const head = page.createElement('p');
+  head.className = 'night-head';
+  const word = page.createElement('span');
+  word.className = `risk-word risk-${model.level}`;
+  word.textContent = riskWord(model.level);
+  const date = page.createElement('span');
+  date.className = 'night-date';
+  date.textContent = `risk, ${model.title}`;
+  head.append(word, ' ', date);
+  return head;
+}
+/**
+ * The compact night bar (spec 7 R34): the risk word on one line with the date, then the first
+ * reason. Everything else goes into the Night details control (see fillCompactBody).
+ */
+export function renderCompactBoard(container: HTMLElement, model: NightModel): void {
+  const page = container.ownerDocument;
+  const bar = page.createElement('div');
+  bar.className = 'night-bar';
+  bar.append(barHead(page, model));
+  if (model.reasons.length > 0) {
+    const reason = page.createElement('p');
+    reason.className = 'night-reason';
+    reason.textContent = model.reasons[0];
+    bar.append(reason);
+  }
+  container.replaceChildren(bar);
+}
+/** The rest of the night for the Night details control: other reasons, conditions, missing inputs. */
+export function fillCompactBody(body: HTMLElement, model: NightModel): void {
+  const page = body.ownerDocument;
+  const rest = model.reasons.slice(1);
+  body.replaceChildren(
+    ...(rest.length > 0 ? [reasonList(page, rest)] : []),
+    conditionList(page, model.rows),
+    ...(model.missing.length > 0 ? [missingNote(page, model.missing)] : []),
+  );
+}
