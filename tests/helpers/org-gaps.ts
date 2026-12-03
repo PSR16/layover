@@ -22,6 +22,8 @@ export const person = { id: 'p1', displayName: 'Sam', trained: false };
 
 export interface Options {
   now?: Date;
+  /** The night date the fake forecast reports (default 2026-11-26). */
+  weatherNight?: string;
   loadSlots?: (nightOf: string) => Promise<unknown>;
   sampleRoutes?: string[];
   /** Builds a LocalSlotStore on this storage (null means blocked) instead of the memory store. */
@@ -34,6 +36,14 @@ export async function mountOrg(
   { now = EVENING, ...options }: Options = {},
 ) {
   const clock = { now };
+  const loaders = fakeLoaders();
+  if (options.weatherNight) {
+    const forecast = loaders.loadTonightWeather;
+    loaders.loadTonightWeather = async () => ({
+      ...(await forecast()),
+      night: options.weatherNight,
+    });
+  }
   const claimStore = createMemoryClaimStore();
   const makeSlotStore =
     'slotStorage' in options
@@ -61,7 +71,7 @@ export async function mountOrg(
   const sources = [createCoordinatorSlotSource(slotStore, () => clock.now, CHICAGO), limited];
   const context = createAppContext({
     now: () => clock.now,
-    loaders: fakeLoaders(),
+    loaders,
     loadBuildings: async () => ({ buildings: realBuildings(), loaded: [], failed: [] }),
     claimStore,
     personStore: createPersonStore({ storage: null, eventTarget: null }),

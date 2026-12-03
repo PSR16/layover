@@ -37,7 +37,7 @@ describe('night selector (R4)', () => {
     expect(container.querySelector('.details #test-level')).not.toBeNull();
     const options = [...container.querySelectorAll('#test-select option')];
     expect(options).toHaveLength(19);
-    expect(options[0].textContent).toBe('Tonight (live weather)');
+    expect(options[0].textContent).toBe('Tonight');
     expect(options[0].value).toBe('tonight');
   });
 

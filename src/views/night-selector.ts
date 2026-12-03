@@ -54,7 +54,7 @@ export function createNightSelector(
   { records, state, tonightId, onChange, idPrefix = 'night' }: SelectorOptions,
 ): HTMLElement {
   const field = labelledSelect(page, { id: `${idPrefix}-select`, label: 'Change night' });
-  addOption(page, field.select, tonightId, 'Tonight (live weather)');
+  addOption(page, field.select, tonightId, 'Tonight');
   for (const record of records) {
     addOption(page, field.select, record.id, replayOptionText(record));
   }

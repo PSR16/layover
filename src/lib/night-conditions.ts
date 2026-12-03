@@ -4,7 +4,12 @@
  * them, so the list and the panel never disagree. Pure logic, no DOM or network.
  */
 import { assessNight } from './risk.ts';
-import { overridesFor, sampleMigration, DEFAULT_SAMPLE_LEVEL } from './night-model.ts';
+import {
+  overridesFor,
+  sampleMigration,
+  scoringNight,
+  DEFAULT_SAMPLE_LEVEL,
+} from './night-model.ts';
 import type { City, Conditions, ReplayNight, RiskConfigOverrides, WeatherResult } from './types.ts';
 export interface NightScoring {
   conditions: Conditions;
@@ -25,7 +30,11 @@ export function nightScoring({
   const night = record ? record.night : (weatherResult.night ?? '');
   const migration = record ? record.migration : sampleMigration(sampleLevel);
   return {
-    conditions: { night, migration, weather: weatherResult.weather },
+    conditions: {
+      night: scoringNight(night, sampleLevel, record !== null),
+      migration,
+      weather: weatherResult.weather,
+    },
     overrides: overridesFor(city, weatherResult),
   };
 }

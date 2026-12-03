@@ -64,6 +64,26 @@ export const SAMPLE_LEVELS: Record<
 };
 export const DEFAULT_SAMPLE_LEVEL = 'moderate';
 
+/** The sample fall night the rough level is scored on, so the demo works in any month. */
+const SAMPLE_FALL_MONTH_DAY = '10-15';
+
+/**
+ * The date the engine reads its season from. The rough sample level is scored as a fall night
+ * whatever the calendar says, so a demo outside migration season still shows a `high` route. The
+ * date shown to people stays the real one, the labels say "Sample weather and season", and replay
+ * nights and the other levels keep their own date. The research season windows are untouched.
+ */
+export function scoringNight(night: string, sampleLevel: string, isReplay: boolean): string {
+  const usesSampleSeason =
+    !isReplay &&
+    Object.hasOwn(SAMPLE_LEVELS, sampleLevel) &&
+    SAMPLE_LEVELS[sampleLevel].roughWeather === true;
+  if (!usesSampleSeason) {
+    return night;
+  }
+  return night.replace(/^(\d{4})-\d{2}-\d{2}$/, `$1-${SAMPLE_FALL_MONTH_DAY}`);
+}
+
 const MISSING_WORDS: Record<string, string> = {
   migration: 'migration',
   wind: 'wind',
@@ -216,7 +236,11 @@ export function buildNightModel({
   const night = record ? record.night : (weatherResult.night ?? '');
   const migration = record ? record.migration : sampleMigration(sampleLevel);
   const weather = weatherResult.weather;
-  const risk = assessNight({ night, migration, weather }, overridesFor(city, weatherResult));
+  const scored = scoringNight(night, sampleLevel, record !== null);
+  const risk = assessNight(
+    { night: scored, migration, weather },
+    overridesFor(city, weatherResult),
+  );
   const part = shownPart(weather);
   return {
     title: record ? `Night of ${night}` : `Tonight, ${night}`,
