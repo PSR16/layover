@@ -8,58 +8,121 @@
 import type { AppContext } from '../context.ts';
 import { DETAILS_LABEL } from '../lib/patrol-copy.ts';
 import { cleanPath, buildPinSpecs } from '../lib/route-pins.ts';
-import { createRouteSelection } from '../lib/route-selection.ts';
+import { createSheet, type Sheet } from '../components/sheet.ts';
+import { createRouteSelection, type RouteSelection } from '../lib/route-selection.ts';
 import { mountNightSection } from './night-section.ts';
 import { mountPersonDetails } from './person-details.ts';
 import { createRouteMapPanel } from './route-map-panel.ts';
-import { mountRoutesSection } from './routes-section.ts';
+import { mountRoutesSection, type RoutesSection } from './routes-section.ts';
 import type { RowsUpdate } from './routes-state.ts';
+/** Wait for the on-screen keyboard to finish opening before scrolling a field into view. */
+const KEYBOARD_DELAY_MS = 250;
 function makeSection(page: Document, label: string): HTMLElement {
   const section = page.createElement('section');
   section.setAttribute('aria-label', label);
   return section;
 }
-function markSelectedRow(routes: HTMLElement, routeId: string | null) {
-  for (const row of routes.querySelectorAll<HTMLElement>('.route-row')) {
-    row.classList.toggle('route-row-selected', row.dataset.routeId === routeId);
-  }
-}
-function mountMap(page: Document, mapSection: HTMLElement, context: AppContext) {
-  const selection = createRouteSelection();
+/** Pins and rows share one selection. A pin press also brings the row into view (R20). */
+function mountMap(page: Document, mapSection: HTMLElement, context: AppContext, wiring: Wiring) {
+  const { selection, sheet } = wiring;
   const { latitude, longitude } = context.city.center;
   const map = createRouteMapPanel(page, {
     center: [latitude, longitude],
-    onSelect: selection.select,
+    onSelect: (id) => {
+      selection.select(id);
+      sheet.raiseTo('half');
+      scrollRowIntoView(wiring.routes, id);
+    },
     loadLeafletModule: context.loadLeafletModule,
   });
   mapSection.append(map.element);
-  const onRows = ({ rows, centreOf, levelOnly }: RowsUpdate) => {
+  let lastPassCount: number | null = null;
+  const onRows = ({ rows, centreOf, levelOnly, passCount }: RowsUpdate) => {
+    wiring.reconciling = true;
     selection.reconcile(rows.map((row) => row.route.id));
+    wiring.reconciling = false;
     const shown = levelOnly ? rows.map((row) => ({ ...row, slotLines: [] })) : rows;
     const paths = new Map(rows.map((row) => [row.route.id, cleanPath(row.route.path)]));
     map.setPins(buildPinSpecs(shown, centreOf), (id) => paths.get(id));
     map.select(selection.get());
+    // A new pass: show it (R23). The first count after loading only sets the baseline.
+    if (passCount !== null && lastPassCount !== null && passCount > lastPassCount) {
+      sheet.raiseTo('half');
+    }
+    lastPassCount = passCount;
   };
-  return { selection, map, onRows };
+  return { map, onRows };
 }
-/** @returns {() => void} cleanup */
-export function renderVolunteerView(container: HTMLElement, context: AppContext): () => void {
-  const page = container.ownerDocument;
+function scrollRowIntoView(routes: HTMLElement, routeId: string) {
+  for (const row of routes.querySelectorAll<HTMLElement>('.route-row')) {
+    if (row.dataset.routeId === routeId) row.scrollIntoView?.({ block: 'nearest' });
+  }
+}
+/** A field in the sheet must stay in view when the on-screen keyboard opens. */
+function keepFieldVisible(sheet: Sheet, page: Document): () => void {
+  const reveal = () => {
+    const active = page.activeElement;
+    if (active instanceof HTMLInputElement && sheet.body.contains(active)) {
+      active.scrollIntoView?.({ block: 'center' });
+    }
+  };
+  const onFocus = () => {
+    sheet.raiseTo('half');
+    page.defaultView?.setTimeout(reveal, KEYBOARD_DELAY_MS);
+  };
+  const viewport = page.defaultView?.visualViewport;
+  sheet.body.addEventListener('focusin', onFocus);
+  viewport?.addEventListener('resize', reveal);
+  return () => {
+    sheet.body.removeEventListener('focusin', onFocus);
+    viewport?.removeEventListener('resize', reveal);
+  };
+}
+function followSelection(
+  wiring: Wiring,
+  map: { select: (id: string | null) => void },
+  section: RoutesSection,
+) {
+  return wiring.selection.subscribe((id) => {
+    map.select(id);
+    if (wiring.reconciling) return;
+    section.redraw();
+    if (id) scrollRowIntoView(wiring.routes, id);
+  });
+}
+interface Wiring {
+  selection: RouteSelection;
+  sheet: Sheet;
+  routes: HTMLElement;
+  reconciling: boolean;
+}
+function buildFrame(page: Document, context: AppContext, container: HTMLElement) {
   const night = makeSection(page, 'Tonight');
   const mapSection = makeSection(page, 'Route map');
   const routes = makeSection(page, 'Routes');
   const details = makeSection(page, DETAILS_LABEL);
-  container.replaceChildren(night, mapSection, routes, ...(context.personStore ? [details] : []));
-  const { selection, map, onRows } = mountMap(page, mapSection, context);
+  const sheet = createSheet(page);
+  sheet.body.append(routes);
+  const rest = context.personStore ? [details] : [];
+  container.replaceChildren(night, mapSection, sheet.element, ...rest);
+  return { night, mapSection, routes, details, sheet };
+}
+/** @returns {() => void} cleanup */
+export function renderVolunteerView(container: HTMLElement, context: AppContext): () => void {
+  const page = container.ownerDocument;
+  const { night, mapSection, routes, details, sheet } = buildFrame(page, context, container);
+  const wiring: Wiring = { selection: createRouteSelection(), sheet, routes, reconciling: false };
+  const { map, onRows } = mountMap(page, mapSection, context, wiring);
+  const { selection } = wiring;
   const section = mountRoutesSection(routes, context, {
     selectedRouteId: selection.get,
     onRows,
     onSelectRoute: selection.select,
   });
-  const stopSelection = selection.subscribe((id) => {
-    map.select(id);
-    markSelectedRow(routes, id);
-  });
+  // A selection made while drawing is read by that same draw. Any other change redraws, so the
+  // amber button moves to the selected route (R22).
+  const stopSelection = followSelection(wiring, map, section);
+  const stopField = keepFieldVisible(sheet, page);
   const person = context.personStore ? mountPersonDetails(details, context.personStore) : null;
   const stopNight = mountNightSection(night, {
     ...context,
@@ -70,6 +133,7 @@ export function renderVolunteerView(container: HTMLElement, context: AppContext)
   return () => {
     stopNight();
     stopSelection();
+    stopField();
     section.stop();
     map.stop();
     person?.stop();

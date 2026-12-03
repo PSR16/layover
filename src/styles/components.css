@@ -1013,3 +1013,109 @@ a.control[aria-current='page'] {
   border-left: 4px solid var(--color-accent);
   padding-left: var(--space-2);
 }
+/* Bottom sheet around the routes on the volunteer view (spec 7 R19, R23) */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-control-edge);
+}
+.sheet-handle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--control-min-size);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-base);
+  text-align: left;
+  touch-action: none;
+  cursor: pointer;
+}
+.sheet-grip {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-control-edge);
+}
+.sheet-body {
+  min-height: 0;
+  padding: 0 var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheet-body .routes-header .board-title {
+  /* The handle already says "Routes". The heading stays for screen readers. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.route-select {
+  display: block;
+  min-height: var(--control-min-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.route-map-canvas {
+  isolation: isolate;
+}
+@media (max-width: 47.99rem) {
+  .sheet {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    transition: max-height var(--transition);
+  }
+  .sheet[data-height='low'] {
+    max-height: 45dvh;
+  }
+  .sheet[data-height='half'] {
+    max-height: 60dvh;
+  }
+  .sheet[data-height='full'] {
+    max-height: 88dvh;
+  }
+  /* Low shows the selected route only. The credits wait for the full height. */
+  .sheet[data-height='low'] .route-row:not(.route-row-selected) {
+    display: none;
+  }
+  .sheet:not([data-height='full']) .credits {
+    display: none;
+  }
+}
+@media (min-width: 48rem) {
+  .sheet {
+    background: transparent;
+    border-top: 0;
+  }
+  .sheet-handle {
+    display: none;
+  }
+  .sheet-body {
+    padding: 0;
+    overflow: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
+}
