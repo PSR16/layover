@@ -138,28 +138,14 @@ describe('failure states', () => {
     await open({ loader: () => Promise.reject(new Error('chunk')) });
     const line = volunteer.querySelector('.map-failure') as HTMLElement;
     expect(line.hidden).toBe(false);
-    expect(line.textContent).toContain('Could not load the map. The list still works.');
-    expect(line.querySelector('button')?.textContent).toBe('Retry');
+    expect(line.textContent).toBe(
+      'Could not load the map. Routes are listed below. Reload the page to try again.',
+    );
+    expect(line.querySelector('button')).toBeNull();
     expect(rows().length).toBeGreaterThan(0);
     expect(pins()).toHaveLength(0);
     await tap(volunteer.querySelector('.claim-button'));
     expect(volunteer.querySelectorAll('.boarding-pass')).toHaveLength(1);
-  });
-  it('draws the map after Retry when the code loads the second time', async () => {
-    const fake = createFakeLeaflet();
-    let attempts = 0;
-    await open({
-      fake,
-      loader: async () => {
-        attempts += 1;
-        if (attempts === 1) throw new Error('offline');
-        return fake.leaflet as never;
-      },
-    });
-    expect(pins()).toHaveLength(0);
-    await tap(volunteer.querySelector('.map-retry'));
-    expect(pins()).toHaveLength(rows().length);
-    expect((volunteer.querySelector('.map-failure') as HTMLElement).hidden).toBe(true);
   });
   it('shows a quiet line after three tile errors and keeps the pins', async () => {
     const { fake } = await open();

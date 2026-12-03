@@ -13,7 +13,10 @@ export interface RouteMapOptions {
   onSelect: (routeId: string) => void;
   /** Defaults to the real, dynamically imported Leaflet. Tests pass a fake. */
   loadLeafletModule?: () => Promise<LeafletModule>;
+  /** Told when the map is loading, drawn or failed, so the view can pick its layout (R25). */
+  onStatus?: (status: MapStatus) => void;
 }
+export type MapStatus = 'loading' | 'ready' | 'failed';
 export interface RouteMapPanel {
   element: HTMLElement;
   /** Draw these pins. `pathOf` gives a route's line, used for the selected route. */
@@ -21,14 +24,13 @@ export interface RouteMapPanel {
   select: (routeId: string | null) => void;
   stop: () => void;
 }
-export const MAP_LOAD_FAILED = 'Could not load the map. The list still works.';
+export const MAP_LOAD_FAILED =
+  'Could not load the map. Routes are listed below. Reload the page to try again.';
 export const TILES_FAILED = 'Map tiles did not load. Pins and routes still work.';
-const RETRY_TEXT = 'Retry';
 interface Parts {
   canvas: HTMLElement;
   tileLine: HTMLElement;
   failure: HTMLElement;
-  retry: HTMLButtonElement;
 }
 interface PanelState {
   view: MapView | null;
@@ -37,6 +39,7 @@ interface PanelState {
   selectedId: string | null;
   fittedKey: string;
   stopped: boolean;
+  stopResize: (() => void) | null;
 }
 function prefersReducedMotion(page: Document): boolean {
   return Boolean(page.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -53,14 +56,8 @@ function createParts(page: Document): Parts {
   failure.className = 'board-status map-failure';
   failure.setAttribute('role', 'status');
   failure.hidden = true;
-  const retry = page.createElement('button');
-  retry.type = 'button';
-  retry.className = 'map-retry';
-  retry.textContent = RETRY_TEXT;
-  const message = page.createElement('span');
-  message.textContent = `${MAP_LOAD_FAILED} `;
-  failure.append(message, retry);
-  return { canvas, tileLine, failure, retry };
+  failure.textContent = MAP_LOAD_FAILED;
+  return { canvas, tileLine, failure };
 }
 function showFailure(parts: Parts, failed: boolean) {
   parts.canvas.hidden = failed;
@@ -94,8 +91,23 @@ function drawPins(state: PanelState) {
   view.select(state.selectedId, { pan: false });
   view.setPath(pathOfSelected(state));
 }
+/** The map shares a column with the sheet, so it must resize when the sheet does. */
+function watchSize(page: Document, parts: Parts, state: PanelState): (() => void) | null {
+  const Observer = page.defaultView?.ResizeObserver;
+  if (!Observer) return null;
+  const observer = new Observer(() => {
+    try {
+      state.view?.refresh();
+    } catch {
+      // A resize must never surface as an error.
+    }
+  });
+  observer.observe(parts.canvas);
+  return () => observer.disconnect();
+}
 async function loadView(page: Document, parts: Parts, state: PanelState, options: RouteMapOptions) {
   showFailure(parts, false);
+  options.onStatus?.('loading');
   try {
     const leaflet = await (options.loadLeafletModule ?? loadLeaflet)();
     if (state.stopped) return;
@@ -111,11 +123,14 @@ async function loadView(page: Document, parts: Parts, state: PanelState, options
       },
     });
     drawPins(state);
+    state.stopResize ??= watchSize(page, parts, state);
+    options.onStatus?.('ready');
   } catch {
     fail(parts, state);
+    options.onStatus?.('failed');
   }
 }
-/** Drop the broken map, say so, and offer a retry. Never throws (spec 7 R37). */
+/** Drop the broken map, say so. The page is reloaded to try again (R25). Never throws (spec 7 R37). */
 function fail(parts: Parts, state: PanelState) {
   try {
     state.view?.destroy();
@@ -125,11 +140,12 @@ function fail(parts: Parts, state: PanelState) {
   state.view = null;
   showFailure(parts, true);
 }
-function guard(parts: Parts, state: PanelState, action: () => void) {
+function guard(parts: Parts, state: PanelState, options: RouteMapOptions, action: () => void) {
   try {
     action();
   } catch {
     fail(parts, state);
+    options.onStatus?.('failed');
   }
 }
 export function createRouteMapPanel(page: Document, options: RouteMapOptions): RouteMapPanel {
@@ -144,11 +160,11 @@ export function createRouteMapPanel(page: Document, options: RouteMapOptions): R
     selectedId: null,
     fittedKey: '',
     stopped: false,
+    stopResize: null,
   };
   const start = () => loadView(page, parts, state, options);
-  parts.retry.addEventListener('click', start);
   start();
-  const guarded = (action: () => void) => guard(parts, state, action);
+  const guarded = (action: () => void) => guard(parts, state, options, action);
   return {
     element,
     setPins(pins, pathOf) {
@@ -164,6 +180,7 @@ export function createRouteMapPanel(page: Document, options: RouteMapOptions): R
     },
     stop() {
       state.stopped = true;
+      state.stopResize?.();
       state.view?.destroy();
       state.view = null;
     },
