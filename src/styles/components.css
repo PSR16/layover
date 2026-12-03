@@ -1078,10 +1078,8 @@ a.control[aria-current='page'] {
   isolation: isolate;
 }
 @media (max-width: 47.99rem) {
+  /* In the page flow below the map, so it never covers the attribution (R14). */
   .sheet {
-    position: sticky;
-    bottom: 0;
-    z-index: 10;
     transition: max-height var(--transition);
   }
   .sheet[data-height='low'] {
