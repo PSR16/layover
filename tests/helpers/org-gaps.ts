@@ -14,6 +14,7 @@ import { createRosterStore } from '../../src/store/roster-store.ts';
 import { renderOrgView } from '../../src/views/org-view.ts';
 import { fakeLoaders, settle } from './app-context.ts';
 import { realBuildings } from './buildings.ts';
+import { createFakeLeaflet } from './fake-leaflet.ts';
 import { EVENING, TONIGHT } from './routes-section.ts';
 
 const location = { ...CHICAGO.center, timeZone: CHICAGO.timeZone };
@@ -79,6 +80,8 @@ export async function mountOrg(
     slotStore,
     loadSlots: (options.loadSlots ?? ((nightOf: string) => loadSlots(nightOf, sources))) as never,
   });
+  // Volunteer views on this context load their map on their own; tests never use real Leaflet.
+  context.loadLeafletModule = async () => createFakeLeaflet().leaflet as never;
   const stop = renderOrgView(container, context);
   await settle();
   await settle();

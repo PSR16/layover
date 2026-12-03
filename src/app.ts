@@ -54,6 +54,7 @@ export interface AppOptions {
     newId?: AppContext['newId'];
     loadSlots?: AppContext['loadSlots'];
     now?: AppContext['now'];
+    loadLeafletModule?: AppContext['loadLeafletModule'];
   };
 }
 function tonightOf(city: City, now: () => Date): string {
@@ -110,6 +111,7 @@ export function createAppContext(deps: NonNullable<AppOptions['deps']> = {}): Ap
     loadLiveBuildings:
       deps.loadLiveBuildings ?? (deps.loadBuildings ? undefined : () => loadAllAreas()),
     datasetAttribution: RADAR_ATTRIBUTION,
+    loadLeafletModule: deps.loadLeafletModule,
     ...localSlotDefaults(deps, city, now),
     now,
   };

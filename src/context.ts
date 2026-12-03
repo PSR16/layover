@@ -7,6 +7,7 @@ import type { PersonStore } from './store/person-store.ts';
 import type { RosterStore } from './store/roster-store.ts';
 import type { ClaimStoreCore } from './store/claim-store-core.ts';
 import type { SlotStoreCore } from './store/slot-store-core.ts';
+import type { LeafletModule } from './map/leaflet-types.ts';
 import type { SelectionStore } from './selection.ts';
 
 export interface WeatherLoaders {
@@ -37,6 +38,8 @@ export interface AppContext {
   newId?: () => string;
   /** Slots and routes for a night (spec 3 R3). */
   loadSlots?: (nightOf: string) => Promise<LoadedSlots>;
+  /** Loads Leaflet for the volunteer map. Defaults to the dynamic import; tests pass a fake. */
+  loadLeafletModule?: () => Promise<LeafletModule>;
   /** The clock, so tests control "tonight". */
   now?: () => Date;
 }

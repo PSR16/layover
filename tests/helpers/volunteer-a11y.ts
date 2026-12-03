@@ -10,10 +10,14 @@ export function expectLabelledFields(root: HTMLElement) {
     expect(labelled, `${input.tagName} ${input.id}`).toBeTruthy();
   }
 }
-/** Place rows (spec 2) are disclosure rows named by the place, not action buttons. */
+/**
+ * Place rows (spec 2) are disclosure rows named by the place, and map pins (spec 7) are named by
+ * the route and its risk, so neither is an action button.
+ */
 export function expectVerbButtons(root: HTMLElement) {
   for (const button of root.querySelectorAll('button')) {
     if (button.parentElement?.classList.contains('place-row')) continue;
+    if (button.classList.contains('map-marker')) continue;
     const label = button.getAttribute('aria-label') ?? button.textContent ?? '';
     expect(BUTTON_VERBS.test(label.trim()), label).toBe(true);
   }

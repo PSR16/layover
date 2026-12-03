@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mountNightSection } from '../src/views/night-section.ts';
 import { fakeContext, fakeLoaders, settle } from './helpers/app-context.ts';
+import { fakeLeafletLoader } from './helpers/fake-leaflet.ts';
 /*
  * Spec 7 Task 2 (R34): the compact night bar. The risk word, the date and the first reason stay
  * in the bar; the rest sits inside one "Night details" control. The org view keeps the full panel.
@@ -156,6 +157,7 @@ describe('which view uses it', () => {
       root: document.querySelector('#app') as HTMLElement,
       browserWindow: window,
       deps: {
+        loadLeafletModule: fakeLeafletLoader,
         loaders: fakeLoaders(),
         loadBuildings: async () => ({ buildings: [], loaded: [], failed: [] }),
         now: () => new Date('2026-11-27T03:00:00Z'),

@@ -4,6 +4,7 @@ import { startApp } from '../src/app.ts';
 import { findReplayNight } from '../src/data/replay-nights.ts';
 import { fakeLoaders, settle } from './helpers/app-context.ts';
 import { realBuildings } from './helpers/buildings.ts';
+import { fakeLeafletLoader } from './helpers/fake-leaflet.ts';
 
 /*
  * Spec 4 R26 (spec 3 follow-up B): the night panel states the night-wide reasons once, and a route
@@ -21,6 +22,7 @@ async function openVolunteer() {
     root,
     browserWindow: window,
     deps: {
+      loadLeafletModule: fakeLeafletLoader,
       loaders: fakeLoaders(),
       loadBuildings: async () => ({ buildings: realBuildings(), loaded: [], failed: [] }),
       now: () => new Date('2026-11-27T03:00:00Z'),

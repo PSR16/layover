@@ -16,6 +16,7 @@ import {
 } from './helpers/volunteer-a11y.ts';
 import { makeBuilding, realBuildings } from './helpers/buildings.ts';
 import { EVENING, sampleSlots, TONIGHT } from './helpers/routes-section.ts';
+import { fakeLeafletLoader } from './helpers/fake-leaflet.ts';
 /*
  * Spec 3 Task 11 (R30, R47, R49, R50): one scan across the whole volunteer view in every state.
  * The safety line is removed by exact match first, so a changed line stays in the text and fails.
@@ -50,6 +51,7 @@ async function open({ name, buildings = realBuildings(), loadSlots, replay }: Op
     root,
     browserWindow: window,
     deps: {
+      loadLeafletModule: fakeLeafletLoader,
       loaders: fakeLoaders(),
       loadBuildings: async () => ({ buildings, loaded: [], failed: [] }),
       loadSlots: loadSlots ?? sampleSlots(),

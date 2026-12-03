@@ -5,6 +5,7 @@ import { SAMPLE_ROUTES } from '../src/data/routes.ts';
 import { findReplayNight } from '../src/data/replay-nights.ts';
 import { fakeLoaders, settle } from './helpers/app-context.ts';
 import { makeBuilding, realBuildings } from './helpers/buildings.ts';
+import { fakeLeafletLoader } from './helpers/fake-leaflet.ts';
 /*
  * Spec 3 R44: the volunteer view lists a route's places under "Show places", with the same place
  * rows, labels and detail as the org list. These tests replace the spec 2 checks on the old
@@ -23,6 +24,7 @@ async function open(hash, buildings = realBuildings()) {
     root,
     browserWindow: window,
     deps: {
+      loadLeafletModule: fakeLeafletLoader,
       loaders: fakeLoaders(),
       loadBuildings: async () => ({ buildings, loaded: [], failed: [] }),
       now: () => new Date('2026-11-27T03:00:00Z'),

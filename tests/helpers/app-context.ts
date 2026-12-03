@@ -2,6 +2,7 @@
 import { CHICAGO } from '../../src/config/city.ts';
 import { RADAR_ATTRIBUTION, REPLAY_NIGHTS } from '../../src/data/replay-nights.ts';
 import { createSelectionStore } from '../../src/selection.ts';
+import { createFakeLeaflet } from './fake-leaflet.ts';
 
 export const ROUGH = {
   windFromDegrees: 200,
@@ -38,6 +39,8 @@ export function fakeContext(loaders = fakeLoaders()) {
     records: REPLAY_NIGHTS,
     store: createSelectionStore(),
     loaders,
+    // The volunteer view loads its map on its own; tests never touch real Leaflet.
+    loadLeafletModule: async () => createFakeLeaflet().leaflet as never,
     loadBuildings: async () => ({ buildings: [], loaded: [], failed: [] }),
     datasetAttribution: RADAR_ATTRIBUTION,
   };

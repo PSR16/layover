@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { startApp } from '../src/app.ts';
 import { fakeLoaders, settle } from './helpers/app-context.ts';
+import { fakeLeafletLoader } from './helpers/fake-leaflet.ts';
 
 let stop;
 
@@ -13,7 +14,11 @@ async function start(hash) {
   stop = startApp({
     root: document.querySelector('#app'),
     browserWindow: window,
-    deps: { loaders, loadBuildings: async () => ({ buildings: [], loaded: [], failed: [] }) },
+    deps: {
+      loaders,
+      loadLeafletModule: fakeLeafletLoader,
+      loadBuildings: async () => ({ buildings: [], loaded: [], failed: [] }),
+    },
   });
   await settle();
   return loaders;
