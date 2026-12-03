@@ -23,7 +23,8 @@ Status: DRAFT, reconciled on 2026-11-28, not started. Each task is sized for one
   - Screenshots: `spec7-task-02-volunteer-390px.png`, `spec7-task-02-volunteer-1280px.png`, plus `ux.md` check.
   - _Requirements: R34, R39_
 
-- [ ] 3. Auto-loading route map with labelled pins
+- [x] 3. Auto-loading route map with labelled pins
+  - Done on branch `feat/spec7-task-03-route-map-panel`, commits a9f3c2a, 4cc3d2d, 58345d7, cd3a84e, 19f4d4d (log entry has details).
   - Extend `src/map/leaflet-types.ts` and `src/map/map-view.ts` with `setPath(points | null)`, `fit(bounds)` and a tile-error callback. Extend `tests/helpers/fake-leaflet.ts` with `polyline` and `on`.
   - Create `src/views/route-map-panel.ts`: mounts without a button, dynamic import through `loadLeaflet`, draws the pins from `buildPinSpecs`, restyles the selected pin (larger, filled outline, `aria-pressed`), draws the selected route's path, fits pins first and the path on selection (no animation under reduced motion). Catch all map errors at the panel boundary and show the R25 and R25a lines.
   - Add `mountRoutesSection` hooks (`selectedRouteId`, `onRows`, `onSelectRoute`) in `src/views/routes-section.ts` and `routes-draw.ts`, additive and defaulted. Add `usesMap` to `src/lib/credits.ts` so OpenStreetMap appears in the page credits when the map shows.
