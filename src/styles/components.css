@@ -969,6 +969,9 @@ a.control[aria-current='page'] {
   filter: var(--tile-filter);
 }
 .route-map-canvas .map-marker {
+  white-space: nowrap;
+  /* Centre the pin on its point: Leaflet's icon box is one control wide. */
+  transform: translateX(calc(var(--control-min-size) / 2 - 50%));
   border: 2px solid var(--color-control-edge);
   border-radius: var(--radius);
 }
@@ -978,6 +981,21 @@ a.control[aria-current='page'] {
   border: 3px solid var(--color-accent);
   outline: 0;
   font-size: var(--font-size-base);
+}
+.route-map-canvas.leaflet-container {
+  background: var(--color-bg);
+}
+/* Leaflet's stylesheet loads later, so the map scope is needed to keep the night colours. */
+.route-map-canvas.leaflet-container .leaflet-control-attribution {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.route-map-canvas.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-accent);
+}
+/* The selected pin sits above pins that overlap it. */
+.route-map-canvas .leaflet-marker-icon:has(.map-marker-selected) {
+  z-index: 1000 !important;
 }
 .route-map-canvas .route-path {
   stroke: var(--color-accent);
