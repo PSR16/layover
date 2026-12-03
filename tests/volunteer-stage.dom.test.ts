@@ -70,7 +70,7 @@ describe('stage state', () => {
     const sheet = volunteer.querySelector('.sheet') as HTMLElement;
     expect(sheet.querySelector('section[aria-label="Details"]')).not.toBeNull();
   });
-  it('resizes the map when its box changes', async () => {
+  it('resizes and frames the map again when its box changes', async () => {
     const original = window.ResizeObserver;
     let notify: () => void = () => undefined;
     window.ResizeObserver = class {
@@ -85,8 +85,10 @@ describe('stage state', () => {
       await settle();
       await settle();
       const before = fake.calls.invalidated;
+      const fits = fake.calls.fitBounds.length;
       notify();
       expect(fake.calls.invalidated).toBe(before + 1);
+      expect(fake.calls.fitBounds).toHaveLength(fits + 1);
     } finally {
       window.ResizeObserver = original;
     }

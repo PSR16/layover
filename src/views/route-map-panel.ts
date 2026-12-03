@@ -40,6 +40,8 @@ interface PanelState {
   fittedKey: string;
   stopped: boolean;
   stopResize: (() => void) | null;
+  /** What the last fit framed: every pin, or the selected route. A resize frames it again. */
+  framed: 'pins' | 'route';
 }
 function prefersReducedMotion(page: Document): boolean {
   return Boolean(page.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -91,6 +93,11 @@ function drawPins(state: PanelState) {
   view.select(state.selectedId, { pan: false });
   view.setPath(pathOfSelected(state));
 }
+function reframe(state: PanelState) {
+  if (state.framed === 'route') return showSelection(state, true);
+  const bounds = pinBounds(state.pins);
+  if (bounds) state.view?.fit(bounds);
+}
 /** The map shares a column with the sheet, so it must resize when the sheet does. */
 function watchSize(page: Document, parts: Parts, state: PanelState): (() => void) | null {
   const Observer = page.defaultView?.ResizeObserver;
@@ -98,6 +105,7 @@ function watchSize(page: Document, parts: Parts, state: PanelState): (() => void
   const observer = new Observer(() => {
     try {
       state.view?.refresh();
+      reframe(state);
     } catch {
       // A resize must never surface as an error.
     }
@@ -161,6 +169,7 @@ export function createRouteMapPanel(page: Document, options: RouteMapOptions): R
     fittedKey: '',
     stopped: false,
     stopResize: null,
+    framed: 'pins',
   };
   const start = () => loadView(page, parts, state, options);
   start();
@@ -176,6 +185,7 @@ export function createRouteMapPanel(page: Document, options: RouteMapOptions): R
       // The default selection keeps the view fitted to all pins; a later change fits the route (R13).
       const fit = state.selectedId !== null && routeId !== null && routeId !== state.selectedId;
       state.selectedId = routeId;
+      if (fit) state.framed = 'route';
       guarded(() => showSelection(state, fit));
     },
     stop() {

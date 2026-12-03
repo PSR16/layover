@@ -1001,6 +1001,18 @@ a.control[aria-current='page'] {
 .route-map-canvas .leaflet-marker-icon:has(.map-marker-selected) {
   z-index: 1000 !important;
 }
+/* Zoom buttons are two 44 px targets with 8 px between them. */
+.route-map-canvas .leaflet-control-zoom {
+  border: 0;
+  background: transparent;
+}
+.route-map-canvas .leaflet-control-zoom a {
+  border: 1px solid var(--color-control-edge);
+  border-radius: var(--radius);
+}
+.route-map-canvas .leaflet-control-zoom a + a {
+  margin-top: var(--space-2);
+}
 .route-map-canvas .route-path {
   stroke: var(--color-accent);
 }
@@ -1061,6 +1073,7 @@ a.control[aria-current='page'] {
   background: var(--color-control-edge);
 }
 .sheet-body {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   padding: 0 var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
@@ -1100,6 +1113,7 @@ a.control[aria-current='page'] {
   flex: none;
   width: 100%;
   max-width: none;
+  padding-block: var(--space-2);
 }
 .app-main.volunteer-stage:not([data-map='failed']) {
   flex: 1 1 auto;
@@ -1118,7 +1132,7 @@ a.control[aria-current='page'] {
 }
 .app-main.volunteer-stage:not([data-map='failed']) > section:first-child {
   flex: none;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
 }
 .app-main.volunteer-stage:not([data-map='failed']) > section[aria-label='Route map'] {
   flex: 1 1 0;
@@ -1136,8 +1150,14 @@ a.control[aria-current='page'] {
   overflow: visible;
 }
 .volunteer-stage[data-map='failed'] .map-failure {
-  margin: 0;
+  margin: 0 0 var(--space-4);
   color: var(--color-text);
+}
+/* One line for the title and the two links, wrapping only on the narrowest phones. */
+@media (min-width: 25rem) {
+  #app:has(.volunteer-stage:not([data-map='failed'])) > .app-header {
+    flex-wrap: nowrap;
+  }
 }
 @media (max-width: 63.99rem) {
   .volunteer-stage:not([data-map='failed']) .sheet {
@@ -1145,14 +1165,23 @@ a.control[aria-current='page'] {
     min-height: 0;
     transition: max-height var(--transition);
   }
+  /* Enough for the handle, the selected route and its claim button, never more than 45%. */
   .volunteer-stage:not([data-map='failed']) .sheet[data-height='low'] {
-    max-height: 45dvh;
+    max-height: clamp(17rem, 34dvh, 45dvh);
   }
   .volunteer-stage:not([data-map='failed']) .sheet[data-height='half'] {
     max-height: 60dvh;
   }
   .volunteer-stage:not([data-map='failed']) .sheet[data-height='full'] {
     max-height: 88dvh;
+  }
+  /* The map keeps a strip with its credit and zoom buttons until the sheet is full. */
+  .app-main.volunteer-stage:not([data-map='failed']) > section[aria-label='Route map'] {
+    min-height: 8rem;
+  }
+  .app-main.volunteer-stage:not([data-map='failed']):has(.sheet[data-height='full'])
+    > section[aria-label='Route map'] {
+    min-height: 0;
   }
   /* Low shows the selected route only. Credits and Details wait for the full height. */
   .volunteer-stage:not([data-map='failed'])
@@ -1172,6 +1201,12 @@ a.control[aria-current='page'] {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+/* A short screen (the on-screen keyboard is open): the sheet gets the room, not the map. */
+@media (max-height: 36rem) and (max-width: 63.99rem) {
+  .app-main.volunteer-stage:not([data-map='failed']) > section[aria-label='Route map'] {
+    min-height: 0;
   }
 }
 /* Two columns: the map fills the left, the night bar and the whole list sit on the right. */

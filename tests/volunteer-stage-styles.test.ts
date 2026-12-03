@@ -28,7 +28,7 @@ describe('phone stage', () => {
   });
   it('caps the sheet heights and handles them below 64rem', () => {
     const narrow = media('max-width: 63.99rem');
-    expect(narrow).toContain("data-height='low'] {\n    max-height: 45dvh");
+    expect(narrow).toContain('max-height: clamp(17rem, 34dvh, 45dvh)');
     expect(narrow).toContain('60dvh');
     expect(narrow).toContain('88dvh');
     expect(narrow).toContain('.route-row:not(.route-row-selected)');
