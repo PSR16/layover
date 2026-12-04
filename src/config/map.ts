@@ -13,6 +13,7 @@ export const FALLBACK_ZOOM = 12;
  * tile pane only, through the --tile-filter custom property, so pins and attribution keep their
  * contrast.
  */
-export const TILE_DARK_FILTER = 'invert(1) hue-rotate(180deg) brightness(0.8) contrast(0.9)';
+export const TILE_DARK_FILTER =
+  'invert(1) hue-rotate(180deg) saturate(0.55) brightness(0.85) contrast(0.9)';
 /** How many failed tiles before the map says so (spec 7 R25a). */
 export const TILE_ERROR_LIMIT = 3;

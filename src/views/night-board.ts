@@ -77,7 +77,11 @@ function barHead(page: Document, model: NightModel) {
   word.textContent = riskWord(model.level);
   const date = page.createElement('span');
   date.className = 'night-date';
-  date.textContent = `risk, ${model.title}`;
+  // The word "risk" has its own span so a very narrow screen can show it and hide the date.
+  const label = page.createElement('span');
+  label.className = 'night-risk-label';
+  label.textContent = 'risk';
+  date.append(label, `, ${model.title}`);
   head.append(word, ' ', date);
   return head;
 }

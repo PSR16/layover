@@ -62,3 +62,23 @@ describe('map failed', () => {
     }
   });
 });
+/* Spec 7 Task 6: polish rules readable from the CSS. */
+describe('polish', () => {
+  it('puts Night details on the answer row so the bar stays short', () => {
+    const bar = media('min-width: 24rem) and (max-width: 63.99rem');
+    expect(bar).toContain('.night-details > summary');
+    expect(bar).toContain('position: absolute');
+    const tiny = media('max-width: 23.99rem');
+    expect(tiny).toContain('.night-details > summary');
+    expect(tiny).toContain('.night-risk-label');
+  });
+  it('gives a short phone a smaller map strip without zoom buttons, and a one line header', () => {
+    const short = media('max-height: 40rem) and (max-width: 63.99rem');
+    expect(short).toContain('min-height: 6rem');
+    expect(short).toContain('display: none');
+    expect(media('min-width: 23rem')).toContain('.app-header');
+  });
+  it('rounds the top of the sheet', () => {
+    expect(media('max-width: 63.99rem')).toMatch(/border-radius: calc\(var\(--radius\) \* 2\)/);
+  });
+});
