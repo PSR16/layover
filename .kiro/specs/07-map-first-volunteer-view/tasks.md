@@ -66,7 +66,7 @@ Status: Tasks 1 to 8 done on 2026-12-03, Task 9 (stretch) not built. Each task i
   - _Requirements: R38_
 
 - [x] 8. Review and close-out
-  - Done on branch `fix/spec7-task-08-closeout`, commits b7ce8d3, 23e846b, a8c91cc, d35468a, 3da053e, b4db8a8 and the close-out docs commit (log entry has details). Step 1 fixed five demo defects; 47 mutation checks (45 caught, 1 equivalent, 1 survived); requirement coverage in the log. Requirements with no automated test: R38, R10 as written, R31, R32.
+  - Done on branch `fix/spec7-task-08-closeout`, commits b7ce8d3, 23e846b, a8c91cc, d35468a, 3da053e, b4db8a8, d0a1ff6 (docs) (log entry has details). Step 1 fixed five demo defects; 47 mutation checks (45 caught, 1 equivalent, 1 survived); requirement coverage in the log. Requirements with no automated test: R38, R10 as written, R31, R32.
   - Mutation checks, one edit at a time with the full suite and `git checkout` of only that file, on: `pinLabel` precedence, `buildPinSpecs` (pin for unrated route), `route-selection` reconcile, `cleanPath`, `firstClaimableId` preference, sheet height cycle, the R25 fallback, "map never blocks a claim", the compact bar's Details content. Add a test for any mutant that survives.
   - Requirement coverage check against the table below. Run `npm run check`. Fill `docs/kiro-log.md` sections 3, 4 and 7 (Mistakes and fixes, tests and property tests, mutation checks). Update `.kiro/steering/structure.md` for the new files (`route-pins.ts`, `route-selection.ts`, `sheet.ts`, `route-map-panel.ts`) and `docs/data-sources.md` if the credits changed. Mark spec 7 done with the requirement IDs that have no automated test listed.
   - _Requirements: all_
