@@ -112,10 +112,13 @@ describe('long names wrap instead of widening the page (R28)', () => {
 });
 describe('look and motion (R28, R30)', () => {
   // Spec 7 Task 6: `box-shadow: none` is allowed, because Leaflet's own zoom bar draws a shadow
-  // and the only way to remove it is to reset the property. Any real shadow still fails.
-  it('uses no gradient, shadow, blur or raw colour in the styles', () => {
+  // and the only way to remove it is to reset the property. Spec 7 Task 12: the one soft elevation
+  // token (var(--elevation), Open Props shadow-2) is allowed on floating things. Any other shadow fails.
+  it('uses no gradient, other shadow, blur or raw colour in the styles', () => {
     for (const css of [base, components]) {
-      expect(css).not.toMatch(/gradient|box-shadow:(?!\s*none)|text-shadow|blur\(|backdrop-filter/);
+      expect(css).not.toMatch(
+        /gradient|box-shadow:(?!\s*(none|var\(--elevation\)))|text-shadow|blur\(|backdrop-filter/,
+      );
       expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/);
     }
   });

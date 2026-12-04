@@ -3,7 +3,6 @@
  * Leaflet when it is created, shows one text-labelled pin per route and draws the selected route's
  * path. Every map error stops here: the list and the claim flow never wait for the map.
  */
-import { TILE_DARK_FILTER } from '../config/map.ts';
 import { pathBounds, pinBounds, type PinSpec } from '../lib/route-pins.ts';
 import { loadLeaflet } from '../map/load-leaflet.ts';
 import type { LatLng, LeafletModule } from '../map/leaflet-types.ts';
@@ -49,7 +48,6 @@ function prefersReducedMotion(page: Document): boolean {
 function createParts(page: Document): Parts {
   const canvas = page.createElement('div');
   canvas.className = 'map-canvas route-map-canvas';
-  canvas.style.setProperty('--tile-filter', TILE_DARK_FILTER);
   const tileLine = page.createElement('p');
   tileLine.className = 'map-tile-line';
   tileLine.setAttribute('aria-live', 'polite');

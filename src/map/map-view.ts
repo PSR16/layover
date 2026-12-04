@@ -4,13 +4,7 @@
  * on, text markers that show the risk word, and no animation when the user asked for less motion.
  * Marker text is set with textContent, never as markup.
  */
-import {
-  FALLBACK_ZOOM,
-  MAX_ZOOM,
-  TILE_ATTRIBUTION,
-  TILE_ERROR_LIMIT,
-  TILE_URL,
-} from '../config/map.ts';
+import { FALLBACK_ZOOM, MAX_ZOOM, chooseTiles, TILE_ERROR_LIMIT } from '../config/map.ts';
 import { spreadPins, type PinBox } from '../lib/pin-spread.ts';
 import { markerBounds, type MapBounds, type MarkerSpec } from '../lib/map-markers.ts';
 import type { LatLng, LeafletLayer, LeafletMap, LeafletModule } from './leaflet-types.ts';
@@ -65,7 +59,14 @@ function createMap(options: MapViewOptions): LeafletMap {
     inertia: !reducedMotion,
   });
   map.setView(center, FALLBACK_ZOOM, { animate: false });
-  const tiles = leaflet.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: MAX_ZOOM });
+  const dark = container.ownerDocument.defaultView?.matchMedia?.('(prefers-color-scheme: dark)');
+  const choice = chooseTiles(Boolean(dark?.matches), import.meta.env.VITE_CARTO_API_KEY);
+  container.dataset.tiles = choice.provider;
+  const tiles = leaflet.tileLayer(choice.url, {
+    attribution: choice.attribution,
+    maxZoom: MAX_ZOOM,
+    ...(choice.subdomains ? { subdomains: choice.subdomains } : {}),
+  });
   tiles.addTo(map);
   watchTileErrors(tiles, options.onTileErrors);
   return map;
@@ -96,6 +97,19 @@ function attributionRoom(container: HTMLElement): number {
  * bottom also keeps room for pins moved down apart and for the credit, so no pin sits under it.
  */
 function fitPadding(container: HTMLElement): FitSpace {
+  const space = fitPaddingBase(container);
+  const inset = leftInset(container);
+  if (!inset || !space.paddingTopLeft) return space;
+  return { ...space, paddingTopLeft: [space.paddingTopLeft[0] + inset, space.paddingTopLeft[1]] };
+}
+/** On a wide screen a floating panel covers the map's left edge; CSS says how far (--map-inset-left). */
+function leftInset(container: HTMLElement): number {
+  const view = container.ownerDocument.defaultView;
+  const value = view?.getComputedStyle?.(container).getPropertyValue('--map-inset-left') ?? '';
+  const pixels = Number.parseFloat(value);
+  return Number.isFinite(pixels) ? pixels : 0;
+}
+function fitPaddingBase(container: HTMLElement): FitSpace {
   const height = container.clientHeight;
   if (!height) return { padding: [FIT_PADDING_PIXELS, FIT_PADDING_PIXELS] };
   if (height < TINY_MAP_PIXELS) {

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createMapView } from '../src/map/map-view.ts';
-import { TILE_ATTRIBUTION, TILE_URL } from '../src/config/map.ts';
+import { TILE_ATTRIBUTION, TILE_URL, chooseTiles } from '../src/config/map.ts';
 import { createFakeLeaflet } from './helpers/fake-leaflet.ts';
 const specs = [
   {
@@ -215,5 +215,16 @@ describe('map view polish', () => {
     const options = calls.fitBounds.at(-1) as [unknown, Record<string, number[]>];
     // 64 beside the pins, 40 for pins moved apart, 50 for the credit.
     expect(options[1].paddingBottomRight[1]).toBe(64 + 40 + 50);
+  });
+});
+describe('tile choice', () => {
+  it('uses OpenStreetMap without a key and CARTO light or dark with one', () => {
+    expect(chooseTiles(false).provider).toBe('osm');
+    expect(chooseTiles(true, '  ').url).toBe(TILE_URL);
+    expect(chooseTiles(false, 'abc').url).toContain('light_all');
+    expect(chooseTiles(true, 'abc').url).toContain('dark_all/{z}/{x}/{y}{r}.png?key=abc');
+    expect(chooseTiles(false, 'a b').url).toContain('key=a%20b');
+    expect(chooseTiles(false, 'abc').attribution).toContain('CARTO');
+    expect(chooseTiles(false, 'abc').attribution).toContain('OpenStreetMap');
   });
 });

@@ -1,36 +1,35 @@
 /*
- * Design tokens for the night-airport theme: dark navy with warm amber (product rules).
- * Every text color is at least 4.5:1 against the surfaces it sits on, and control edges and the
- * focus ring are at least 3:1. tests/styles-tokens.test.ts checks this, so change a color there
- * first. Risk is never shown by color alone: badges also carry a word (low, elevated, high).
+ * Design tokens. Light by default; the dark navy and amber night theme applies when the device
+ * asks for dark (prefers-color-scheme). Light colors come from the Radix Colors slate and amber
+ * scales (the step is named in the comment; tests/styles-tokens.test.ts checks it against the
+ * package). Every text color is at least 4.5:1 against the surfaces it sits on in both themes, and
+ * control edges and the focus ring are at least 3:1. Change a color there first. Risk is never
+ * shown by color alone: badges also carry a word (low, elevated, high).
  */
 :root {
   /* Surfaces */
-  --color-bg: #0a1224;
-  --color-surface: #111c36;
-  --color-surface-raised: #182646;
-
+  --color-bg: #f9f9fb; /* radix slate-2 */
+  --color-surface: #ffffff;
+  --color-surface-raised: #f0f0f3; /* radix slate-3 */
   /* Text */
-  --color-text: #eef2fb;
-  --color-text-muted: #aebbd6;
-
-  /* Amber accent: buttons, departures-board highlights */
-  --color-accent: #ffb547;
-  --color-accent-strong: #ffc971;
+  --color-text: #1c2024; /* radix slate-12 */
+  --color-text-muted: #60646c; /* radix slate-11 */
+  /* Amber accent: the one filled button. Amber text on light needs a darker step. */
+  --color-accent: #ffc53d; /* radix amber-9 */
+  --color-accent-strong: #ffba18; /* radix amber-10 */
+  --color-accent-text: #8f5400;
   --color-on-accent: #1a1204;
-
   /* Edges of controls and the keyboard focus ring (at least 3:1, non-text) */
-  --color-control-edge: #6f86ba;
-  --color-focus: #ffd98a;
-
+  --color-control-edge: #80838d; /* radix slate-10 */
+  --color-focus: #1c2024; /* radix slate-12 */
+  /* Hairlines between rows and around panels (decoration only, never the only cue) */
+  --color-hairline: #e0e1e6; /* radix slate-5 */
   /* Risk words, used with a text label */
-  --color-risk-low: #7fd6a4;
-  --color-risk-elevated: #ffc247;
-  --color-risk-high: #ff8f80;
-
+  --color-risk-low: #1f6f33;
+  --color-risk-elevated: #8f5400;
+  --color-risk-high: #ce2c31; /* radix red-11 */
   /* Sample and replay labels (product rule: sample data is always labelled) */
-  --color-sample: #b9a8ff;
-
+  --color-sample: #6550b9; /* radix violet-11 */
   /* Size: every interactive control is at least 44 by 44 px (R4) */
   --control-min-size: 44px;
   --space-1: 4px;
@@ -41,16 +40,40 @@
   --space-6: 40px;
   --radius: 12px;
   --radius-lg: 16px;
-
-  /* Type: large and readable outdoors at night */
-  --font-size-base: 1.125rem;
-  --font-size-small: 1rem;
-  --font-size-section: 1.25rem;
-  --font-size-large: 1.5rem;
-  --font-size-display: 2.5rem;
-  --font-size-meta: 0.875rem;
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Inter, sans-serif;
-  --line-height: 1.5;
+  --radius-pill: 999px;
+  /* Soft elevation for floating things only: panels, the sheet, pins, map controls */
+  --elevation: var(--shadow-2);
+  /* Type: Inter, 16 px body, 14 px secondary, nothing essential under 13 px */
+  --font-size-base: 1rem;
+  --font-size-small: 0.875rem;
+  --font-size-section: 1.125rem;
+  --font-size-large: 1.25rem;
+  --font-size-display: 1.875rem;
+  --font-size-meta: 0.8125rem;
+  --font-body:
+    'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    sans-serif;
+  --line-height: 1.45;
   /* Feedback on hover, focus and press stays under 200 ms (ux.md) */
   --transition: 120ms ease-out;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0a1224;
+    --color-surface: #111c36;
+    --color-surface-raised: #182646;
+    --color-text: #eef2fb;
+    --color-text-muted: #aebbd6;
+    --color-accent: #ffb547;
+    --color-accent-strong: #ffc971;
+    --color-accent-text: #ffb547;
+    --color-on-accent: #1a1204;
+    --color-control-edge: #6f86ba;
+    --color-focus: #ffd98a;
+    --color-hairline: #1f2f55;
+    --color-risk-low: #7fd6a4;
+    --color-risk-elevated: #ffc247;
+    --color-risk-high: #ff8f80;
+    --color-sample: #b9a8ff;
+  }
 }

@@ -15,10 +15,10 @@ describe('route map styles', () => {
     expect(selected).toMatch(/min-width: calc\(var\(--control-min-size\) \+/);
     expect(selected).toMatch(/min-height: calc\(var\(--control-min-size\) \+/);
   });
-  it('keeps pins at least 44 px and darkens only the tile pane', () => {
+  it('keeps pins at least 44 px and restyles only the OpenStreetMap tile pane', () => {
     expect(block('.map-marker')).toContain('min-width: var(--control-min-size)');
     expect(block('.map-marker')).toContain('min-height: var(--control-min-size)');
-    expect(block('.route-map-canvas .leaflet-tile-pane')).toContain('filter: var(--tile-filter)');
+    expect(css).toContain("[data-tiles='osm'] .leaflet-tile-pane");
   });
   /* Spec 7 Task 6: the polish rules that can be read from the CSS. */
   it('keeps amber for the claim button: selected pin, row and path use the light text colour', () => {

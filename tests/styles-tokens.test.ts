@@ -13,15 +13,17 @@ function readTokens(css) {
   for (const line of css.split('\n')) {
     const text = line.trim();
     const colon = text.indexOf(':');
-    if (text.startsWith('--') && colon > 0 && text.endsWith(';')) {
-      tokens[text.slice(0, colon)] = text.slice(colon + 1, -1).trim();
+    if (text.startsWith('--') && colon > 0 && text.includes(';')) {
+      tokens[text.slice(0, colon)] = text.slice(colon + 1, text.indexOf(';')).trim();
     }
   }
   return tokens;
 }
-
-const tokens = readTokens(tokensCss);
-
+/** Light tokens are the first block (:root), dark tokens the prefers-color-scheme block. */
+const darkStart = tokensCss.indexOf('@media (prefers-color-scheme: dark)');
+const lightTokens = readTokens(tokensCss.slice(0, darkStart));
+const darkTokens = { ...lightTokens, ...readTokens(tokensCss.slice(darkStart)) };
+const THEMES = { light: lightTokens, dark: darkTokens };
 /** WCAG relative luminance of a #rrggbb color. */
 function luminance(hex) {
   const channels = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16) / 255);
@@ -32,7 +34,7 @@ function luminance(hex) {
 }
 
 /** WCAG contrast ratio between two colors, from 1 to 21. */
-function contrast(firstName, secondName) {
+function contrast(tokens, firstName, secondName) {
   const [lighter, darker] = [luminance(tokens[firstName]), luminance(tokens[secondName])].sort(
     (first, second) => second - first,
   );
@@ -43,15 +45,20 @@ const SURFACES = ['--color-bg', '--color-surface', '--color-surface-raised'];
 const TEXT_COLORS = [
   '--color-text',
   '--color-text-muted',
-  '--color-accent',
+  '--color-accent-text',
   '--color-risk-low',
   '--color-risk-elevated',
   '--color-risk-high',
   '--color-sample',
 ];
 const textPairs = SURFACES.flatMap((surface) => TEXT_COLORS.map((color) => [color, surface]));
+const radixDirectory = new URL('../node_modules/@radix-ui/colors/', import.meta.url);
+const radixCss = ['slate', 'amber', 'red', 'violet']
+  .map((name) => readFileSync(new URL(`${name}.css`, radixDirectory), 'utf8'))
+  .join('\n')
+  .toLowerCase();
 
-describe('theme tokens', () => {
+describe.each(Object.entries(THEMES))('%s theme tokens', (themeName, tokens) => {
   it('reads every color as a #rrggbb value', () => {
     for (const [name, value] of Object.entries(tokens)) {
       if (name.startsWith('--color-')) {
@@ -59,43 +66,55 @@ describe('theme tokens', () => {
       }
     }
   });
-
-  it('keeps the night-airport look: dark navy surfaces and a warm amber accent (product rule)', () => {
+  it('has the intended look: light slate surfaces, or dark navy ones (product rule)', () => {
     for (const surface of SURFACES) {
-      expect(luminance(tokens[surface]), surface).toBeLessThan(0.03);
-      const blue = Number.parseInt(tokens[surface].slice(5, 7), 16);
-      const red = Number.parseInt(tokens[surface].slice(1, 3), 16);
-      expect(blue, surface).toBeGreaterThan(red);
+      const lum = luminance(tokens[surface]);
+      if (themeName === 'light') expect(lum, surface).toBeGreaterThan(0.85);
+      else expect(lum, surface).toBeLessThan(0.03);
+    }
+    if (themeName === 'dark') {
+      for (const surface of SURFACES) {
+        const blue = Number.parseInt(tokens[surface].slice(5, 7), 16);
+        expect(blue, surface).toBeGreaterThan(Number.parseInt(tokens[surface].slice(1, 3), 16));
+      }
     }
     const accent = tokens['--color-accent'];
     expect(Number.parseInt(accent.slice(1, 3), 16)).toBeGreaterThan(
       Number.parseInt(accent.slice(5, 7), 16),
     );
   });
-
   it.each(textPairs)('%s on %s has contrast of at least 4.5:1 (R3)', (color, surface) => {
-    expect(contrast(color, surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens, color, surface)).toBeGreaterThanOrEqual(4.5);
   });
-
   it('keeps dark text on the amber button at least 4.5:1, also on hover', () => {
-    expect(contrast('--color-on-accent', '--color-accent')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('--color-on-accent', '--color-accent-strong')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens, '--color-on-accent', '--color-accent')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens, '--color-on-accent', '--color-accent-strong')).toBeGreaterThanOrEqual(
+      4.5,
+    );
   });
-
   it.each(SURFACES)('keeps control edges and the focus ring at least 3:1 on %s', (surface) => {
-    expect(contrast('--color-control-edge', surface)).toBeGreaterThanOrEqual(3);
-    expect(contrast('--color-focus', surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(tokens, '--color-control-edge', surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(tokens, '--color-focus', surface)).toBeGreaterThanOrEqual(3);
   });
-
-  it('sets the control size to at least 44 px and type to at least 16 px (R4)', () => {
+  it('sets the control size to at least 44 px and body type to at least 16 px (R4)', () => {
     expect(Number.parseInt(tokens['--control-min-size'], 10)).toBeGreaterThanOrEqual(44);
-    expect(tokens['--control-min-size']).toMatch(/px$/);
-    for (const name of ['--font-size-base', '--font-size-small', '--font-size-large']) {
-      expect(Number.parseFloat(tokens[name]) * 16, name).toBeGreaterThanOrEqual(16);
+    expect(Number.parseFloat(tokens['--font-size-base']) * 16).toBeGreaterThanOrEqual(16);
+  });
+  it('keeps nothing essential below 13 px', () => {
+    for (const name of ['--font-size-small', '--font-size-meta', '--font-size-section']) {
+      expect(Number.parseFloat(tokens[name]) * 16, name).toBeGreaterThanOrEqual(13);
     }
   });
 });
-
+describe('light tokens and Radix Colors', () => {
+  it('takes every token marked "radix <name>-<step>" from the package value', () => {
+    const marked = [...tokensCss.matchAll(/(#[0-9a-f]{6});\s*\/\* radix ([a-z]+)-(\d+) \*\//g)];
+    expect(marked.length).toBeGreaterThanOrEqual(8);
+    for (const [, hex, name, step] of marked) {
+      expect(radixCss, `${name}-${step}`).toContain(`--${name}-${step}: ${hex}`);
+    }
+  });
+});
 describe('base styles', () => {
   it('give every kind of interactive control the minimum size from the token (R4)', () => {
     const rule = baseCss.slice(
@@ -135,6 +154,9 @@ describe('component styles', () => {
       '--color-control-edge',
       '--color-focus',
       '--color-on-accent',
+      '--color-accent',
+      '--color-accent-strong',
+      '--color-hairline',
     ]);
     for (const name of used) {
       expect(checked.has(name), name).toBe(true);

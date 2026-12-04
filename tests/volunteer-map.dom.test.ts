@@ -102,12 +102,10 @@ describe('pins', () => {
   });
 });
 describe('map settings', () => {
-  it('uses public OpenStreetMap tiles with attribution, a dark filter and fits the pins', async () => {
+  it('uses public OpenStreetMap tiles with attribution and fits the pins', async () => {
     const { fake } = await open();
     expect(fake.calls.tileUrl).toContain('tile.openstreetmap.org');
     expect(String(fake.calls.tileOptions?.attribution)).toContain('OpenStreetMap');
-    const canvas = volunteer.querySelector<HTMLElement>('.route-map-canvas');
-    expect(canvas?.style.getPropertyValue('--tile-filter')).toContain('invert(1)');
     expect(fake.calls.fitBounds.length).toBeGreaterThan(0);
     expect(volunteer.textContent).toContain('OpenStreetMap contributors');
   });
