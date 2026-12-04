@@ -92,6 +92,10 @@ Status: Tasks 1 to 8 done on 2026-12-03, Task 9 (stretch) not built. Each task i
   - Requirements: R10, R16, R34, R35 (look only). Screenshots: `light-before-*`, then retaken `hero-volunteer-390px.png`, `hero-volunteer-1280px.png`, `hero-org-gaps-390px.png`, `hero-org-gaps-1280px.png`, dark-mode versions `hero-dark-*`, and all `demo-step-*.png`.
   - Done on branch `feat/spec7-task-12-light-redesign` (commits 725af17, 2ad4b2c, 124c8b6, a01db27, log commit below). CARTO tiles need a key since August 2026, so keyless OpenStreetMap tiles are restyled by CSS and CARTO is used when `VITE_CARTO_API_KEY` is set.
 
+- [ ] 13. Night summary in the header, compact overlay route cards (added at the user's request, time is short)
+  - The user's words: "make the cards a little smaller, the claim slot button smaller, maybe put the Low risk information and stuff at the center top header? not in the card list. make that overlay cards only, easy to scroll through." Move the night summary (risk word with dot, date, top reason, Night details) out of the route panel into a compact bar centred at the top (in the header on wide screens, a floating chip over the map on phones). The panel or sheet becomes route cards only: smaller cards, a smaller Claim slot button (still a 44 px hit area), easy to scroll. Behaviour, product rules and one amber primary unchanged.
+  - Requirements: R34, R35, R17 (look and placement only). Screenshots: `compact-before-*`, then retaken hero and demo-step screenshots.
+
 ## Requirement coverage
 
 | Requirement | Task |
