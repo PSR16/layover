@@ -16,7 +16,7 @@ Every step below was run in a browser at 390 by 844 against the Vite dev server 
 
 Open `#volunteer`. Show `hero-volunteer-390px.png` if the screen is not shared.
 
-Expect: a small night bar with the risk word (**LOW** on a normal December night), one reason, and **Night details**. Under it a dark map with three labelled pins, for example "Low · 1 open". The Evanston lakefront pin is larger with an amber outline because it is selected. The sheet at the bottom shows only the Evanston lakefront row.
+Expect: a small night bar with the risk word (**Low** on a normal December night), one reason, and **Night details**. Under it a dark map with three labelled pins, for example "Low · 1 open". The Evanston lakefront pin is larger with a light fill because it is selected. The sheet at the bottom shows only the Evanston lakefront row.
 
 Say: "This is Layover. A volunteer opens it and sees tonight's risk as one word, low, elevated or high, and a map of the patrol routes. Each pin says how risky the route is and whether a slot is open."
 
@@ -26,7 +26,7 @@ Screenshot: `demo-step-1-tonight.png`.
 
 Tap **Night details**. In the **Sample migration level** menu, choose **Heavy, with rough weather**. Tap **Night details** again to close it. The night picker (**Change night**) sits in the same place.
 
-Expect: the bar changes to **HIGH**, with "Heavy bird migration is expected tonight." The pins read **High · 1 open**, **Elevated · 2 open** and **Elevated**. The badges "Sample data" and "Sample weather and season" are inside Night details.
+Expect: the bar changes to **High**, with "Heavy bird migration is expected tonight." The pins read **High · 1 open**, **Elevated · 2 open** and **Elevated**. The badges "Sample data" and "Sample weather and season" are inside Night details.
 
 Say: "We have no live migration forecast here, so I am setting a sample level to show a bad night. It is labelled as sample data."
 
