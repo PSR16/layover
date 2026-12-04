@@ -81,6 +81,10 @@ Status: Tasks 1 to 8 done on 2026-12-03, Task 9 (stretch) not built. Each task i
   - Requirements: R10, R16, R34, R35 (look only, no behaviour change). Tests: update tests that pin old CSS or markup, keep every scan and contrast test passing. Screenshots: `redesign-before-*` first, then `hero-volunteer-390px.png`, `hero-volunteer-1280px.png`, `hero-org-gaps-390px.png`, `hero-org-gaps-1280px.png` retaken, and the demo-step screenshots if they changed.
   - Done on branch `feat/spec7-task-10-visual-redesign` (commits listed in `docs/kiro-log.md`). CSS-only; no test needed changing.
 
+- [ ] 11. Redesign follow-ups (added at the user's request, time is short)
+  - Fix the weak spots Task 10 listed: show "Sample data" once per screen as a quiet caption (not on every section and slot), keep the night bar date from wrapping awkwardly beside the risk word at 390 px, tidy the org view "Edit slot" and "Add slot" stacking, give quiet buttons a visible affordance (a hairline edge or a subtle surface on hover and focus, still 44 px), and retake the hero screenshots with "Night details" closed.
+  - Requirements: R10, R16, R34, R35 (look only). Tests: update any that pin the old markup, keep every scan and contrast test passing.
+
 ## Requirement coverage
 
 | Requirement | Task |
