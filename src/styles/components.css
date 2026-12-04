@@ -2555,3 +2555,13 @@ input {
 .volunteer-stage:not([data-map='failed']) .slot-line:not(:only-child) .slot-details summary {
   min-width: var(--control-min-size);
 }
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-line:not(:only-child))
+  > .route-places-button {
+  margin-top: var(--space-2);
+}
+@media (max-width: 23.99rem) {
+  .volunteer-stage:not([data-map='failed']) .route-row > .route-places-button {
+    margin-top: var(--space-2);
+  }
+}
