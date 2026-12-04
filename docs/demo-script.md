@@ -26,7 +26,7 @@ Screenshot: `demo-step-1-tonight.png`.
 
 Tap **Night details**. In the **Sample migration level** menu, choose **Heavy, with rough weather**. Tap **Night details** again to close it. The night picker (**Change night**) sits in the same place.
 
-Expect: the bar changes to **High**, with "Heavy bird migration is expected tonight." The pins read **High · 1 open**, **Elevated · 2 open** and **Elevated**. The badges "Sample data" and "Sample weather and season" are inside Night details.
+Expect: the bar changes to **High**, with "Heavy bird migration is expected tonight." The pins read **High · 1 open**, **Elevated · 2 open** and **Elevated**. One quiet line under the header says "Sample data: routes, slots and people are invented." and covers the sample items on the screen. The badge "Sample weather and season" is inside Night details.
 
 Say: "We have no live migration forecast here, so I am setting a sample level to show a bad night. It is labelled as sample data."
 
