@@ -1,13 +1,14 @@
 # Demo script: 2 minutes
 
-Every step below was run in a browser at 390 px wide against `npm run dev`. The screenshots in `docs/screenshots/demo-step-*.png` were taken during that run.
+Every step below was run in a browser at 390 by 844 against the Vite dev server (`npm run dev`) and the map-first volunteer screen. The screenshots in `docs/screenshots/demo-step-*.png` were taken during that run.
 
 ## Before you start
 
-- Run `npm run dev` and open `http://localhost:5173/#volunteer` on a phone or a 390 px wide window.
+- Run `npm run dev` and open `http://localhost:5173/#volunteer` on a phone or a 390 px wide window. The phone needs network access for the map tiles.
 - Do the reset step (end of this file) so the device starts clean.
-- The date does not matter. The "Heavy, with rough weather" sample level is scored as a fall night in any month, and the screen says so with the badge "Sample weather and season". The real risk rules still follow the research season dates (about 15 March to 5 June and 15 August to 30 November). Run in a 390 px browser with the clock set to 2 December 2026 and 1 July 2026, the whole script worked.
+- The date does not matter. The "Heavy, with rough weather" sample level is scored as a fall night in any month, and the screen says so with the badge "Sample weather and season". The real risk rules still follow the research season dates (about 15 March to 5 June and 15 August to 30 November). Every step was run in a 390 by 844 browser with the clock set to 2 December 2026 and again to 1 July 2026. The results were the same, apart from the slot times (5:30 to 7:31 AM in December, 3:49 to 5:50 AM in July).
 - Weather for tonight comes live from weather.gov. If it is slow or down, the app says "Weather unavailable" and still works. Step 2 replaces it with sample weather anyway.
+- The screen at 390 px is the night bar on top, the map in the middle and a bottom sheet called **Routes**. At 1280 px the map is the left column and the night bar and routes are on the right (`hero-volunteer-1280px.png`). The steps below use the 390 px screen.
 
 ## Steps
 
@@ -15,41 +16,45 @@ Every step below was run in a browser at 390 px wide against `npm run dev`. The 
 
 Open `#volunteer`. Show `hero-volunteer-390px.png` if the screen is not shared.
 
-Say: "This is Layover. A volunteer opens it and sees tonight's risk as one word, low, elevated or high, with plain reasons. Below are the patrol routes and who is still needed."
+Expect: a small night bar with the risk word (**LOW** on a normal December night), one reason, and **Night details**. Under it a dark map with three labelled pins, for example "Low · 1 open". The Evanston lakefront pin is larger with an amber outline because it is selected. The sheet at the bottom shows only the Evanston lakefront row.
+
+Say: "This is Layover. A volunteer opens it and sees tonight's risk as one word, low, elevated or high, and a map of the patrol routes. Each pin says how risky the route is and whether a slot is open."
 
 Screenshot: `demo-step-1-tonight.png`.
 
 ### 2. Make tonight high (0:20 to 0:35)
 
-Tap **Night details**. In the **Sample migration level** menu, choose **Heavy, with rough weather**.
+Tap **Night details**. In the **Sample migration level** menu, choose **Heavy, with rough weather**. Tap **Night details** again to close it. The night picker (**Change night**) sits in the same place.
 
-Expect: the card changes to **HIGH risk**, with the badges "Sample data" and "Sample weather and season". Evanston lakefront reads `high`, the other routes `elevated`.
+Expect: the bar changes to **HIGH**, with "Heavy bird migration is expected tonight." The pins read **High · 1 open**, **Elevated · 2 open** and **Elevated**. The badges "Sample data" and "Sample weather and season" are inside Night details.
 
 Say: "We have no live migration forecast here, so I am setting a sample level to show a bad night. It is labelled as sample data."
 
 Screenshot: `demo-step-2-high-night.png`.
 
-### 3. Claim a slot in one tap (0:35 to 1:00)
+### 3. Pick a route, then claim a slot (0:35 to 1:05)
 
-Scroll to **Routes**. Tap **Claim slot** on Evanston lakefront. The first time, a **Your name** field opens in the row. Type a name, for example `Sam`, and tap **Claim slot** again.
+Tap the **Elevated · 2 open** pin. The map moves to that route and draws its path, the sheet rises to half height and shows the Lakefront south row. Tap the route name **Evanston lakefront** in the sheet to go back to it. (After a pin tap, the other pins can be off screen or under the sheet, so use the route name to change route.)
 
-Expect: the row says **Claimed**, and **My boarding passes** appears at the top with the route, time, start point and the line "Look and report. Do not touch birds. Tell a trained member of your group."
+Tap the amber **Claim slot** on Evanston lakefront. The first time, a **Your name** field opens in the row. Type a name, for example `Sam`, and tap **Claim slot** again.
 
-Say: "One tap to claim. The first time it asks for a name, never again after that. The pass tells volunteers to look and report. Only trained members of the group handle birds."
+Expect: the sheet is at half height from the moment the name field opens, and stays there after the claim. The pin reads **High · Claimed**. **My boarding passes** opens at the top of the sheet with the route, date and time, start point and the line "Look and report. Do not touch birds. Tell a trained member of your group." The other pins now read **Elevated · Full** and **Elevated**. Lakefront south says Full because this volunteer already holds a slot in the same time window.
 
-Screenshots: `demo-step-3-name-step.png`, `demo-step-4-claimed.png`.
+Say: "Tap a pin or a route name to choose a route. One tap to claim. The first time it asks for a name, never again after that. The pass tells volunteers to look and report. Only trained members of the group handle birds."
 
-### 4. Coordinator sees the gaps (1:00 to 1:20)
+Screenshots: `demo-step-3a-select-pin.png`, `demo-step-3-name-step.png`, `demo-step-4-claimed.png`.
+
+### 4. Coordinator sees the gaps (1:05 to 1:25)
 
 Tap **Organization**. The night level stays the same.
 
-Expect: **Coverage gaps** lists Evanston lakefront (1 more needed) and Lakefront south (2 more needed), and a line "Tonight is rated high. Extra patrol for Evanston lakefront, 5:34 to 7:35 AM." with **Post extra patrol**. The times depend on the date.
+Expect: **Coverage gaps** lists Evanston lakefront (1 more needed) and Lakefront south (2 more needed), and a line "Tonight is rated high. Extra patrol for Evanston lakefront, 5:30 to 7:31 AM." with **Post extra patrol**. The times depend on the date.
 
 Say: "The coordinator sees which routes and windows still have no one. This is the same slot list, seen from the other side."
 
 Screenshot: `demo-step-5-org-gaps.png`. Wide version: `hero-org-gaps-1280px.png`.
 
-### 5. Post an extra patrol (1:20 to 1:35)
+### 5. Post an extra patrol (1:25 to 1:35)
 
 Tap **Post extra patrol**.
 
@@ -59,11 +64,11 @@ Say: "On a high night the app suggests one more patrol. One tap posts it. The co
 
 Screenshot: `demo-step-6-posted.png`.
 
-### 6. Volunteer sees it (1:35 to 1:50)
+### 6. Volunteer sees it on the map screen (1:35 to 1:50)
 
-Tap **Volunteer**.
+Tap **Volunteer**. The sheet starts low and shows the top of the pass, so the route row is below it. Tap the **Routes** handle twice (it goes to half, then full) and scroll the sheet down to the Evanston lakefront row.
 
-Expect: Evanston lakefront now lists **Extra patrol**, 5:34 to 7:35 AM, 0 of 2 filled. Under it you will see "You already have Evanston lakefront, 5:34 to 7:35 AM." because this volunteer holds a slot in the same window. A second device or a different name would see it open.
+Expect: the row lists **Extra patrol**, 5:30 to 7:31 AM, 0 of 2 filled. Under it you will see "You already have Evanston lakefront, 5:30 to 7:31 AM." because this volunteer holds a slot in the same window. A second device or a different name would see it open. The pin still reads **High · Claimed**.
 
 Say: "The new slot shows up for volunteers right away. Layover blocks double booking in the same window."
 
@@ -73,7 +78,7 @@ Screenshot: `demo-step-7-volunteer-extra.png`.
 
 Tap **Organization**, open **People**, tap **Load demo claims**. Do this after step 5. Loading demo claims first fills Evanston lakefront, and the extra patrol suggestion disappears because that route has no gap left.
 
-Expect: "Loaded 4 demo claims." The regular Evanston lakefront slot shows 2 of 2 filled, Lakefront south shrinks to 1 more needed, and invented people appear marked "Sample data".
+Expect: "Loaded 4 demo claims." Coverage gaps then lists Evanston lakefront extra patrol, Lakefront south and Lakefront south extra patrol, each 1 more needed, and invented people appear marked "Sample data".
 
 Say: "With volunteers claiming, the gaps close. These people are invented and labelled as sample data. Everything here is stored on this device only. Sharing between devices is future work."
 
@@ -95,7 +100,7 @@ Do this before each run.
 
    Or clear site data for the page in the browser settings.
 
-Expect: claims, posted slots, name and roster are gone, and the three sample routes return to their starting slots (screenshot `demo-step-9-reset.png`). The sample migration level is not saved, so after any reload set it again in step 2.
+Expect: claims, posted slots, name and roster are gone, no **My boarding passes**, the pins read "Low · 1 open", "Low · 2 open" and "Low" again, and the three sample routes return to their starting slots (screenshot `demo-step-9-reset.png`). The sample migration level is not saved, so after any reload set it again in step 2.
 
 ## Safety and labels to mention
 
@@ -109,6 +114,10 @@ Expect: claims, posted slots, name and roster are gone, and the three sample rou
 - One device. Claims, slots, name and roster live in this browser's `localStorage`. Another phone sees none of it. Sharing across devices is future work.
 - The routes, slots, demo people and migration level are sample data. The risk rules were checked against one Chicago dataset and one site, so treat the levels as a demo of the idea.
 - Live weather can be unavailable. The app then says so and shows what it knows. Steps 2 to 7 do not depend on it.
+- The map needs network. Public OpenStreetMap tiles load from the internet, so offline the map area is grey or empty. If the map code or the tiles fail, the screen says "Could not load the map. Routes are listed below." and the route list still works, including claiming a slot (checked with the map code blocked).
+- The map has three sample routes with hand-set straight-line paths. They are not surveyed patrol walks. Each pin sits at the start of its path.
+- With the sheet at half height the map is a thin strip, so some pins sit under the sheet or the attribution. Tap the route name in the sheet to change route when a pin is hidden.
+- A pin reads "Full" when no slot is open to this volunteer, which includes slots blocked by a same-window claim of their own.
 - "Post extra patrol" only appears when tonight is rated high for a route with a gap. With the rough sample level that holds in any month. A real night outside migration season rarely reaches `high` for a route.
 - Live building data from OpenStreetMap can fail or be rate limited. The app falls back to the saved extract and says so.
 - Credits to show when asked: building data from Overture Maps Foundation (ODbL) and OpenStreetMap contributors, weather from weather.gov and Open-Meteo, collision and radar data from Van Doren et al. 2021 (CC BY 4.0). Full list in `docs/data-sources.md`.
