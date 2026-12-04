@@ -58,7 +58,8 @@ Status: DRAFT, reconciled on 2026-11-28, not started. Each task is sized for one
   - Screenshots: `spec7-task-06-volunteer-390px.png`, `spec7-task-06-volunteer-1280px.png`, `spec7-task-06-high-night-390px.png` (sample level Heavy, with rough weather), and retake `hero-volunteer-390px.png` and `hero-volunteer-1280px.png`.
   - _Requirements: R10, R16, R29, R34, R35_
 
-- [ ] 7. Update the demo script and screenshots
+- [x] 7. Update the demo script and screenshots
+  - Done on branch `docs/spec7-task-07-demo-script`, commits 3ff4e1a (script), 4e49c81 (screenshots), plus the log commit (log entry has details).
   - Rewrite steps 1 to 3 and step 6 of `docs/demo-script.md` for the map-first screen: open `#volunteer`, the map with pins, tap a pin, claim in one tap, the pass in the sheet, the same slot seen from the organization view, the fallback line if the map is blocked. Keep the safety, labels and known limits sections and add the map limits (public tiles, three sample routes, straight-line paths).
   - Run every step in a browser at 390 px against `npm run dev`, with the clock at two dates as in spec 4 Task 12, and retake `docs/screenshots/demo-step-*.png` for the changed steps. Update `README.md` only if it describes the volunteer screen.
   - Tests: none (document); the browser run is the check. Note anything that differs from the plan in the log.
