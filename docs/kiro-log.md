@@ -865,3 +865,16 @@ How to use this file:
 - Update: Honest limits. After a pin tap the map zooms to that route, so the other pins are off screen; changing route is done with the route names in the sheet or by zooming out. At 320 by 568 the map strip is 80 px and shows one pin. The first reason of the night is only inside Night details on screens under 640 px tall. Half-height and the pass-held start were checked in headless Chrome with touch emulation, not on a phone.
 - Update: Task 9 (Near me) was not built, as instructed.
 - Screenshot: yes (spec7-task-08-half-390px.png, spec7-task-08-return-half-390px.png, spec7-task-08-short-320px.png, demo-step-*.png)
+
+### 2026-12-03 · Spec 7 · Task 10 / visual redesign
+- Surface: IDE. Branch `feat/spec7-task-10-visual-redesign`, cut from `main`.
+- What Kiro did: Redesigned the look of both views, CSS only. The user said: "needs better modern UI UX design principles, less business, crisp fonts, not overwhelming." One system UI sans for all text (weights 400, 500, 600), tabular numerals for times and counts, no monospace. The risk word is 40 px semibold and capitalised. Risk badges are a word with a small dot, with no outline. Sample badges are quiet captions. Secondary buttons and links lost their outlines and underlines (colour and weight only); the amber primary is the only filled button. Route rows lost bullets and dividers. The selected route and the boarding pass sit on a raised surface with a 12 to 16 px radius. The org gaps list has no outer box. Map pins are rounded pills; the selected pin is larger with a light fill and dark text. Tiles are greyer and dimmer (`TILE_DARK_FILTER` in `src/config/map.ts`) and the zoom buttons are quieter.
+- Files: src/styles/tokens.css, base.css, components.css (a "Calm pass" block at the end plus `--font-board` removed), src/config/map.ts, .kiro/steering/ux.md, docs/demo-script.md
+- Requirements / evidence: R10, R16, R34, R35 (look only)
+- Tests: no test needed changing; all 1692 pass, `npm run check` passes. A 5-second DOM test timed out once on a loaded machine and passed on rerun.
+- Steering change: `ux.md` no longer says "monospace for board data". It now says one system sans stack, tabular numerals for times, a type scale (14/16/18/20/40 px), and that links and secondary buttons are weight and colour, not underlines or outlines. Demo script says **High**/**Low** (the word is capitalised now, not upper case) and that the selected pin has a light fill.
+- Checks: Playwright at 320, 390, 1024 and 1280 on the rough high night: no horizontal overflow, one amber primary per screen, every control at least 44 px (the only smaller box is the checkbox inside its 44 px label). Colour contrast tokens were not changed.
+- Update: Demo steps were retaken with Night details closed after step 2 (the old run left it open, which pushed the map off the screen).
+- Honest limits: "Sample data" still shows several times per screen, now as quiet text, not once; that needs markup changes. Quiet buttons have no edge, so they read as amber text. On the org view, Edit slot and Add slot are stacked with large gaps. The night date wraps awkwardly beside the risk word at 390 px.
+- Commits: f161983, fe0af25, d887b8c
+- Screenshot: yes (redesign-before-*, redesign-after-*, hero-volunteer-390px/1280px, hero-org-gaps-390px/1280px, demo-step-*)
