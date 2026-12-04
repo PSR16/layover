@@ -50,6 +50,13 @@ describe('pinPoint and cleanPath (R5, R6)', () => {
     const bad = route('a', { path: [[41.1, -87.1]] });
     expect(pinPoint(bad, centre)).toEqual(centre);
   });
+  it('accepts points on the edge of the globe', () => {
+    const edge: [number, number][] = [
+      [90, 180],
+      [-90, -180],
+    ];
+    expect(cleanPath(edge)).toEqual(edge);
+  });
   it('rejects short, non-finite and out-of-range paths', () => {
     expect(cleanPath([[1, 2]])).toBeUndefined();
     expect(

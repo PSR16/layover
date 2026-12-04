@@ -85,6 +85,13 @@ describe('drag', () => {
     drag(300, 300 - DRAG_THRESHOLD + 1);
     expect(height()).toBe('low');
   });
+  it('treats a drag of 10 px as a tap, whatever the threshold constant is', () => {
+    sheet.setHeight('full');
+    drag(300, 290);
+    expect(height()).toBe('low');
+    drag(300, 262);
+    expect(height()).toBe('half');
+  });
   it('ignores a cancelled drag', () => {
     sheet.handle.dispatchEvent(new PointerEvent('pointerdown', { clientY: 300, bubbles: true }));
     sheet.handle.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));

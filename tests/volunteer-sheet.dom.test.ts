@@ -125,6 +125,18 @@ describe('selection', () => {
   });
 });
 
+describe('where the selection starts and what a redraw does', () => {
+  it('keeps a lowered sheet low when the view redraws without a new pass', async () => {
+    await open();
+    await tap(amber()[0]);
+    expect(height()).toBe('half');
+    handle().click();
+    handle().click();
+    expect(height()).toBe('low');
+    await tap(selectButton(1));
+    expect(height()).toBe('low');
+  });
+});
 describe('the one amber button', () => {
   it('sits on the selected route and moves with the selection (Property 6)', async () => {
     await open();

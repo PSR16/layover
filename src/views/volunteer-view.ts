@@ -14,7 +14,7 @@ import { mountNightSection } from './night-section.ts';
 import { mountPersonDetails } from './person-details.ts';
 import { createRouteMapPanel, type MapStatus } from './route-map-panel.ts';
 import { mountRoutesSection, type RoutesSection } from './routes-section.ts';
-import { isClaimable } from './routes-slots.ts';
+import { firstClaimableRouteId } from './routes-slots.ts';
 import type { RowsUpdate } from './routes-state.ts';
 /** Wait for the on-screen keyboard to finish opening before scrolling a field into view. */
 const KEYBOARD_DELAY_MS = 250;
@@ -42,10 +42,9 @@ function mountMap(page: Document, mapSection: HTMLElement, context: AppContext, 
   const onRows = ({ rows, centreOf, levelOnly, passCount }: RowsUpdate) => {
     wiring.reconciling = true;
     // With no valid selection, start on the first route that has a slot to claim (R22).
-    const claimable = rows.find((row) => row.slotLines.some(isClaimable));
     selection.reconcile(
       rows.map((row) => row.route.id),
-      claimable?.route.id ?? null,
+      firstClaimableRouteId(rows),
     );
     wiring.reconciling = false;
     const shown = levelOnly ? rows.map((row) => ({ ...row, slotLines: [] })) : rows;

@@ -23,6 +23,10 @@ export function firstClaimableId(
   }
   return null;
 }
+/** The first route, in drawing order, that has a slot to claim, else null (spec 7 R22). */
+export function firstClaimableRouteId(rows: readonly RouteRow[]): string | null {
+  return rows.find((row) => row.slotLines.some((line) => isClaimable(line)))?.route.id ?? null;
+}
 /** The first open slot in the order the rows are drawn, else the first line. */
 export function firstDetailsId(rows: readonly RouteRow[]): string | null {
   const lines = rows.flatMap((row) => row.slotLines);

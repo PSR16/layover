@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fastCheck from 'fast-check';
-import { firstClaimableId } from '../src/views/routes-slots.ts';
+import { firstClaimableId, firstClaimableRouteId } from '../src/views/routes-slots.ts';
 import { line, route, rowOf } from './helpers/route-pin-rows.ts';
 
 describe('firstClaimableId with a preferred route (spec 7 R22)', () => {
@@ -21,6 +21,18 @@ describe('firstClaimableId with a preferred route (spec 7 R22)', () => {
   });
 });
 
+describe('firstClaimableRouteId (spec 7 R22)', () => {
+  it('skips routes with nothing to claim and is null when no route has a slot', () => {
+    const rows = [
+      rowOf('high', [line({ id: 'a1', mine: true })], route('a')),
+      rowOf('low', [line({ id: 'b1', state: 'full' })], route('b')),
+      rowOf('low', [line({ id: 'c1' })], route('c')),
+    ];
+    expect(firstClaimableRouteId(rows)).toBe('c');
+    expect(firstClaimableRouteId(rows.slice(0, 2))).toBeNull();
+    expect(firstClaimableRouteId([])).toBeNull();
+  });
+});
 function rowsFrom(items: boolean[][]) {
   return items.map((open, row) => {
     const lines = open.map((isOpen, index) =>
