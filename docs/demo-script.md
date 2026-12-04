@@ -6,7 +6,7 @@ Every step below was run in a browser at 390 by 844 against the Vite dev server 
 
 - Run `npm run dev` and open `http://localhost:5173/#volunteer` on a phone or a 390 px wide window. The phone needs network access for the map tiles.
 - Do the reset step (end of this file) so the device starts clean.
-- The date does not matter. The "Heavy, with rough weather" sample level is scored as a fall night in any month, and the screen says so with the badge "Sample weather and season". The real risk rules still follow the research season dates (about 15 March to 5 June and 15 August to 30 November). Every step was run in a 390 by 844 browser with the clock set to 2 December 2026 and again to 1 July 2026. The results were the same, apart from the slot times (5:30 to 7:31 AM in December, 3:49 to 5:50 AM in July).
+- The date does not matter. The "Heavy, with rough weather" sample level is scored as a fall night in any month, and the screen says so with the badge "Sample weather and season". The real risk rules still follow the research season dates (about 15 March to 5 June and 15 August to 30 November). Every step was run in a 390 by 844 browser with the clock set to 2 December 2026 and again to 1 July 2026. The results were the same, apart from the slot times (5:29 to 7:30 AM in December, 3:49 to 5:50 AM in July).
 - Weather for tonight comes live from weather.gov. If it is slow or down, the app says "Weather unavailable" and still works. Step 2 replaces it with sample weather anyway.
 - The screen at 390 px is the night bar on top, the map in the middle and a bottom sheet called **Routes**. At 1280 px the map is the left column and the night bar and routes are on the right (`hero-volunteer-1280px.png`). The steps below use the 390 px screen.
 
@@ -34,7 +34,7 @@ Screenshot: `demo-step-2-high-night.png`.
 
 ### 3. Pick a route, then claim a slot (0:35 to 1:05)
 
-Tap the **Elevated · 2 open** pin. The map moves to that route and draws its path, the sheet rises to half height and shows the Lakefront south row. Tap the route name **Evanston lakefront** in the sheet to go back to it. (After a pin tap, the other pins can be off screen or under the sheet, so use the route name to change route.)
+Tap the **Elevated · 2 open** pin. The map moves to that route and draws its path, the sheet rises to half height and shows the Lakefront south row with its **Claim slot** button. At half height the map keeps at least 40 percent of the screen, so the selected pin stays on the map and clear of the OpenStreetMap credit. Tap the route name **Evanston lakefront** in the sheet to go back to it. (After a pin tap the map zooms to that route and the other pins are off screen, so use the route names in the sheet to change route.)
 
 Tap the amber **Claim slot** on Evanston lakefront. The first time, a **Your name** field opens in the row. Type a name, for example `Sam`, and tap **Claim slot** again.
 
@@ -48,7 +48,7 @@ Screenshots: `demo-step-3a-select-pin.png`, `demo-step-3-name-step.png`, `demo-s
 
 Tap **Organization**. The night level stays the same.
 
-Expect: **Coverage gaps** lists Evanston lakefront (1 more needed) and Lakefront south (2 more needed), and a line "Tonight is rated high. Extra patrol for Evanston lakefront, 5:30 to 7:31 AM." with **Post extra patrol**. The times depend on the date.
+Expect: **Coverage gaps** lists Evanston lakefront (1 more needed) and Lakefront south (2 more needed), and a line "Tonight is rated high. Extra patrol for Evanston lakefront, 5:29 to 7:30 AM." with **Post extra patrol**. The times depend on the date.
 
 Say: "The coordinator sees which routes and windows still have no one. This is the same slot list, seen from the other side."
 
@@ -66,9 +66,9 @@ Screenshot: `demo-step-6-posted.png`.
 
 ### 6. Volunteer sees it on the map screen (1:35 to 1:50)
 
-Tap **Volunteer**. The sheet starts low and shows the top of the pass, so the route row is below it. Tap the **Routes** handle twice (it goes to half, then full) and scroll the sheet down to the Evanston lakefront row.
+Tap **Volunteer**. With a saved pass the sheet opens at half height and scrolls the selected route, Evanston lakefront, into view. No tap is needed.
 
-Expect: the row lists **Extra patrol**, 5:30 to 7:31 AM, 0 of 2 filled. Under it you will see "You already have Evanston lakefront, 5:30 to 7:31 AM." because this volunteer holds a slot in the same window. A second device or a different name would see it open. The pin still reads **High · Claimed**.
+Expect: the row lists **Extra patrol** on its own line, then 5:29 to 7:30 AM and 0 of 2 filled on one line. Under it you will see "You already have Evanston lakefront, 5:29 to 7:30 AM." because this volunteer holds a slot in the same window. A second device or a different name would see it open. The pin still reads **High · Claimed**.
 
 Say: "The new slot shows up for volunteers right away. Layover blocks double booking in the same window."
 
@@ -116,7 +116,8 @@ Expect: claims, posted slots, name and roster are gone, no **My boarding passes*
 - Live weather can be unavailable. The app then says so and shows what it knows. Steps 2 to 7 do not depend on it.
 - The map needs network. Public OpenStreetMap tiles load from the internet, so offline the map area is grey or empty. If the map code or the tiles fail, the screen says "Could not load the map. Routes are listed below." and the route list still works, including claiming a slot (checked with the map code blocked).
 - The map has three sample routes with hand-set straight-line paths. They are not surveyed patrol walks. Each pin sits at the start of its path.
-- With the sheet at half height the map is a thin strip, so some pins sit under the sheet or the attribution. Tap the route name in the sheet to change route when a pin is hidden.
+- After a pin tap the map zooms to that route, so the other pins are off screen. Tap a route name in the sheet to change route, or zoom the map out.
+- On a very short phone (320 by 568) the night bar drops its first reason line (it moves into **Night details**) and the map is a strip of about 80 px with one pin visible. **Claim slot** is on screen with the sheet low. Raise the sheet to half to see the other pins.
 - A pin reads "Full" when no slot is open to this volunteer, which includes slots blocked by a same-window claim of their own.
 - "Post extra patrol" only appears when tonight is rated high for a route with a gap. With the rough sample level that holds in any month. A real night outside migration season rarely reaches `high` for a route.
 - Live building data from OpenStreetMap can fail or be rate limited. The app falls back to the saved extract and says so.
