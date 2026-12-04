@@ -47,11 +47,12 @@ function failureText(state: State): string | null {
   }
   return slots && slots.failed.length > 0 ? SLOTS_PARTIAL : null;
 }
-function createHeader(drawing: Drawing, isSample: boolean): HTMLElement {
+function createHeader(drawing: Drawing, isSample: boolean, count: number): HTMLElement {
   const { page, state } = drawing;
   const header = page.createElement('div');
   header.className = 'routes-header';
   header.append(textNode(page, 'h2', 'board-title', ROUTES_HEADING));
+  if (count > 0) header.append(textNode(page, 'span', 'routes-count', String(count)));
   if (isSample) {
     header.append(createBadge(page, { text: SAMPLE_LABEL, tone: 'sample' }));
   }
@@ -200,6 +201,7 @@ function createTop(drawing: Drawing, rows: RouteRow[], line: string | null, fail
     createHeader(
       drawing,
       rows.some((row) => row.isSample),
+      rows.length,
     ),
     ...(line ? [statusNode(page, line)] : []),
     ...(failure ? [createRetry(drawing)] : []),

@@ -98,14 +98,19 @@ function attributionRoom(container: HTMLElement): number {
  */
 function fitPadding(container: HTMLElement): FitSpace {
   const space = fitPaddingBase(container);
-  const inset = leftInset(container);
-  if (!inset || !space.paddingTopLeft) return space;
-  return { ...space, paddingTopLeft: [space.paddingTopLeft[0] + inset, space.paddingTopLeft[1]] };
+  const inset = insetOf(container, '--map-inset-left');
+  const top = insetOf(container, '--map-inset-top');
+  if (!(inset || top) || !space.paddingTopLeft) return space;
+  const [left, above] = space.paddingTopLeft;
+  return { ...space, paddingTopLeft: [left + inset, above + top] };
 }
-/** On a wide screen a floating panel covers the map's left edge; CSS says how far (--map-inset-left). */
-function leftInset(container: HTMLElement): number {
+/**
+ * A floating panel covers the map's left edge on a wide screen, and the night chip covers its top
+ * edge on a phone. CSS says how far (--map-inset-left, --map-inset-top).
+ */
+function insetOf(container: HTMLElement, name: string): number {
   const view = container.ownerDocument.defaultView;
-  const value = view?.getComputedStyle?.(container).getPropertyValue('--map-inset-left') ?? '';
+  const value = view?.getComputedStyle?.(container).getPropertyValue(name) ?? '';
   const pixels = Number.parseFloat(value);
   return Number.isFinite(pixels) ? pixels : 0;
 }

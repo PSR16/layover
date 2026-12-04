@@ -25,11 +25,38 @@ const change = async (id: string, value: string) => {
   select.dispatchEvent(new window.Event('change'));
   await settle();
 };
+describe('night details popover (spec 7 Task 13)', () => {
+  it('closes on Escape and returns focus to its button, and on a press outside', async () => {
+    const { stop } = await mount();
+    const details = container.querySelector('details') as HTMLDetailsElement;
+    const summary = details.querySelector('summary') as HTMLElement;
+    details.open = true;
+    const inside = details.querySelector('select') as HTMLElement;
+    inside.focus();
+    inside.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(details.open).toBe(false);
+    expect(document.activeElement).toBe(summary);
+    details.open = true;
+    document.body.dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    expect(details.open).toBe(false);
+    stop();
+    details.open = true;
+    document.body.dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    expect(details.open).toBe(true);
+  });
+  it('keeps conditions, pickers and the credits slot inside one panel', async () => {
+    await mount();
+    const panel = container.querySelector('.night-details > .night-panel') as HTMLElement;
+    expect(panel.querySelector('.conditions')).not.toBeNull();
+    expect(panel.querySelector('#bar-select')).not.toBeNull();
+    expect(panel.children).toHaveLength(5);
+  });
+});
 describe('compact night bar', () => {
   it('shows the risk word with the date, then one reason, and one Night details control', async () => {
     await mount();
     expect(text('.night-head .risk-word')).toMatch(/^(Low|Elevated|High)$/);
-    expect(text('.night-head')).toContain('Tonight, 2026-11-26');
+    expect(text('.night-head')).toContain('Tonight, 26 Nov');
     expect(container.querySelectorAll('.night-bar .night-reason')).toHaveLength(1);
     expect(container.querySelectorAll('summary')).toHaveLength(1);
     expect(text('summary')).toBe('Night details');
@@ -99,7 +126,7 @@ describe('compact night bar', () => {
   it('shows a replay night with its date and no sample level picker', async () => {
     const { context } = await mount();
     await change('bar-select', 'radar-2018-05-01');
-    expect(text('.night-head')).toContain('Night of 2018-05-01');
+    expect(text('.night-head')).toContain('Night of 1 May');
     expect(container.querySelector('#bar-level')).toBeNull();
     expect(context.store.get().nightId).toBe('radar-2018-05-01');
   });

@@ -2063,3 +2063,495 @@ input {
 #app:has(.volunteer-stage:not([data-map='failed'])) > .app-header {
   padding-inline: var(--space-4);
 }
+/*
+ * Compact night summary and route cards (spec 7 Task 13). The night summary leaves the route panel:
+ * on a wide screen it sits centred in the header, on a phone it floats over the top of the map as a
+ * white pill. "Night details" opens a small popover under it. The panel and the sheet hold route
+ * cards only. These rules come last and override the older stage rules above on purpose.
+ */
+#app:has(.volunteer-stage:not([data-map='failed'])) {
+  position: relative;
+  --header-height: 61px;
+}
+.app-main.volunteer-stage:not([data-map='failed']) {
+  --map-inset-top: 24px;
+}
+.app-main.volunteer-stage:not([data-map='failed']) > section:first-child {
+  position: absolute;
+  z-index: 1200;
+  top: var(--space-2);
+  left: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  max-height: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  overflow: visible;
+  border-radius: 28px;
+  background: var(--color-surface);
+  box-shadow: var(--elevation);
+  clip-path: none;
+}
+.volunteer-stage:not([data-map='failed']) .night-bar {
+  min-width: 0;
+}
+.volunteer-stage:not([data-map='failed']) .night-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.volunteer-stage:not([data-map='failed']) .night-head .risk-word {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.volunteer-stage:not([data-map='failed']) .night-head .risk-word::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+.volunteer-stage:not([data-map='failed']) .night-head .night-date {
+  display: inline;
+  margin: 0;
+  font-size: var(--font-size-meta);
+  white-space: nowrap;
+}
+.volunteer-stage:not([data-map='failed']) .night-risk-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  font-size: var(--font-size-meta);
+}
+.volunteer-stage:not([data-map='failed']) .night-reason {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Night details: a pill 32 px tall inside a 44 px hit area (transparent border). */
+.volunteer-stage:not([data-map='failed']) .night-details {
+  margin: 0;
+}
+.volunteer-stage:not([data-map='failed']) .night-details > summary {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: var(--control-min-size);
+  min-height: var(--control-min-size);
+  padding: 0 var(--space-3);
+  border: 6px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  background-clip: padding-box;
+  color: var(--color-text);
+  font-size: var(--font-size-meta);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  list-style: none;
+  outline-offset: -4px;
+}
+.volunteer-stage:not([data-map='failed']) .night-details > summary:hover {
+  background-color: var(--color-hairline);
+}
+.volunteer-stage:not([data-map='failed']) .night-panel {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  right: 0;
+  max-height: min(70dvh, 30rem);
+  padding: var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--elevation);
+}
+.volunteer-stage:not([data-map='failed']) .night-panel > * + * {
+  margin-top: var(--space-3);
+}
+.volunteer-stage:not([data-map='failed']) .night-panel > :empty {
+  display: none;
+}
+.volunteer-stage:not([data-map='failed']) .night-panel .credits {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-hairline);
+}
+@media (max-width: 23.99rem) {
+  .volunteer-stage:not([data-map='failed']) .night-head .night-when {
+    display: none;
+  }
+}
+/* A phone: zoom buttons and the tile notice sit under the floating summary. */
+@media (max-width: 63.99rem) {
+  .app-main.volunteer-stage:not([data-map='failed']) {
+    position: relative;
+  }
+  .route-map-canvas.leaflet-container .leaflet-top {
+    top: calc(var(--space-2) + 4rem);
+  }
+  .volunteer-stage:not([data-map='failed']) .map-tile-line {
+    top: calc(var(--space-2) + 4rem);
+    left: var(--space-2);
+    right: var(--space-2);
+    border-radius: var(--radius);
+  }
+}
+/* Wide: the summary is centred in the header, on one line, with no card around it. */
+@media (min-width: 64rem) {
+  .app-main.volunteer-stage:not([data-map='failed']) {
+    --map-inset-top: 0px;
+    position: static;
+  }
+  .app-main.volunteer-stage:not([data-map='failed']) > section:first-child {
+    top: 0;
+    left: 50%;
+    right: auto;
+    grid-column: auto;
+    grid-row: auto;
+    width: max-content;
+    max-width: min(40rem, calc(100% - 38rem));
+    height: var(--header-height);
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: translateX(-50%);
+    column-gap: var(--space-3);
+  }
+  .volunteer-stage:not([data-map='failed']) .night-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .volunteer-stage:not([data-map='failed']) .night-head {
+    flex: none;
+  }
+  .volunteer-stage:not([data-map='failed']) .night-reason {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: var(--font-size-small);
+  }
+  .volunteer-stage:not([data-map='failed']) .night-panel {
+    left: auto;
+    width: 22rem;
+    max-width: calc(100vw - var(--space-4) * 2);
+  }
+  /* The route panel is one floating card down the left side. */
+  .volunteer-stage:not([data-map='failed']) .sheet {
+    grid-row: 1 / -1;
+    margin: var(--space-4);
+    max-height: calc(100% - var(--space-4) * 2);
+    border-radius: var(--radius-lg);
+    clip-path: none;
+  }
+}
+/* Routes label with the count, then cards only. */
+.routes-header {
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.routes-header .board-title {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.routes-count {
+  min-width: 1.5rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-meta);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.5rem;
+  text-align: center;
+}
+.volunteer-stage:not([data-map='failed']) .sheet-body {
+  scroll-snap-type: y proximity;
+  scrollbar-color: var(--color-control-edge) transparent;
+  scrollbar-width: thin;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .volunteer-stage:not([data-map='failed']) .sheet-body {
+    scroll-behavior: smooth;
+  }
+}
+@media (min-width: 64rem) {
+  .volunteer-stage:not([data-map='failed']) .sheet-body {
+    padding-top: var(--space-4);
+  }
+}
+.volunteer-stage:not([data-map='failed']) .route-list {
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+/* A card: name and level on one line, one reason, one meta line, then the actions. */
+.volunteer-stage:not([data-map='failed']) .route-row,
+.volunteer-stage:not([data-map='failed']) .route-row + .route-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius);
+  background: transparent;
+  scroll-margin-block: var(--space-2);
+  scroll-snap-align: start;
+}
+.volunteer-stage:not([data-map='failed']) .route-row.route-row-selected {
+  padding: var(--space-2) var(--space-3);
+  border-color: var(--color-control-edge);
+  background: var(--color-surface);
+  box-shadow: var(--elevation);
+}
+.volunteer-stage:not([data-map='failed']) .route-row > * {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-block: 0;
+}
+.volunteer-stage:not([data-map='failed']) .route-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: calc(var(--space-1) * -1);
+}
+.volunteer-stage:not([data-map='failed']) .route-name {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+.volunteer-stage:not([data-map='failed']) .route-select {
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+.volunteer-stage:not([data-map='failed']) .route-select:hover {
+  text-decoration: underline;
+}
+.volunteer-stage:not([data-map='failed']) .route-row .board-reasons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-meta);
+  line-height: 1.4;
+}
+.volunteer-stage:not([data-map='failed'])
+  .route-row:not(.route-row-selected)
+  .board-reasons
+  li
+  + li {
+  display: none;
+}
+.volunteer-stage:not([data-map='failed']) .route-note,
+.volunteer-stage:not([data-map='failed']) .route-status {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-meta);
+}
+.volunteer-stage:not([data-map='failed']) .slot-lines {
+  margin: 0;
+  padding: 0;
+}
+.volunteer-stage:not([data-map='failed']) .slot-line {
+  gap: var(--space-1) var(--space-2);
+  padding: 0;
+  border: 0;
+  font-size: var(--font-size-meta);
+  font-variant-numeric: tabular-nums;
+}
+.volunteer-stage:not([data-map='failed']) .slot-line .slot-window,
+.volunteer-stage:not([data-map='failed']) .slot-line .slot-filled {
+  font-size: var(--font-size-small);
+}
+.volunteer-stage:not([data-map='failed']) .slot-line .slot-filled {
+  color: var(--color-text-muted);
+}
+/* One slot on the card: meta line, then Claim slot, Details and Show places on one row. */
+.volunteer-stage:not([data-map='failed']) .route-row:has(.slot-lines > .slot-line:only-child),
+.volunteer-stage:not([data-map='failed'])
+  .route-row
+  + .route-row:has(.slot-lines > .slot-line:only-child) {
+  row-gap: 0;
+}
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .slot-lines,
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .slot-line {
+  display: contents;
+}
+.volunteer-stage:not([data-map='failed']) .route-row:has(.slot-lines > .slot-line:only-child) > * {
+  order: 10;
+}
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .slot-kind {
+  order: 29;
+}
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .slot-window,
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .slot-filled {
+  order: 30;
+  flex: 0 0 auto;
+}
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .slot-filled::before {
+  content: '\00b7';
+  margin-right: var(--space-2);
+}
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .slot-line::after {
+  content: '';
+  order: 31;
+  flex: 1 1 100%;
+  height: 0;
+}
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .slot-action {
+  order: 32;
+  flex: 0 0 auto;
+}
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .slot-action:not(.claim-button) {
+  flex: 1 1 100%;
+}
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .slot-details {
+  order: 33;
+  flex: 0 0 auto;
+}
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .slot-details[open] {
+  flex: 1 1 100%;
+}
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .route-places-button {
+  order: 34;
+  flex: 0 0 auto;
+}
+.volunteer-stage:not([data-map='failed'])
+  .route-row:has(.slot-lines > .slot-line:only-child)
+  .route-places-button[aria-expanded='true'] {
+  order: 34;
+}
+.volunteer-stage:not([data-map='failed']) .route-row > .route-places-button ~ * {
+  order: 40;
+}
+/* Claim slot: a 34 px pill inside a 44 px hit area. Amber only when it is the primary. */
+.volunteer-stage:not([data-map='failed']) .claim-button {
+  box-sizing: border-box;
+  min-width: var(--control-min-size);
+  min-height: var(--control-min-size);
+  padding: 0 var(--space-4);
+  border: 5px solid transparent;
+  background-clip: padding-box;
+  font-size: var(--font-size-small);
+  line-height: 1;
+}
+.volunteer-stage:not([data-map='failed']) .claim-button:not(.primary) {
+  background-color: var(--color-surface-raised);
+}
+.volunteer-stage:not([data-map='failed']) .claim-button:focus-visible {
+  outline-offset: -3px;
+}
+/* Details and Show places are quiet text controls. */
+.volunteer-stage:not([data-map='failed']) .slot-details summary,
+.volunteer-stage:not([data-map='failed']) .route-places-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-min-size);
+  padding: 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  text-decoration: none;
+}
+.volunteer-stage:not([data-map='failed']) .slot-details summary:hover,
+.volunteer-stage:not([data-map='failed']) .route-places-button:hover {
+  color: var(--color-text);
+}
+.volunteer-stage:not([data-map='failed']) .route-row > .route-places-button {
+  flex: 0 0 auto;
+}
+/* Several slots on one card: each slot is one row, window and count, then Claim slot and Details. */
+.volunteer-stage:not([data-map='failed']) .slot-lines {
+  display: grid;
+  gap: var(--space-1);
+}
+.volunteer-stage:not([data-map='failed']) .slot-line .slot-action {
+  flex: 0 0 auto;
+  order: 5;
+  min-width: var(--control-min-size);
+}
+.volunteer-stage:not([data-map='failed']) .slot-line .slot-details {
+  order: 6;
+}
+.volunteer-stage:not([data-map='failed']) .slot-line .slot-details-mark {
+  margin-left: auto;
+}
+/* The Routes label stays at the top while the cards scroll under it. */
+.volunteer-stage:not([data-map='failed']) .routes-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block: var(--space-1);
+  background: var(--color-surface);
+}
+.volunteer-stage:not([data-map='failed']) .route-row {
+  scroll-margin-top: 2.5rem;
+}
+@media (max-width: 63.99rem) {
+  .volunteer-stage:not([data-map='failed']) .routes-count {
+    display: none;
+  }
+  .volunteer-stage:not([data-map='failed']) .routes-header {
+    position: static;
+    padding: 0;
+  }
+}
+.volunteer-stage:not([data-map='failed']) .sheet-body {
+  scroll-padding-top: 2.75rem;
+}
+.volunteer-stage:not([data-map='failed']) .slot-line:not(:only-child)::after {
+  content: '';
+  order: 4;
+  flex: 1 1 100%;
+  height: 0;
+}
+.volunteer-stage:not([data-map='failed']) .slot-line:not(:only-child) .slot-details-mark {
+  margin-left: 0;
+}
+.volunteer-stage:not([data-map='failed']) .slot-line:not(:only-child) .slot-details summary {
+  min-width: var(--control-min-size);
+}

@@ -65,7 +65,7 @@ describe('night panel in both views (R6, R9, R29)', () => {
   it('shows tonight with its labels, a risk word and reasons on the volunteer view', async () => {
     await start('#volunteer');
     const text = document.querySelector('.app-main').textContent;
-    expect(text).toContain('Tonight, 2026-11-26');
+    expect(text).toContain('Tonight, 26 Nov');
     expect(text).toContain('Sample data');
     expect(text).toContain('Sample migration level');
     expect(text).toContain('Weather from weather.gov');

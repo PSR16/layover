@@ -65,7 +65,8 @@ function createSlots(page: Document, container: HTMLElement, compact: boolean): 
   ) as [HTMLElement, HTMLElement, HTMLElement];
   const details = createDetails(page, compact);
   if (compact) {
-    container.replaceChildren(board, details.root, credits);
+    container.replaceChildren(board, details.root);
+    details.credits.append(credits);
     return { board, selector: details.selector, details, credits };
   }
   container.replaceChildren(board, selector, details.root, credits);
@@ -146,5 +147,6 @@ export function mountNightSection(container: HTMLElement, options: SectionOption
   return () => {
     requestNumber += 1;
     stop();
+    slots.details.stop();
   };
 }

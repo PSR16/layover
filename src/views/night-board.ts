@@ -6,6 +6,7 @@
 import { createBadge } from '../components/badge.ts';
 import { riskWord } from '../lib/data-labels.ts';
 import type { NightModel } from '../lib/night-model.ts';
+import { shortNightTitle } from '../lib/night-label.ts';
 import type { Badge } from '../lib/types.ts';
 function riskAnswer(page: Document, model: NightModel) {
   const answer = page.createElement('p');
@@ -81,7 +82,10 @@ function barHead(page: Document, model: NightModel) {
   const label = page.createElement('span');
   label.className = 'night-risk-label';
   label.textContent = 'risk';
-  date.append(label, `, ${model.title}`);
+  const when = page.createElement('span');
+  when.className = 'night-when';
+  when.textContent = shortNightTitle(model.title);
+  date.append(label, when);
   head.append(word, ' ', date);
   return head;
 }
