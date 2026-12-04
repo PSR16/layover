@@ -76,6 +76,10 @@ Status: Tasks 1 to 8 done on 2026-12-03, Task 9 (stretch) not built. Each task i
   - Tests: unit against known Chicago distances, Property 7, DOM with a fake geolocation (no request before the tap, sorts on success, denial and timeout keep the order and show the line, no `localStorage` write, no network call). Screenshots: `spec7-task-09-near-me-390px.png`, `spec7-task-09-near-me-1280px.png`, plus `ux.md` check. Add one line to `docs/demo-script.md`.
   - _Requirements: R31, R32_
 
+- [ ] 10. Visual redesign: calmer, crisper, less busy (added at the user's request, time is short)
+  - The user's words: "needs better modern UI UX design principles, less business, crisp fonts, not overwhelming." Redesign the look of both views from the screenshots, reducing visual noise: fewer boxes, borders, underlines and badges, more whitespace, one clear hierarchy per screen. Crisp modern type: a system UI sans stack (system-ui, -apple-system, Segoe UI, Roboto, Inter) with tabular numerals for times and counts; stop using monospace for the risk word, times and pills (this changes the earlier "monospace for board data" rule in `ux.md`, update `ux.md` and its tests and log the change). Keep navy and amber tokens, contrast tests, 44 px targets, one amber primary, all product rules and all behaviour.
+  - Requirements: R10, R16, R34, R35 (look only, no behaviour change). Tests: update tests that pin old CSS or markup, keep every scan and contrast test passing. Screenshots: `redesign-before-*` first, then `hero-volunteer-390px.png`, `hero-volunteer-1280px.png`, `hero-org-gaps-390px.png`, `hero-org-gaps-1280px.png` retaken, and the demo-step screenshots if they changed.
+
 ## Requirement coverage
 
 | Requirement | Task |
