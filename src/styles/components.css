@@ -1335,10 +1335,29 @@ a.control[aria-current='page'] {
     font-size: var(--font-size-small);
   }
 }
+/*
+ * Short phones: the bar drops its reason line (it moves into Night details) and the map strip
+ * is a little shorter, so the sheet keeps room for the claim button without scrolling.
+ */
+.night-reason-short {
+  display: none;
+}
+@media (max-height: 39.99rem) and (max-width: 63.99rem) {
+  .volunteer-stage:not([data-map='failed']) .night-reason {
+    display: none;
+  }
+  .volunteer-stage:not([data-map='failed']) .night-reason-short {
+    display: block;
+    margin: 0;
+  }
+  .volunteer-stage:not([data-map='failed']) .sheet[data-height='low'] {
+    max-height: 20rem;
+  }
+}
 /* Short phones: the map is a strip, so its zoom buttons go and pinching still works. */
 @media (max-height: 40rem) and (max-width: 63.99rem) {
   .app-main.volunteer-stage:not([data-map='failed']) > section[aria-label='Route map'] {
-    min-height: 6rem;
+    min-height: 5rem;
   }
   .route-map-canvas.leaflet-container .leaflet-control-zoom.leaflet-bar {
     display: none;

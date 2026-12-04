@@ -102,11 +102,19 @@ export function renderCompactBoard(container: HTMLElement, model: NightModel): v
   }
   container.replaceChildren(bar);
 }
+/** The bar's reason again, shown only where CSS hides it from the bar (screens under 640 px tall). */
+function shortScreenReason(page: Document, reason: string) {
+  const line = page.createElement('p');
+  line.className = 'night-reason-short';
+  line.textContent = reason;
+  return line;
+}
 /** The rest of the night for the Night details control: other reasons, conditions, missing inputs. */
 export function fillCompactBody(body: HTMLElement, model: NightModel): void {
   const page = body.ownerDocument;
   const rest = model.reasons.slice(1);
   body.replaceChildren(
+    ...(model.reasons.length > 0 ? [shortScreenReason(page, model.reasons[0])] : []),
     ...(rest.length > 0 ? [reasonList(page, rest)] : []),
     conditionList(page, model.rows),
     ...(model.missing.length > 0 ? [missingNote(page, model.missing)] : []),

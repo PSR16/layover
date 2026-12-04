@@ -58,6 +58,15 @@ describe('compact night bar', () => {
     expect(first.length).toBeGreaterThan(0);
     expect(rest).not.toContain(first);
   });
+  it('repeats the first reason in details for short screens, outside the reason list', async () => {
+    const { context } = await mount();
+    context.store.set({ sampleLevel: 'heavy' });
+    await settle();
+    const first = text('.night-reason');
+    expect(text('.night-details-body .night-reason-short')).toBe(first);
+    const listed = [...container.querySelectorAll('.night-details-body .board-reasons li')];
+    expect(listed.map((node) => node.textContent)).not.toContain(first);
+  });
   it('shows a loading line in the bar and no stale details while weather loads', async () => {
     const context = fakeContext(fakeLoaders());
     mountNightSection(container, { ...context, idPrefix: 'bar', compact: true });
