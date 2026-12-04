@@ -8,7 +8,7 @@ Every step below was run in a browser at 390 by 844 against the Vite dev server 
 - Do the reset step (end of this file) so the device starts clean.
 - The date does not matter. The "Heavy, with rough weather" sample level is scored as a fall night in any month, and the screen says so with the badge "Sample weather and season". The real risk rules still follow the research season dates (about 15 March to 5 June and 15 August to 30 November). Every step was run in a 390 by 844 browser with the clock set to 2 December 2026 and again to 1 July 2026. The results were the same, apart from the slot times (5:29 to 7:30 AM in December, 3:49 to 5:50 AM in July).
 - Weather for tonight comes live from weather.gov. If it is slow or down, the app says "Weather unavailable" and still works. Step 2 replaces it with sample weather anyway.
-- The screen at 390 px is the night bar on top, the map in the middle and a bottom sheet called **Routes**. At 1280 px the map fills the screen and the night bar and routes sit in a white panel floating on its left (`hero-volunteer-1280px.png`). The app is light by default and switches to the dark navy theme when the device is set to dark (`hero-dark-volunteer-390px.png`). The steps below use the 390 px screen.
+- The night summary (risk word with a dot, date, first reason and **Night details**) is a white pill floating over the top of the map at 390 px, with the map below it and a bottom sheet called **Routes** holding route cards only. At 1280 px the summary sits centred in the header and the route cards sit in a white panel floating on the left of the map (`hero-volunteer-1280px.png`). The app is light by default and switches to the dark navy theme when the device is set to dark (`hero-dark-volunteer-390px.png`). The steps below use the 390 px screen.
 
 ## Steps
 
@@ -16,7 +16,7 @@ Every step below was run in a browser at 390 by 844 against the Vite dev server 
 
 Open `#volunteer`. Show `hero-volunteer-390px.png` if the screen is not shared.
 
-Expect: a small night bar with the risk word (**Low** on a normal December night), one reason, and **Night details**. Under it a pale map with three white pins, for example "Low · 1 open", each with a small dot for the level. The Evanston lakefront pin is a dark filled pill because it is selected. The sheet at the bottom shows only the Evanston lakefront row.
+Expect: the night summary pill over the map with the risk word and its dot (**Low** on a normal December night), the date, one reason cut to one line, and **Night details**. Under it a pale map with three white pins, for example "Low · 1 open", each with a small dot for the level. The Evanston lakefront pin is a dark filled pill because it is selected. The sheet at the bottom shows only the Evanston lakefront row.
 
 Say: "This is Layover. A volunteer opens it and sees tonight's risk as one word, low, elevated or high, and a map of the patrol routes. Each pin says how risky the route is and whether a slot is open."
 
@@ -24,9 +24,9 @@ Screenshot: `demo-step-1-tonight.png`.
 
 ### 2. Make tonight high (0:20 to 0:35)
 
-Tap **Night details**. In the **Sample migration level** menu, choose **Heavy, with rough weather**. Tap **Night details** again to close it. The night picker (**Change night**) sits in the same place.
+Tap **Night details**. In the **Sample migration level** menu, choose **Heavy, with rough weather**. Close it with **Escape**, by tapping **Night details** again, or by tapping outside it. The night picker (**Change night**) is in the same panel.
 
-Expect: the bar changes to **High**, with "Heavy bird migration is expected tonight." The pins read **High · 1 open**, **Elevated · 2 open** and **Elevated**. One quiet line under the header says "Sample data: routes, slots and people are invented." and covers the sample items on the screen. The badge "Sample weather and season" is inside Night details.
+Expect: the summary changes to **High**, with "Heavy bird migration is expected tonight." The pins read **High · 1 open**, **Elevated · 2 open** and **Elevated**. One quiet line under the header says "Sample data: routes, slots and people are invented." and covers the sample items on the screen. The badge "Sample weather and season" is inside Night details.
 
 Say: "We have no live migration forecast here, so I am setting a sample level to show a bad night. It is labelled as sample data."
 
@@ -117,7 +117,7 @@ Expect: claims, posted slots, name and roster are gone, no **My boarding passes*
 - The map needs network. Public OpenStreetMap tiles load from the internet, so offline the map area is grey or empty. If the map code or the tiles fail, the screen says "Could not load the map. Routes are listed below." and the route list still works, including claiming a slot (checked with the map code blocked).
 - The map has three sample routes with hand-set straight-line paths. They are not surveyed patrol walks. Each pin sits at the start of its path.
 - After a pin tap the map zooms to that route, so the other pins are off screen. Tap a route name in the sheet to change route, or zoom the map out.
-- On a very short phone (320 by 568) the night bar drops its first reason line (it moves into **Night details**) and the map is a strip of about 80 px with one pin visible. **Claim slot** is on screen with the sheet low. Raise the sheet to half to see the other pins.
+- On a very short phone (320 by 568) the summary pill drops its reason line (it moves into **Night details**) and the map is a strip of about 80 px with one pin visible. **Claim slot** is on screen with the sheet low. Raise the sheet to half to see the other pins.
 - A pin reads "Full" when no slot is open to this volunteer, which includes slots blocked by a same-window claim of their own.
 - "Post extra patrol" only appears when tonight is rated high for a route with a gap. With the rough sample level that holds in any month. A real night outside migration season rarely reaches `high` for a route.
 - Live building data from OpenStreetMap can fail or be rate limited. The app falls back to the saved extract and says so.
