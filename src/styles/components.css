@@ -1017,6 +1017,16 @@ a.control[aria-current='page'] {
 .route-map-canvas.leaflet-container .leaflet-control-attribution a {
   color: var(--color-accent);
 }
+/*
+ * Leaflet's icon box is a 44 px square at the pin's point, while the label can be wider and moved
+ * down. Only the label takes taps, so a box of another pin never blocks it.
+ */
+.route-map-canvas .leaflet-marker-icon {
+  pointer-events: none !important;
+}
+.route-map-canvas .map-marker {
+  pointer-events: auto;
+}
 /* The selected pin sits above pins that overlap it. */
 .route-map-canvas .leaflet-marker-icon:has(.map-marker-selected) {
   z-index: 1000 !important;
@@ -1056,6 +1066,8 @@ a.control[aria-current='page'] {
   display: none !important;
 }
 .route-map-canvas.leaflet-container .leaflet-control-attribution {
+  /* Only the links take taps, so the credit's text never blocks a pin under it. */
+  pointer-events: none;
   padding: var(--space-1) var(--space-2);
   border-top-left-radius: var(--radius);
   line-height: 1.5;
@@ -1063,6 +1075,7 @@ a.control[aria-current='page'] {
 /* The links are small to look at, and 44 px tall to touch: the hit area grows past the text. */
 .route-map-canvas.leaflet-container .leaflet-control-attribution a {
   position: relative;
+  pointer-events: auto;
 }
 .route-map-canvas.leaflet-container .leaflet-control-attribution a::after {
   content: '';
@@ -1254,6 +1267,11 @@ a.control[aria-current='page'] {
   .app-main.volunteer-stage:not([data-map='failed']) > section[aria-label='Route map'] {
     min-height: 8rem;
   }
+  /* At half the map keeps 40% of the screen, so every pin stays on it. The sheet scrolls. */
+  .app-main.volunteer-stage:not([data-map='failed']):has(.sheet[data-height='half'])
+    > section[aria-label='Route map'] {
+    min-height: 40dvh;
+  }
   .app-main.volunteer-stage:not([data-map='failed']):has(.sheet[data-height='full'])
     > section[aria-label='Route map'] {
     min-height: 0;
@@ -1328,7 +1346,9 @@ a.control[aria-current='page'] {
 }
 /* A very short screen (the on-screen keyboard is open): the sheet gets the room, not the map. */
 @media (max-height: 31rem) and (max-width: 63.99rem) {
-  .app-main.volunteer-stage:not([data-map='failed']) > section[aria-label='Route map'] {
+  .app-main.volunteer-stage:not([data-map='failed']) > section[aria-label='Route map'],
+  .app-main.volunteer-stage:not([data-map='failed']):has(.sheet[data-height='half'])
+    > section[aria-label='Route map'] {
     min-height: 0;
   }
 }

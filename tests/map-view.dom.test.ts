@@ -189,7 +189,7 @@ describe('map view polish', () => {
     ]);
     const options = calls.fitBounds.at(-1) as [unknown, Record<string, number[]>];
     expect(options[1].paddingTopLeft).toEqual([64, 60]);
-    expect(options[1].paddingBottomRight[1]).toBe(100);
+    expect(options[1].paddingBottomRight[1]).toBe(60 + 40 + 32);
   });
   it('keeps no spare room on a strip under 160 px', () => {
     const { view, calls } = mount();
@@ -200,5 +200,20 @@ describe('map view polish', () => {
     ]);
     const options = calls.fitBounds.at(-1) as [unknown, Record<string, number[]>];
     expect(options[1].paddingBottomRight).toEqual([64, 28]);
+  });
+  it('keeps room under the pins for the credit, measured when it is on the page', () => {
+    const { view, calls } = mount();
+    Object.defineProperty(container, 'clientHeight', { value: 338 });
+    const credit = document.createElement('div');
+    credit.className = 'leaflet-control-attribution';
+    Object.defineProperty(credit, 'offsetHeight', { value: 50 });
+    container.append(credit);
+    view.fit([
+      [41.8, -87.7],
+      [41.9, -87.6],
+    ]);
+    const options = calls.fitBounds.at(-1) as [unknown, Record<string, number[]>];
+    // 64 beside the pins, 40 for pins moved apart, 50 for the credit.
+    expect(options[1].paddingBottomRight[1]).toBe(64 + 40 + 50);
   });
 });

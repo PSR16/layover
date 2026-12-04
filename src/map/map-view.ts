@@ -80,12 +80,21 @@ const SPREAD_ROOM_PIXELS = 40;
 /** Below this height the map is a strip: no room is kept for moved pins. */
 const TINY_MAP_PIXELS = 160;
 const TINY_PADDING = 28;
+/** The credit sits in the bottom corner; this is its height when it has not been measured yet. */
+const ATTRIBUTION_ROOM_PIXELS = 32;
 interface FitSpace {
   padding?: LatLng;
   paddingTopLeft?: LatLng;
   paddingBottomRight?: LatLng;
 }
-/** Room around the pins: 64 px, less on a short map strip so the pins still fit inside it. */
+function attributionRoom(container: HTMLElement): number {
+  const credit = container.querySelector<HTMLElement>('.leaflet-control-attribution');
+  return credit?.offsetHeight || ATTRIBUTION_ROOM_PIXELS;
+}
+/**
+ * Room around the pins: 64 px, less on a short map strip so the pins still fit inside it. The
+ * bottom also keeps room for pins moved down apart and for the credit, so no pin sits under it.
+ */
 function fitPadding(container: HTMLElement): FitSpace {
   const height = container.clientHeight;
   if (!height) return { padding: [FIT_PADDING_PIXELS, FIT_PADDING_PIXELS] };
@@ -99,7 +108,10 @@ function fitPadding(container: HTMLElement): FitSpace {
   const side = Math.min(FIT_PADDING_PIXELS, Math.max(MIN_FIT_PADDING_PIXELS, vertical));
   return {
     paddingTopLeft: [FIT_PADDING_PIXELS, side],
-    paddingBottomRight: [FIT_PADDING_PIXELS, side + SPREAD_ROOM_PIXELS],
+    paddingBottomRight: [
+      FIT_PADDING_PIXELS,
+      side + SPREAD_ROOM_PIXELS + attributionRoom(container),
+    ],
   };
 }
 interface Layers {
