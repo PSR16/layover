@@ -1641,3 +1641,63 @@ button:where(:not(.primary, .sheet-handle, .map-marker, .route-select)):hover {
 .route-map-canvas .route-path {
   stroke-width: 4px;
 }
+/*
+ * Follow-ups (spec 7 Task 11). One "Sample data" caption per screen replaces the repeated labels,
+ * the night bar stacks the risk word over one quiet line, secondary buttons get a hairline edge
+ * and the org slot lines use one compact rhythm.
+ */
+.sample-caption {
+  display: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  color: var(--color-sample);
+  font-size: var(--font-size-meta);
+  font-weight: 500;
+}
+#app:has([data-covered='caption']) > .sample-caption {
+  display: block;
+}
+[data-covered='caption'] {
+  display: none;
+}
+.volunteer-stage .night-head,
+.night-head {
+  display: block;
+}
+.night-head .night-date {
+  display: block;
+  margin-top: var(--space-1);
+}
+@media (min-width: 24rem) and (max-width: 63.99rem) {
+  .volunteer-stage:not([data-map='failed']) .night-bar .night-head {
+    max-width: none;
+  }
+}
+@media (max-width: 23.99rem) {
+  .volunteer-stage .night-date {
+    font-size: var(--font-size-meta);
+  }
+}
+button:where(:not(.primary, .sheet-handle, .map-marker, .route-select)) {
+  border-color: var(--color-control-edge);
+}
+button:where(:not(.primary, .sheet-handle, .map-marker, .route-select)):hover {
+  border-color: var(--color-text-muted);
+}
+.org-routes .route-row {
+  gap: 0;
+}
+.org-slot {
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  align-items: start;
+}
+.org-slots {
+  margin-bottom: 0;
+}
+.org-routes .route-list {
+  gap: var(--space-4);
+}
+.route-add {
+  margin-top: 0;
+}

@@ -35,9 +35,12 @@ export function createShell(root: HTMLElement): Shell {
   const links = ROUTES.map((name) => createLink(page, name));
   nav.append(...links);
   header.append(title, nav);
+  const caption = page.createElement('p');
+  caption.className = 'sample-caption';
+  caption.textContent = 'Sample data: routes, slots and people are invented.';
   const main = page.createElement('div');
   main.className = 'app-main';
-  root.replaceChildren(header, main);
+  root.replaceChildren(header, caption, main);
 
   function showRoute(name: string) {
     for (const link of links) {

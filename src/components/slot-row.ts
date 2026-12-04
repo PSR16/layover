@@ -41,7 +41,11 @@ function createDetails(page: Document, line: SlotLine, showWord: boolean): HTMLE
   if (showWord) summary.textContent = DETAILS_LABEL;
   else details.classList.add('slot-details-mark');
   details.append(summary);
-  if (line.isSample) details.append(text(page, 'p', 'slot-sample', SAMPLE_LABEL));
+  if (line.isSample) {
+    const sample = text(page, 'p', 'slot-sample', SAMPLE_LABEL);
+    sample.dataset.covered = 'caption';
+    details.append(sample);
+  }
   details.append(text(page, 'p', 'safety-line', SAFETY_LINE));
   return details;
 }

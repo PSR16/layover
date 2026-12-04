@@ -14,6 +14,8 @@ export function createBadge(page: Document, { text, tone }: Badge): HTMLElement 
   element.className = 'badge';
   element.dataset.tone = BADGE_TONES.includes(tone) ? tone : 'notice';
   element.textContent = text;
+  // The screen shows one caption for these (see the shell), so CSS hides the repeats.
+  if (text === 'Sample data') element.dataset.covered = 'caption';
   return element;
 }
 
