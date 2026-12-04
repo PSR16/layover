@@ -5,7 +5,7 @@
  */
 import {
   CLAIM_BUTTON,
-  DETAILS_LABEL,
+  NAME_STEP_FOLD_LABEL,
   NAME_FIELD_LABEL,
   TRAINED_CHECKBOX_LABEL,
 } from '../lib/patrol-copy.ts';
@@ -52,7 +52,7 @@ function createTrainedBox(page: Document, options: NameStepOptions): HTMLElement
   details.className = 'name-details';
   details.open = options.trained;
   const summary = page.createElement('summary');
-  summary.textContent = DETAILS_LABEL;
+  summary.textContent = NAME_STEP_FOLD_LABEL;
   const label = page.createElement('label');
   label.className = 'trained-box';
   const box = page.createElement('input');

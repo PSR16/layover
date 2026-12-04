@@ -107,11 +107,11 @@ describe('claiming for the first time', () => {
     expect(passes()).toHaveLength(1);
     section.stop();
   });
-  it('offers Trained under Details and shows the word on the pass only when ticked', async () => {
+  it('offers Trained under a Trained member? fold and shows the word on the pass only when ticked', async () => {
     const { section, personStore } = await open();
     await press(claimButton(EVANSTON));
     const details = row(EVANSTON).querySelector('.name-details');
-    expect(details.querySelector('summary').textContent).toBe('Details');
+    expect(details.querySelector('summary').textContent).toBe('Trained member?');
     details.querySelector('input[type="checkbox"]').checked = true;
     await typeName(EVANSTON, 'Ann');
     expect(personStore.get().trained).toBe(true);

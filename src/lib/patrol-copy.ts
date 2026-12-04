@@ -17,6 +17,8 @@ export const RETRY_BUTTON = 'Retry';
 export const NAME_FIELD_LABEL = 'Your name';
 export const BOARDING_PASSES_HEADING = 'My boarding passes';
 export const DETAILS_LABEL = 'Details';
+/** The name step's fold says what it holds, so two folds in one row never share a word. */
+export const NAME_STEP_FOLD_LABEL = 'Trained member?';
 /** The two other Details controls say what they open, so no screen repeats the bare word. */
 export const PERSON_DETAILS_LABEL = 'Your details';
 export const NIGHT_DETAILS_LABEL = 'Night details';
@@ -165,6 +167,7 @@ function labelsAndButtons(): string[] {
     NAME_FIELD_LABEL,
     BOARDING_PASSES_HEADING,
     DETAILS_LABEL,
+    NAME_STEP_FOLD_LABEL,
     CLAIMED_LABEL,
     PASS_START_LABEL,
     ROUTES_HEADING,
