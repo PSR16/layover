@@ -14,6 +14,6 @@ export const FALLBACK_ZOOM = 12;
  * contrast.
  */
 export const TILE_DARK_FILTER =
-  'invert(1) hue-rotate(180deg) saturate(0.55) brightness(0.85) contrast(0.9)';
+  'invert(1) hue-rotate(180deg) grayscale(0.85) brightness(0.62) contrast(0.7)';
 /** How many failed tiles before the map says so (spec 7 R25a). */
 export const TILE_ERROR_LIMIT = 3;
