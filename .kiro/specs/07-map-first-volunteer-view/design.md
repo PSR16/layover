@@ -138,3 +138,20 @@ Tests that pin the old volunteer layout (`volunteer-tabs`, `volunteer-coordinato
 | R24, R26, R27 | 6 |
 | R28 to R30, R38, R39 | Architecture, Testing strategy |
 | R31, R32 | 7 |
+
+## Close-out notes (Task 8)
+### Changes made after the demo run
+1. At half height the sheet is capped so the map keeps `min-height: 40dvh`. The sheet shrinks and scrolls inside. A keyboard-open screen (under 31rem tall) lifts the rule.
+2. Only the pin label takes taps. Leaflet's 44 px icon box has `pointer-events: none`, and the attribution text has `pointer-events: none` while its links keep a hit area. The fit leaves the measured height of the attribution (32 px if not yet drawn) under the pins.
+3. When the view opens with a saved pass, the sheet opens at half and the selected route is scrolled into view (so a slot posted from the organization view is seen without a tap). With no valid selection the first route that has a claimable slot is selected (`firstClaimableRouteId`), else the first route. Not changed: a pin tap still zooms the map to that route, so other pins are off screen until the sheet or zoom is used.
+4. Under 40rem tall the night bar hides its reason line (the same line sits first in Night details as `.night-reason-short`), the map strip is 5rem and the low sheet may grow to 20rem, so Claim slot is on screen at 320 by 568.
+5. In a slot line, the "Extra patrol" label has its own line and the time and count do not wrap.
+
+### What spec 5 and later work must reuse
+- Selection: `createRouteSelection` (`src/lib/route-selection.ts`) is the one source of truth for the selected route. A shared-claims screen should subscribe to it, not keep its own.
+- Pins: `buildPinSpecs`, `pinLabel`, `pinPoint`, `cleanPath` (`src/lib/route-pins.ts`) turn rows into pins. Any new slot state (for example "someone else is on the way") enters through `RouteRow` and `pinLabel`, not through the map code. Keep the precedence in R9.
+- Map: `createRouteMapPanel` (`src/views/route-map-panel.ts`) takes pins and a path function and never throws. A second map screen should use it instead of calling Leaflet. Leaflet stays behind `loadLeaflet` (see `tests/map-bundle.test.ts`).
+- Sheet: `createSheet` (`src/components/sheet.ts`) with `raiseTo` and `setHeight`. It never lowers by itself; callers raise it when something new should be seen (a pass, a pin press).
+- Claim flow: slot rows, the name step and passes are unchanged spec 3 code. Shared claims (spec 5) replace the `ClaimStore`, not these views. After a store change the view redraws and `onRows` reconciles the selection.
+- Pin spread: `spreadPins` (`src/lib/pin-spread.ts`) is pure and takes pixel boxes. More than about 15 routes needs clustering, which is out of scope here.
+- Tests to keep: `volunteer-sheet.dom.test.ts` (selection, one amber button, pass behaviour), `volunteer-stage-styles.test.ts` (layout rules read from the CSS) and the Playwright flow in `docs/demo-script.md`. Computed layout (40 percent map, claim button on screen at 320 by 568) is not covered by an automated test; only the CSS rules are.

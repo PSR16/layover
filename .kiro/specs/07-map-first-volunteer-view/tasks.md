@@ -2,7 +2,7 @@
 
 ## Overview
 
-Status: DRAFT, reconciled on 2026-11-28, not started. Each task is sized for one sub-agent run. Branch per task: `feat/spec7-task-NN-short-name`, cut from the latest `main` (or from the previous unmerged task branch, noted in the log). Run `npm test` before each commit and `npm run check` at the end of each task. Each task ends with a `docs/kiro-log.md` entry with the branch and commit hashes. Every UI task (2 to 6) also does the `ux.md` check: screenshots at 390 px and 1280 px under `docs/screenshots/spec7-task-NN-*.png`, no horizontal overflow, targets at least 44 px, one amber button, and the "signs a screen looks machine-made" list read against the screenshots. Product rules hold in every task: risk is only low, elevated or high, sample data is labelled, the safety line stays in slot details, nothing suggests touching birds, Leaflet is imported only dynamically (`tests/map-bundle.test.ts`), and the organization view and its tests do not change.
+Status: Tasks 1 to 8 done on 2026-12-03, Task 9 (stretch) not built. Each task is sized for one sub-agent run. Branch per task: `feat/spec7-task-NN-short-name`, cut from the latest `main` (or from the previous unmerged task branch, noted in the log). Run `npm test` before each commit and `npm run check` at the end of each task. Each task ends with a `docs/kiro-log.md` entry with the branch and commit hashes. Every UI task (2 to 6) also does the `ux.md` check: screenshots at 390 px and 1280 px under `docs/screenshots/spec7-task-NN-*.png`, no horizontal overflow, targets at least 44 px, one amber button, and the "signs a screen looks machine-made" list read against the screenshots. Product rules hold in every task: risk is only low, elevated or high, sample data is labelled, the safety line stays in slot details, nothing suggests touching birds, Leaflet is imported only dynamically (`tests/map-bundle.test.ts`), and the organization view and its tests do not change.
 
 ## Tasks
 
@@ -65,7 +65,8 @@ Status: DRAFT, reconciled on 2026-11-28, not started. Each task is sized for one
   - Tests: none (document); the browser run is the check. Note anything that differs from the plan in the log.
   - _Requirements: R38_
 
-- [ ] 8. Review and close-out
+- [x] 8. Review and close-out
+  - Done on branch `fix/spec7-task-08-closeout`, commits b7ce8d3, 23e846b, a8c91cc, d35468a, 3da053e, b4db8a8 and the close-out docs commit (log entry has details). Step 1 fixed five demo defects; 47 mutation checks (45 caught, 1 equivalent, 1 survived); requirement coverage in the log. Requirements with no automated test: R38, R10 as written, R31, R32.
   - Mutation checks, one edit at a time with the full suite and `git checkout` of only that file, on: `pinLabel` precedence, `buildPinSpecs` (pin for unrated route), `route-selection` reconcile, `cleanPath`, `firstClaimableId` preference, sheet height cycle, the R25 fallback, "map never blocks a claim", the compact bar's Details content. Add a test for any mutant that survives.
   - Requirement coverage check against the table below. Run `npm run check`. Fill `docs/kiro-log.md` sections 3, 4 and 7 (Mistakes and fixes, tests and property tests, mutation checks). Update `.kiro/steering/structure.md` for the new files (`route-pins.ts`, `route-selection.ts`, `sheet.ts`, `route-map-panel.ts`) and `docs/data-sources.md` if the credits changed. Mark spec 7 done with the requirement IDs that have no automated test listed.
   - _Requirements: all_
