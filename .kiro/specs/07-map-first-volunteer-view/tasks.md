@@ -86,6 +86,11 @@ Status: Tasks 1 to 8 done on 2026-12-03, Task 9 (stretch) not built. Each task i
   - Requirements: R10, R16, R34, R35 (look only). Tests: update any that pin the old markup, keep every scan and contrast test passing.
   - Done on branch `feat/spec7-task-11-redesign-followups` (commits 2e2ffbd, c90cff1, log commit below).
 
+- [ ] 12. Light modern redesign with open-source kits (added at the user's request, time is short)
+  - The user's words: "more like that? like i said follow modern clean, less overwhelming principles, smaller font, any ui kits that make sense (open source)", with two references (Grove and Komoot): light airy UI, white surfaces on a soft pastel map, a floating panel, small refined type, white pill markers, almost no borders, subtle elevation. Principal-engineer decisions: light theme by default, the existing dark navy palette kept for `prefers-color-scheme: dark` (night use), amber stays the single primary colour. Use Inter (self-hosted via `@fontsource-variable/inter`), Radix Colors scales (`@radix-ui/colors`, CSS files only) and Open Props tokens (`open-props`) as plain CSS variables, pinned exactly; no UI framework. Light map tiles (CARTO Positron, OpenStreetMap based, with the CARTO and OpenStreetMap attribution visible) with a dark variant for dark mode.
+  - Update `product.md` (theme: light by default, dark navy and amber in dark mode), `ux.md` (body 16 px, secondary 14 px, nothing essential below 13 px, soft elevation allowed on floating panels only) and the tests that pin the old rules, with every change logged. Behaviour, product rules, contrast tests (4.5:1 text, 3:1 controls, both themes), 44 px targets, one amber primary and the safety line do not change.
+  - Requirements: R10, R16, R34, R35 (look only). Screenshots: `light-before-*`, then retaken `hero-volunteer-390px.png`, `hero-volunteer-1280px.png`, `hero-org-gaps-390px.png`, `hero-org-gaps-1280px.png`, dark-mode versions `hero-dark-*`, and all `demo-step-*.png`.
+
 ## Requirement coverage
 
 | Requirement | Task |
