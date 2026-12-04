@@ -408,6 +408,17 @@ a.control[aria-current='page'] {
 .slot-window {
   font-family: var(--font-board);
 }
+/* The time and the count stay whole and share one line; the "Extra patrol" label takes the line above. */
+.slot-line {
+  column-gap: var(--space-3);
+}
+.slot-line .slot-window,
+.slot-line .slot-filled {
+  white-space: nowrap;
+}
+.slot-line .slot-kind {
+  flex-basis: 100%;
+}
 .slot-filled,
 .slot-kind {
   color: var(--color-text-muted);

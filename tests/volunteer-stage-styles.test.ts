@@ -74,11 +74,44 @@ describe('polish', () => {
   });
   it('gives a short phone a smaller map strip without zoom buttons, and a one line header', () => {
     const short = media('max-height: 40rem) and (max-width: 63.99rem');
-    expect(short).toContain('min-height: 6rem');
+    expect(short).toContain('min-height: 5rem');
     expect(short).toContain('display: none');
     expect(media('min-width: 23rem')).toContain('.app-header');
   });
   it('rounds the top of the sheet', () => {
     expect(media('max-width: 63.99rem')).toMatch(/border-radius: calc\(var\(--radius\) \* 2\)/);
+  });
+});
+
+describe('demo defects found in the browser (spec 7 Task 8)', () => {
+  const narrow = media('max-width: 63.99rem');
+  it('keeps 40% of the screen for the map at half height', () => {
+    expect(narrow).toMatch(
+      /:has\(\.sheet\[data-height='half'\]\)\s*> section\[aria-label='Route map'\] \{\s*min-height: 40dvh;/,
+    );
+  });
+  it('lets only the pin label take taps, never the icon box or the credit text', () => {
+    expect(css).toMatch(
+      /\.route-map-canvas \.leaflet-marker-icon \{\s*pointer-events: none !important;/,
+    );
+    expect(css).toMatch(/\.route-map-canvas \.map-marker \{\s*pointer-events: auto;/);
+    expect(css).toMatch(/\.leaflet-control-attribution \{\s*\/\*[^*]*\*\/\s*pointer-events: none;/);
+    expect(css).toMatch(
+      /\.leaflet-control-attribution a \{\s*position: relative;\s*pointer-events: auto;/,
+    );
+  });
+  it('puts the extra patrol label on its own line and keeps time and count whole', () => {
+    expect(css).toMatch(/\.slot-line \.slot-kind \{\s*flex-basis: 100%;/);
+    expect(css).toMatch(
+      /\.slot-line \.slot-window,\s*\.slot-line \.slot-filled \{\s*white-space: nowrap;/,
+    );
+  });
+  it('drops the bar reason on short screens and keeps it inside Night details', () => {
+    const short = media('max-height: 39.99rem) and (max-width: 63.99rem');
+    expect(short).toMatch(/\.night-reason \{\s*display: none;/);
+    expect(short).toMatch(/\.night-reason-short \{\s*display: block;/);
+    expect(short).toContain("sheet[data-height='low']");
+    expect(short).toContain('max-height: 20rem');
+    expect(css).toMatch(/\.night-reason-short \{\s*display: none;/);
   });
 });
