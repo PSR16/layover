@@ -15,9 +15,9 @@ Layover is used outdoors, at night or at dawn, one-handed, often in gloves. The 
 6. **Show, don't decorate.** Every element earns its place by helping a decision. If removing it changes nothing, remove it.
 
 ## Look
-- **Palette:** the navy and amber tokens only. No new hues, gradients, glow, glassmorphism, drop-shadow stacks or decorative blur.
+- **Palette:** Radix slate and amber scales mapped to the app tokens, in two themes: light by default, dark navy and amber under `prefers-color-scheme: dark`. Amber is the single primary colour (a filled button with dark text). No new hues, gradients, glow, glassmorphism or decorative blur. Soft elevation (`--elevation`, one level) is allowed on floating panels, the sheet, map pins and map controls only; nothing else has a shadow.
 - **Hierarchy comes from size, weight and spacing**, not from boxing everything in a bordered card. Links and secondary buttons are weight and colour, not underlines or outlines; only the amber primary is filled. Status is a word with a small dot, not an outlined pill. Use a container only when it groups things that belong together (a boarding pass, the departures board).
-- **Type:** one system UI sans stack (system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Inter) for all text, weights 400 and 500 or 600 only. Times and counts use tabular numerals (`font-variant-numeric: tabular-nums`). Monospace is no longer used. Scale: 14 and 16 px for secondary text, 18 px body, 20 px titles, 40 px for the risk word. Body text at least 18 px, line length under 65 characters.
+- **Type:** Inter (self-hosted) with a system fallback, weights 400 to 650. Times and counts use tabular numerals (`font-variant-numeric: tabular-nums`). Monospace is not used. Scale: body 16 px, secondary 14 px, nothing essential below 13 px, titles 18 to 20 px, the risk word about 30 px. Line length under 65 characters.
 - **Spacing:** the 4 and 8 px scale from `tokens.css`. Align to one left edge. Do not center body text.
 - **Icons and emoji:** none as decoration. An icon is allowed only where it replaces a label people already know (a clear symbol for close) and always has a text name for screen readers.
 - **Status labels:** at most two visible by default (for example the night, and whether the weather is saved). Put the rest under a "Details" control. A row of five badges is a smell.
@@ -56,7 +56,7 @@ Layover is used outdoors, at night or at dawn, one-handed, often in gloves. The 
 - Keep motion to a minimum: short fades or slides under 200 ms, only to show where something went. Nothing essential depends on motion. Respect `prefers-reduced-motion`.
 
 ## Accessibility (also tested)
-- Text 4.5:1 and control edges 3:1 against their surface (tested in `tests/styles-tokens.test`).
+- Text 4.5:1 and control edges 3:1 against their surface, in both themes (tested in `tests/styles-tokens.test`).
 - Real labels for every field, headings in order, landmarks for the header, navigation and main area, a visible focus ring, and tab order that follows the reading order.
 - Test with the keyboard and a screen reader on each new flow.
 

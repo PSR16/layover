@@ -39,3 +39,6 @@ Map and building data. Credit "© OpenStreetMap contributors" (ODbL) wherever th
 - URL pattern: `https://dashboard.birdcast.org/region/US-<state>` for a state, `.../region/US-<state>-<county FIPS>` for a county (for example `US-OH-049`), with `?night=YYYY-MM-DD` for a night. Cook County, IL should be `US-IL-031` (to verify before use).
 - Label the link in plain text ("BirdCast migration dashboard") and open it in a new tab. No logo. Say nothing that suggests partnership or endorsement (see the exception in `product.md`).
 - The pages load their charts with JavaScript, so Layover cannot read numbers from them.
+
+## CARTO basemaps (optional tiles)
+Positron (light) and Dark Matter (dark) raster tiles, built on OpenStreetMap data. Credit "© OpenStreetMap contributors © CARTO", both visible. Checked 2026-12-03: since late August 2026 CARTO requires a free API key on `basemaps.cartocdn.com` (keyless requests return tiles stamped "API KEY REQUIRED"). The key is free for non-commercial use up to 5 million tiles a month and needs no account ([CARTO](https://carto.com/basemaps/apikey/), [terms in the basemap-styles README](https://github.com/CartoDB/basemap-styles)). Layover uses them only when `VITE_CARTO_API_KEY` is set at build time. Without a key it uses the public OpenStreetMap tiles with a CSS filter, which is fine for demo traffic only.

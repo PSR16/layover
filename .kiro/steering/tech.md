@@ -4,7 +4,8 @@ inclusion: always
 # Tech stack
 
 - Build: Vite, TypeScript (ES modules). No UI framework. Imports keep the `.ts` extension (`import { x } from './x.ts'`).
-- Map: Leaflet with OpenStreetMap tiles. Keep the required attribution visible.
+- Map: Leaflet with OpenStreetMap tiles, restyled by CSS (pale in light mode, dark in dark mode). With `VITE_CARTO_API_KEY` set at build time, CARTO Positron and Dark Matter tiles are used instead (a free key is required since August 2026; never commit it). Keep the OpenStreetMap and CARTO attribution visible.
+- CSS kits (pinned, no UI framework): `@fontsource-variable/inter` (Inter, latin subset, self-hosted in `src/styles/fonts.css`), `@radix-ui/colors` (slate, amber, red and violet steps copied into `tokens.css` as hex and checked against the package by `tests/styles-tokens.test.ts`), `open-props` (shadow tokens, `--elevation` is `--shadow-2`).
 - Building data: Overpass API (OpenStreetMap). Handle timeouts, rate limits and empty results with a visible fallback.
 - Types: `npm run typecheck` runs `tsc` in strict mode on `src/` and in lenient mode on `tools/` and `vite.config.ts`. Tests are not type-checked (they pass bad inputs on purpose); Vitest only transpiles them. Shared types live in `src/lib/types.ts`. Avoid `any`; the one exception is the config validator, which treats its input as untrusted.
 - Tools in `tools/` run with `npx vite-node tools/<file>.ts`.

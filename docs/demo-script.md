@@ -8,7 +8,7 @@ Every step below was run in a browser at 390 by 844 against the Vite dev server 
 - Do the reset step (end of this file) so the device starts clean.
 - The date does not matter. The "Heavy, with rough weather" sample level is scored as a fall night in any month, and the screen says so with the badge "Sample weather and season". The real risk rules still follow the research season dates (about 15 March to 5 June and 15 August to 30 November). Every step was run in a 390 by 844 browser with the clock set to 2 December 2026 and again to 1 July 2026. The results were the same, apart from the slot times (5:29 to 7:30 AM in December, 3:49 to 5:50 AM in July).
 - Weather for tonight comes live from weather.gov. If it is slow or down, the app says "Weather unavailable" and still works. Step 2 replaces it with sample weather anyway.
-- The screen at 390 px is the night bar on top, the map in the middle and a bottom sheet called **Routes**. At 1280 px the map is the left column and the night bar and routes are on the right (`hero-volunteer-1280px.png`). The steps below use the 390 px screen.
+- The screen at 390 px is the night bar on top, the map in the middle and a bottom sheet called **Routes**. At 1280 px the map fills the screen and the night bar and routes sit in a white panel floating on its left (`hero-volunteer-1280px.png`). The app is light by default and switches to the dark navy theme when the device is set to dark (`hero-dark-volunteer-390px.png`). The steps below use the 390 px screen.
 
 ## Steps
 
@@ -16,7 +16,7 @@ Every step below was run in a browser at 390 by 844 against the Vite dev server 
 
 Open `#volunteer`. Show `hero-volunteer-390px.png` if the screen is not shared.
 
-Expect: a small night bar with the risk word (**Low** on a normal December night), one reason, and **Night details**. Under it a dark map with three labelled pins, for example "Low · 1 open". The Evanston lakefront pin is larger with a light fill because it is selected. The sheet at the bottom shows only the Evanston lakefront row.
+Expect: a small night bar with the risk word (**Low** on a normal December night), one reason, and **Night details**. Under it a pale map with three white pins, for example "Low · 1 open", each with a small dot for the level. The Evanston lakefront pin is a dark filled pill because it is selected. The sheet at the bottom shows only the Evanston lakefront row.
 
 Say: "This is Layover. A volunteer opens it and sees tonight's risk as one word, low, elevated or high, and a map of the patrol routes. Each pin says how risky the route is and whether a slot is open."
 
