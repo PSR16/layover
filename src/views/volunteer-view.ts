@@ -14,6 +14,7 @@ import { mountNightSection } from './night-section.ts';
 import { mountPersonDetails } from './person-details.ts';
 import { createRouteMapPanel, type MapStatus } from './route-map-panel.ts';
 import { mountRoutesSection, type RoutesSection } from './routes-section.ts';
+import { isClaimable } from './routes-slots.ts';
 import type { RowsUpdate } from './routes-state.ts';
 /** Wait for the on-screen keyboard to finish opening before scrolling a field into view. */
 const KEYBOARD_DELAY_MS = 250;
@@ -40,19 +41,37 @@ function mountMap(page: Document, mapSection: HTMLElement, context: AppContext, 
   let lastPassCount: number | null = null;
   const onRows = ({ rows, centreOf, levelOnly, passCount }: RowsUpdate) => {
     wiring.reconciling = true;
-    selection.reconcile(rows.map((row) => row.route.id));
+    // With no valid selection, start on the first route that has a slot to claim (R22).
+    const claimable = rows.find((row) => row.slotLines.some(isClaimable));
+    selection.reconcile(
+      rows.map((row) => row.route.id),
+      claimable?.route.id ?? null,
+    );
     wiring.reconciling = false;
     const shown = levelOnly ? rows.map((row) => ({ ...row, slotLines: [] })) : rows;
     const paths = new Map(rows.map((row) => [row.route.id, cleanPath(row.route.path)]));
     map.setPins(buildPinSpecs(shown, centreOf), (id) => paths.get(id));
     map.select(selection.get());
-    // A new pass: show it (R23). The first count after loading only sets the baseline.
-    if (passCount !== null && lastPassCount !== null && passCount > lastPassCount) {
-      sheet.raiseTo('half');
-    }
+    showNewPass(sheet, wiring, passCount, lastPassCount);
     lastPassCount = passCount;
   };
   return { map, onRows };
+}
+/**
+ * A new pass is shown at once (R23). On the first draw with a saved pass (coming back from the
+ * organization view), the sheet also opens to half and brings the selected route into view, so a
+ * slot posted meanwhile is seen without a tap. With no pass the sheet stays low.
+ */
+function showNewPass(sheet: Sheet, wiring: Wiring, passCount: number | null, last: number | null) {
+  if (passCount === null) return;
+  if (last !== null && passCount > last) return sheet.raiseTo('half');
+  if (last !== null || passCount === 0) return;
+  sheet.raiseTo('half');
+  // The list is replaced right after this call, so wait for the new rows.
+  wiring.routes.ownerDocument.defaultView?.setTimeout(() => {
+    const id = wiring.selection.get();
+    if (id) scrollRowIntoView(wiring.routes, id);
+  }, 0);
 }
 function scrollRowIntoView(routes: HTMLElement, routeId: string) {
   for (const row of routes.querySelectorAll<HTMLElement>('.route-row')) {

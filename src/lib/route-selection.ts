@@ -7,8 +7,11 @@ export type RouteSelectionListener = (id: string | null) => void;
 export interface RouteSelection {
   get: () => string | null;
   select: (id: string) => void;
-  /** Keep the selection when still listed, else pick the first listed ID, else clear it. */
-  reconcile: (ids: readonly string[]) => void;
+  /**
+   * Keep the selection when still listed, else pick `preferredId` when listed, else the first
+   * listed ID, else clear it.
+   */
+  reconcile: (ids: readonly string[], preferredId?: string | null) => void;
   subscribe: (listener: RouteSelectionListener) => () => void;
 }
 export function createRouteSelection(): RouteSelection {
@@ -22,9 +25,10 @@ export function createRouteSelection(): RouteSelection {
   return {
     get: () => current,
     select: (id) => set(id),
-    reconcile(ids) {
+    reconcile(ids, preferredId = null) {
       if (current !== null && ids.includes(current)) return;
-      set(ids[0] ?? null);
+      const preferred = preferredId !== null && ids.includes(preferredId) ? preferredId : null;
+      set(preferred ?? ids[0] ?? null);
     },
     subscribe(listener) {
       listeners.add(listener);

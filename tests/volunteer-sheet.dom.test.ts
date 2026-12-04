@@ -182,7 +182,7 @@ describe('claiming from the sheet', () => {
     selectButton(0).focus();
     expect(height()).toBe('low');
   });
-  it('does not raise the sheet on load when a pass is already held', async () => {
+  it('opens at half on load when a pass is already held, with the selected route in view', async () => {
     const mounted = await open();
     await tap(amber()[0]);
     mounted.stop();
@@ -191,6 +191,12 @@ describe('claiming from the sheet', () => {
     await settle();
     await settle();
     expect(volunteer.querySelectorAll('.boarding-pass')).toHaveLength(1);
+    expect(height()).toBe('half');
+    expect(selectedRows()).toHaveLength(1);
+  });
+  it('stays low on load when no pass is held', async () => {
+    await open();
+    expect(volunteer.querySelectorAll('.boarding-pass')).toHaveLength(0);
     expect(height()).toBe('low');
   });
   it('lowers on Escape from inside the sheet and returns focus to the handle', async () => {

@@ -67,3 +67,43 @@ describe('Property 5: selection stays valid', () => {
     ).not.toThrow();
   });
 });
+
+describe('reconcile with a preferred route', () => {
+  it('starts on the preferred route when it is listed', () => {
+    const selection = createRouteSelection();
+    selection.reconcile(['a', 'b', 'c'], 'b');
+    expect(selection.get()).toBe('b');
+  });
+  it('ignores a preferred route that is not listed', () => {
+    const selection = createRouteSelection();
+    selection.reconcile(['a', 'b'], 'z');
+    expect(selection.get()).toBe('a');
+  });
+  it('keeps a valid selection over the preferred route', () => {
+    const selection = createRouteSelection();
+    selection.select('c');
+    selection.reconcile(['a', 'b', 'c'], 'b');
+    expect(selection.get()).toBe('c');
+  });
+  it('replaces a stale selection with the preferred route', () => {
+    const selection = createRouteSelection();
+    selection.select('gone');
+    selection.reconcile(['a', 'b'], 'b');
+    expect(selection.get()).toBe('b');
+  });
+  it('never selects an unlisted route, whatever is preferred (Property 5)', () => {
+    // **Validates: Requirements 12**
+    const ids = fastCheck.array(fastCheck.constantFrom('a', 'b', 'c'), { maxLength: 3 });
+    const check = fastCheck.property(
+      ids,
+      fastCheck.constantFrom('a', 'b', 'z', null),
+      (list, preferred) => {
+        const selection = createRouteSelection();
+        selection.reconcile(list, preferred);
+        const value = selection.get();
+        return value === null ? list.length === 0 : list.includes(value);
+      },
+    );
+    expect(() => fastCheck.assert(check, { numRuns: 100 })).not.toThrow();
+  });
+});
