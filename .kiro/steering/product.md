@@ -15,8 +15,8 @@ Layover is a mobile-first web app that coordinates dawn bird-collision patrols f
 - Organization view at `#org`: ranked routes, coverage gaps, slot management.
 Routing is hash-based. Unknown hashes fall back to `#volunteer`.
 
-## Theme: night airport
-Departures board for route lists, boarding passes for claimed slots. Dark navy background with amber accents. Keep contrast high and text readable at night.
+## Theme: light by default, night airport in dark mode
+Light by default, with the dark navy and amber theme in dark mode (`prefers-color-scheme`); keep contrast high and text readable at night. Departures board for route lists, boarding passes for claimed slots.
 
 ## Rules (non-negotiable)
 - Layover is a coordination tool for existing groups. It does not train people or replace a group's protocols.
