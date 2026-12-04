@@ -50,7 +50,8 @@ Status: DRAFT, reconciled on 2026-11-28, not started. Each task is sized for one
   - Playwright run at 390, 320 and 1280 px, with a reduced viewport height for the name step and keyboard, and with Leaflet and tile requests blocked for the fallback. Screenshots: `spec7-task-05-wide-1280px.png`, `spec7-task-05-fallback-390px.png`, `spec7-task-05-name-step-390px.png`, `spec7-task-05-claimed-390px.png`, plus `ux.md` check.
   - _Requirements: R8, R14, R24, R25, R25a, R26, R27, R29, R35, R37, R39_
 
-- [ ] 6. Polish pass for the demo
+- [x] 6. Polish pass for the demo
+  - Done on branch `feat/spec7-task-06-demo-polish`, commits 08b6430, 83e9e54, 43bbb54 (log entry has details).
   - Look at the 390 px and 1280 px screens as a viewer would and fix what looks unfinished: pin sizes and spacing, amber budget (selected pin outline versus the claim button), path weight, dark tile filter strength, night bar spacing, handle affordance, empty and loading looks, focus rings on dark map, `prefers-reduced-motion`. Use only existing tokens and the existing type scale. No new hues, no glow, no gradients.
   - Read all copy aloud against `ux.md` (no restated headings, no banned words). Run the "signs a screen looks machine-made" list against both screenshots.
   - Tests: change or add style tests (`tests/styles-tokens.test.ts` stays green, hard-coded colours test stays green) only for what the polish changes. Fix any bug found with a test first.
