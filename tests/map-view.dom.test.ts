@@ -139,3 +139,66 @@ describe('map view, route additions (spec 7 R11, R13, R25a)', () => {
     expect(reported).toBe(1);
   });
 });
+/* Spec 7 Task 6: pins that overlap are moved apart, and a short map gets less padding. */
+describe('map view polish', () => {
+  function mountWithPoints(points: Record<string, { x: number; y: number }>) {
+    const fake = createFakeLeaflet();
+    const base = fake.leaflet.map;
+    fake.leaflet.map = (element: HTMLElement, options: Record<string, unknown>) => ({
+      ...base(element, options),
+      latLngToContainerPoint: (position: number[]) => points[String(position[0])],
+    });
+    const view = createMapView({
+      leaflet: fake.leaflet as never,
+      container,
+      center: [41.88, -87.63],
+      reducedMotion: false,
+      onSelect: () => undefined,
+    });
+    return { ...fake, view };
+  }
+  it('moves the lower of two overlapping pins down and leaves the selected one', () => {
+    const { view, calls } = mountWithPoints({
+      '41.8': { x: 100, y: 100 },
+      '41.9': { x: 110, y: 110 },
+    });
+    view.select('b', { pan: false });
+    view.setMarkers([...specs]);
+    const [first, second] = calls.markers.map((marker) =>
+      marker.button.style.getPropertyValue('--pin-shift'),
+    );
+    expect(second).toBe('0px');
+    expect(Number.parseFloat(first)).toBeGreaterThan(0);
+  });
+  it('leaves pins alone when they are far apart or the map cannot say where they are', () => {
+    const apart = mountWithPoints({ '41.8': { x: 0, y: 0 }, '41.9': { x: 300, y: 300 } });
+    apart.view.setMarkers([...specs]);
+    for (const marker of apart.calls.markers) {
+      expect(marker.button.style.getPropertyValue('--pin-shift')).toBe('0px');
+    }
+    const plain = mount();
+    plain.view.setMarkers([...specs]);
+    expect(plain.calls.markers[0].button.style.getPropertyValue('--pin-shift')).toBe('');
+  });
+  it('uses less padding above and below on a short map', () => {
+    const { view, calls } = mount();
+    Object.defineProperty(container, 'clientHeight', { value: 200 });
+    view.fit([
+      [41.8, -87.7],
+      [41.9, -87.6],
+    ]);
+    const options = calls.fitBounds.at(-1) as [unknown, Record<string, number[]>];
+    expect(options[1].paddingTopLeft).toEqual([64, 60]);
+    expect(options[1].paddingBottomRight[1]).toBe(100);
+  });
+  it('keeps no spare room on a strip under 160 px', () => {
+    const { view, calls } = mount();
+    Object.defineProperty(container, 'clientHeight', { value: 100 });
+    view.fit([
+      [41.8, -87.7],
+      [41.9, -87.6],
+    ]);
+    const options = calls.fitBounds.at(-1) as [unknown, Record<string, number[]>];
+    expect(options[1].paddingBottomRight).toEqual([64, 28]);
+  });
+});

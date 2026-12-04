@@ -13,11 +13,19 @@ export interface LeafletMap {
   setView: (center: LatLng, zoom: number, options?: { animate?: boolean }) => unknown;
   fitBounds: (
     bounds: [LatLng, LatLng],
-    options?: { animate?: boolean; padding?: LatLng },
+    options?: {
+      animate?: boolean;
+      padding?: LatLng;
+      paddingTopLeft?: LatLng;
+      paddingBottomRight?: LatLng;
+    },
   ) => unknown;
   panTo: (center: LatLng, options?: { animate?: boolean }) => unknown;
   invalidateSize: () => unknown;
   remove: () => void;
+  /** Optional: used to move overlapping pins apart. Without it pins stay on their points. */
+  latLngToContainerPoint?: (position: LatLng) => { x: number; y: number };
+  on?: (event: string, handler: () => void) => unknown;
 }
 export interface LeafletModule {
   map: (element: HTMLElement, options: Record<string, unknown>) => LeafletMap;

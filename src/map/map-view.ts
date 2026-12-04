@@ -11,6 +11,7 @@ import {
   TILE_ERROR_LIMIT,
   TILE_URL,
 } from '../config/map.ts';
+import { spreadPins, type PinBox } from '../lib/pin-spread.ts';
 import { markerBounds, type MapBounds, type MarkerSpec } from '../lib/map-markers.ts';
 import type { LatLng, LeafletLayer, LeafletMap, LeafletModule } from './leaflet-types.ts';
 export interface MapViewOptions {
@@ -72,7 +73,35 @@ function createMap(options: MapViewOptions): LeafletMap {
 const MARKER_SIZE = 44;
 const PATH_STYLE = { className: 'route-path', weight: 4, opacity: 0.9, interactive: false };
 const FIT_PADDING_PIXELS = 64;
-const FIT_PADDING: LatLng = [FIT_PADDING_PIXELS, FIT_PADDING_PIXELS];
+const MIN_FIT_PADDING_PIXELS = 30;
+const SHORT_MAP_SHARE = 0.3;
+/** Extra room under the pins: overlapping pins are moved down, and the credit sits at the bottom. */
+const SPREAD_ROOM_PIXELS = 40;
+/** Below this height the map is a strip: no room is kept for moved pins. */
+const TINY_MAP_PIXELS = 160;
+const TINY_PADDING = 28;
+interface FitSpace {
+  padding?: LatLng;
+  paddingTopLeft?: LatLng;
+  paddingBottomRight?: LatLng;
+}
+/** Room around the pins: 64 px, less on a short map strip so the pins still fit inside it. */
+function fitPadding(container: HTMLElement): FitSpace {
+  const height = container.clientHeight;
+  if (!height) return { padding: [FIT_PADDING_PIXELS, FIT_PADDING_PIXELS] };
+  if (height < TINY_MAP_PIXELS) {
+    return {
+      paddingTopLeft: [FIT_PADDING_PIXELS, TINY_PADDING],
+      paddingBottomRight: [FIT_PADDING_PIXELS, TINY_PADDING],
+    };
+  }
+  const vertical = Math.round(height * SHORT_MAP_SHARE);
+  const side = Math.min(FIT_PADDING_PIXELS, Math.max(MIN_FIT_PADDING_PIXELS, vertical));
+  return {
+    paddingTopLeft: [FIT_PADDING_PIXELS, side],
+    paddingBottomRight: [FIT_PADDING_PIXELS, side + SPREAD_ROOM_PIXELS],
+  };
+}
 interface Layers {
   group: LeafletLayer & { clearLayers: () => void };
   buttons: Map<string, HTMLButtonElement>;
@@ -97,6 +126,28 @@ function markSelected(layers: Layers, selectedId: string | null) {
     button.setAttribute('aria-pressed', String(id === selectedId));
   }
 }
+const DEFAULT_PIN_WIDTH = 140;
+/** Pins that would sit on top of each other are moved down apart (R9 keeps the labels). */
+function spreadMarkers(map: LeafletMap, layers: Layers, selectedId: string | null) {
+  if (!map.latLngToContainerPoint) return;
+  const boxes: PinBox[] = [];
+  for (const [id, button] of layers.buttons) {
+    const position = layers.positions.get(id);
+    if (!position) continue;
+    const point = map.latLngToContainerPoint(position);
+    boxes.push({
+      id,
+      x: point.x,
+      y: point.y,
+      width: button.offsetWidth || DEFAULT_PIN_WIDTH,
+      height: button.offsetHeight || MARKER_SIZE,
+    });
+  }
+  const shifts = spreadPins(boxes, selectedId);
+  for (const [id, button] of layers.buttons) {
+    button.style.setProperty('--pin-shift', `${shifts.get(id) ?? 0}px`);
+  }
+}
 /** One line at a time: each call replaces the last, null removes it. */
 function createPathDrawer(leaflet: LeafletModule, map: LeafletMap) {
   let path: LeafletLayer | null = null;
@@ -106,16 +157,18 @@ function createPathDrawer(leaflet: LeafletModule, map: LeafletMap) {
     path?.addTo(map);
   };
 }
+function createLayers(leaflet: LeafletModule, map: LeafletMap): Layers {
+  const layers: Layers = { group: leaflet.layerGroup(), buttons: new Map(), positions: new Map() };
+  layers.group.addTo(map);
+  return layers;
+}
 export function createMapView(options: MapViewOptions): MapView {
   const animate = !options.reducedMotion;
   const map = createMap(options);
-  const layers: Layers = {
-    group: options.leaflet.layerGroup(),
-    buttons: new Map(),
-    positions: new Map(),
-  };
-  layers.group.addTo(map);
+  const layers = createLayers(options.leaflet, map);
   let selectedId: string | null = null;
+  const respread = () => spreadMarkers(map, layers, selectedId);
+  map.on?.('zoomend', respread);
   const setPath = createPathDrawer(options.leaflet, map);
   return {
     setMarkers(specs, { fit = true } = {}) {
@@ -125,13 +178,15 @@ export function createMapView(options: MapViewOptions): MapView {
       for (const spec of specs) addMarker(options, layers, spec);
       const bounds = markerBounds(specs);
       if (bounds && fit) {
-        map.fitBounds(bounds, { animate, padding: FIT_PADDING });
+        map.fitBounds(bounds, { animate, ...fitPadding(options.container) });
       }
       markSelected(layers, selectedId);
+      respread();
     },
     select(id, { pan = true } = {}) {
       selectedId = id;
       markSelected(layers, id);
+      respread();
       const position = id === null ? undefined : layers.positions.get(id);
       if (position && pan) {
         map.panTo(position, { animate });
@@ -139,7 +194,7 @@ export function createMapView(options: MapViewOptions): MapView {
     },
     setPath,
     fit(bounds) {
-      map.fitBounds(bounds, { animate, padding: FIT_PADDING });
+      map.fitBounds(bounds, { animate, ...fitPadding(options.container) });
     },
     refresh: () => map.invalidateSize(),
     destroy: () => map.remove(),
