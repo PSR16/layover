@@ -878,3 +878,12 @@ How to use this file:
 - Honest limits: "Sample data" still shows several times per screen, now as quiet text, not once; that needs markup changes. Quiet buttons have no edge, so they read as amber text. On the org view, Edit slot and Add slot are stacked with large gaps. The night date wraps awkwardly beside the risk word at 390 px.
 - Commits: f161983, fe0af25, d887b8c
 - Screenshot: yes (redesign-before-*, redesign-after-*, hero-volunteer-390px/1280px, hero-org-gaps-390px/1280px, demo-step-*)
+
+### 2026-12-03 · Spec 7 · Task 11 / redesign follow-ups
+- Surface: IDE. Branch `feat/spec7-task-11-redesign-followups`, cut from `main`.
+- What Kiro did: (1) "Sample data" badges and the slot "Sample data" line now carry `data-covered="caption"` and CSS hides them; the shell has one caption under the header ("Sample data: routes, slots and people are invented.") that CSS shows only when a covered label exists on the screen (`#app:has(...)`). "Sample weather and season" and "Sample migration level" stay as their own labels. (2) The night bar stacks the risk word over one quiet "risk, Tonight, date" line, no wrapping. (3) Org slot lines use one compact rhythm (Edit slot and Add slot 8 px apart). (4) Secondary buttons get a hairline edge in the control-edge token, still 44 px, amber primary unchanged. (5) Hero shots retaken with Night details closed on the rough high night; demo-step 1, 2 and 5 refreshed.
+- Files: src/components/badge.ts, slot-row.ts, src/views/app-shell.ts, src/styles/components.css, docs/demo-script.md, docs/screenshots/hero-*, demo-step-1/2/5
+- Requirements / evidence: R10, R16, R34, R35 (look only)
+- Tests: no test needed changing; 1692 pass, `npm run check` passes. No test pinned per-section labels; the DOM still holds every label, only CSS hides the repeats.
+- Honest limits: the caption is hidden-by-CSS labelling, so a screen reader still hears every item label but sighted users see one caption. The org hero is scrolled to Coverage gaps, so the caption is off screen in that shot. Demo steps 3, 4 and 6 to 9 were not retaken and still show the old repeated labels. A map pin sits close to the zoom buttons at 390 px.
+
